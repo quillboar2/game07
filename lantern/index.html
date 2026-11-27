@@ -58,10 +58,14 @@ h1, h2, h3, h4 { margin: 0.3em 0; }
 .kid-stage { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: #120c1c; }
 .kid-stage canvas { image-rendering: auto; border-radius: 8px; }
 .camp { position: absolute; inset: 0; background: radial-gradient(circle at 30% 20%, #3d2b5c, #1b1328 70%); display: flex; flex-direction: column; z-index: 5; user-select: none; }
-.camp-head { display: flex; align-items: center; gap: 14px; padding: 10px 18px; background: rgba(20,12,32,0.85); border-bottom: 2px solid var(--out); }
+.camp-head { display: flex; align-items: center; gap: 14px; padding: 10px 18px; background: rgba(20,12,32,0.85); border-bottom: 2px solid var(--out); flex-wrap: wrap; }
 .camp-title { font-size: 30px; }
-.camp-status { flex: 1; font-size: 20px; color: var(--soft); }
-.go-btn { flex: 1; background: var(--gold); color: #2c1f45; border: 3px solid #fff; border-radius: 16px; padding: 10px; font-size: 24px; font-weight: bold; animation: pulse 1.2s infinite; }
+.camp-status { flex: 1 1 220px; font-size: 18px; color: var(--soft); }
+.camp-dungeons { display: flex; gap: 6px; }
+.dungeon-pick { background: var(--panel2); border: 2px solid var(--out); border-radius: 12px; padding: 6px 12px; font-size: 16px; }
+.dungeon-pick.on { border-color: var(--gold); background: #4a3a6e; color: var(--gold); }
+.solo-btn { display: block; margin: 0 auto 12px; }
+.go-btn { flex: 0 0 auto; background: var(--gold); color: #2c1f45; border: 3px solid #fff; border-radius: 16px; padding: 10px 22px; font-size: 22px; font-weight: bold; animation: pulse 1.2s infinite; white-space: nowrap; }
 @keyframes pulse { 50% { transform: scale(1.03); box-shadow: 0 0 24px rgba(255,210,63,0.6); } }
 .camp-main { flex: 1; display: grid; grid-template-columns: minmax(200px, 260px) auto minmax(260px, 1fr); gap: 14px; padding: 14px; min-height: 0; }
 .camp-main > section { background: rgba(44,31,69,0.85); border: 2px solid var(--out); border-radius: 20px; padding: 14px; overflow-y: auto; overflow-x: hidden; }
@@ -123,6 +127,12 @@ h1, h2, h3, h4 { margin: 0.3em 0; }
 .shop-btn { display: block; width: 100%; margin: 8px 0; padding: 12px; border-radius: 14px; background: var(--panel2); border: 2px solid var(--out); font-size: 20px; }
 .shop-btn:hover:not(:disabled) { border-color: var(--gold); }
 .sell-zone { margin-top: 14px; padding: 26px 10px; border: 3px dashed #7a6d8f; border-radius: 16px; text-align: center; color: var(--soft); font-size: 18px; }
+.owl-shop { margin-top: 10px; }
+.owl-shop h4 { color: #bfe8ff; margin: 6px 0; }
+.shop-btn.owl-item { display: flex; align-items: center; gap: 10px; text-align: left; padding: 6px 12px; font-size: 16px; }
+.owl-item-text { flex: 1; display: flex; flex-direction: column; }
+.owl-item-text small { color: var(--soft); font-size: 13px; }
+.owl-item-price { color: var(--gold); white-space: nowrap; }
 .sell-zone.ready { border-color: var(--gold); color: var(--gold); font-size: 26px; cursor: pointer; }
 .bestiary { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
 .beast { background: rgba(0,0,0,0.2); border-radius: 12px; padding: 6px; text-align: center; display: flex; flex-direction: column; align-items: center; }
@@ -151,6 +161,16 @@ h1, h2, h3, h4 { margin: 0.3em 0; }
 .clue-owl { font-size: 20px; font-weight: bold; color: var(--gold); margin-top: 4px; }
 .log { background: rgba(0,0,0,0.25); border-radius: 12px; padding: 6px 10px; max-height: 260px; overflow: auto; font-size: 14px; }
 .log-line { padding: 2px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+.gear { background: rgba(0,0,0,0.2); border-radius: 14px; padding: 6px 10px; margin-top: 8px; }
+.gear summary { cursor: pointer; font-weight: bold; font-size: 17px; }
+.gear h4 { margin: 8px 0 4px; color: var(--soft); }
+.item-card { display: flex; align-items: center; gap: 8px; padding: 4px; border-radius: 10px; background: rgba(255,255,255,0.04); margin-bottom: 4px; }
+.item-card.worn { background: rgba(255,210,63,0.08); }
+.item-body { flex: 1; display: flex; flex-direction: column; font-size: 14px; }
+.item-stats { display: flex; flex-wrap: wrap; gap: 6px; }
+.item-stats .up { color: var(--green); }
+.item-stats .down { color: var(--red); }
+.verdict { font-size: 13px; white-space: nowrap; }
 .lobby-card { text-align: center; max-width: 520px; position: relative; }
 .code-big { font-size: 64px; font-weight: bold; letter-spacing: 12px; color: var(--gold); }
 .qr img { border-radius: 10px; background: #fff; padding: 6px; }
@@ -190,6 +210,7 @@ h1, h2, h3, h4 { margin: 0.3em 0; }
       <h2 data-i18n="joinTitle"></h2>
       <div id="codeSlots" class="code-slots"><span></span><span></span><span></span><span></span></div>
       <div id="keypad" class="keypad"></div>
+      <button id="joinSolo" class="big-btn solo-btn" data-i18n="playSolo"></button>
       <button id="joinBack" class="small-button" data-i18n="back"></button>
     </div>
   </div>
@@ -202,6 +223,7 @@ h1, h2, h3, h4 { margin: 0.3em 0; }
       <header class="camp-head">
         <b class="camp-title">🏕️</b>
         <span id="campStatus" class="camp-status"></span>
+        <span id="campDungeons" class="camp-dungeons"></span>
         <button id="campGo" class="go-btn" hidden></button>
         <span id="campGold" class="pill gold"></span>
         <span id="campPotions" class="pill"></span>
@@ -2647,7 +2669,8 @@ STRINGS.fr = {
   kidRole: 'Porte-Lanterne', kidHint: 'L’enfant · clavier',
   owlRole: 'La Chouette', owlHint: 'L’adulte · un fantôme qui protège',
   sameComputer: 'Même ordinateur', language: 'Langue', sound: 'Son', voiceLabel: 'Voix',
-  joinTitle: 'Le code de la Chouette', back: 'Retour',
+  joinTitle: 'Le code de la Chouette', back: 'Retour', playSolo: '🦊 Jouer seul',
+  dungeons: { caves: '🍄 Grottes aux champignons', mine: '💎 Mine de cristal' },
   owlTitle: 'La Tour de la Chouette',
   lobbyHow: 'Sur l’ordinateur de l’enfant, choisis « Porte-Lanterne » et tape ce code :',
   lobbyScan: 'Ou scanne ce QR code :',
@@ -2663,7 +2686,8 @@ STRINGS.fr = {
     secretWon: 'TRÉSOR !', secretLost: 'ATCHOUM !', levelUp: 'NIVEAU', newElement: 'NOUVEAU !',
     roomCalm: 'CALME !', bossCalm: 'AMIS !', super: 'Super', weakFound: 'BRAVO !', bagFull: 'plein',
     bossPhase: 'CHANGE !', secretDoor: 'SECRET !', hoot: 'HOU-HOU !', owlRescue: 'La Chouette te ramène au camp…',
-    keySpace: 'Espace', floor: 'Étage',
+    keySpace: 'Espace', floor: 'Étage', dragonAppears: 'LE DRAGON !', dragonCalm: 'AMIS !', gateOpen: 'OUVERT !', vaultOpen: 'TRÉSOR !', plouf: 'PLOUF !',
+    hintSolo: '⬅⬆⬇➡ bouger  ·  Espace lumière  ·  C élément  ·  V miel  ·  1–4 sacoche  ·  Échap pause',
     hint: '⬅⬆⬇➡ / ZQSD bouger  ·  Espace lumière  ·  C élément  ·  V miel  ·  Échap pause',
     controls: [['⬅ ⬆ ⬇ ➡', 'bouger'], ['Espace', 'lumière'], ['C', 'élément'], ['V', 'miel 🍯'], ['Échap', 'pause']]
   },
@@ -2676,7 +2700,7 @@ STRINGS.fr = {
   ],
   colors: { red: 'ROUGE', blue: 'BLEU', green: 'VERT', yellow: 'JAUNE' },
   symbols: { star: 'ÉTOILE', moon: 'LUNE', sun: 'SOLEIL', heart: 'CŒUR' },
-  creatures: { bunny: 'Lapin de poussière', mushroom: 'Champignon à spores', bat: 'Chauve-souris ronchon', wisp: 'Brume follette', ember: 'Lutin de braise', imp: 'Diablotin d’ombre', golem: 'Golem de cailloux', king: 'Roi Champignon' },
+  creatures: { bunny: 'Lapin de poussière', mushroom: 'Champignon à spores', bat: 'Chauve-souris ronchon', wisp: 'Brume follette', ember: 'Lutin de braise', imp: 'Diablotin d’ombre', golem: 'Golem de cailloux', king: 'Roi Champignon', dragon: 'Dragon de cristal' },
   items: { lantern: 'Lanterne', hat: 'Chapeau', cape: 'Cape', boots: 'Bottes', charm: 'Grigri' },
   affixes: { power: 'brillante', courage: 'du brave', speed: 'du lièvre', luck: 'du trèfle', light: 'du soleil', water: 'de la pluie', wind: 'du vent', music: 'de la flûte' },
   uniques: { owlLantern: 'Lanterne du Grand-Hibou', mushroomHat: 'Chapeau du Roi Champignon', featherBoots: 'Bottes de plume', mistCape: 'Cape de brume', bellCharm: 'Grelot chanteur', rainCharm: 'Goutte d’arc-en-ciel' },
@@ -2684,6 +2708,8 @@ STRINGS.fr = {
   camp: {
     owlHere: 'La Chouette est avec toi',
     owlAway: 'La Chouette n’est pas encore là',
+    solo: 'Tu joues seul : la sacoche de la Chouette, c’est toi (1–4)',
+    dungeonLocked: 'Calme d’abord le Roi Champignon',
     runWon: 'Donjon terminé !', goDown: 'Descendre à l’étage',
     stats: { power: 'Lumière', courage: 'Courage', speed: 'Vitesse', luck: 'Chance' },
     talents: {
@@ -2692,6 +2718,7 @@ STRINGS.fr = {
       honey: ['Gourmand', '🍯 +1 · ❤️ +2'], lucky: ['Trèfle', '🍀 +8']
     },
     sellHere: 'Pose un objet ici pour le vendre',
+    owlShop: 'Pour la sacoche de la Chouette',
     faintTitle: 'Ouf ! La Chouette t’a ramené.',
     faintText: 'Ton or est resté par terre : va le rechercher !',
     floorDone: 'Étage réussi !',
@@ -2709,24 +2736,20 @@ STRINGS.fr = {
     bossAppears: 'Le Roi Champignon ! Regarde la couleur de son chapeau.',
     bossPhase: el => 'Il change de couleur ! Essaie ' + el + ' !',
     bossCalm: 'Victoire ! Le Roi Champignon est redevenu gentil !',
+    dragonFloor: 'Dernier étage ! Le Dragon de cristal t’attend.',
+    dragonAppears: 'Le Dragon de cristal ! Regarde sa couleur, et attention aux cristaux qui tombent sur les ronds rouges !',
+    dragonCalm: 'Victoire ! Le Dragon de cristal est ton ami !',
+    gateOpen: 'La grille s’ouvre !',
+    dungeonStart: { caves: 'Les Grottes aux champignons ! Bonne aventure !', mine: 'La Mine de cristal ! Ici, les créatures sont plus fortes.' },
+    unlocked: { mine: 'Bravo ! Tu as ouvert la Mine de cristal !' },
     chestWon: 'Le bon coffre ! Un trésor pour toi !',
     chestLost: 'Atchoum ! Ce n’était pas le bon coffre.',
-    askChest: 'Tu ouvres ce coffre ?',
-    askStairs: 'On descend l’escalier ?',
-    askPortal: 'On rentre au camp ?',
     secretDoor: 'Un passage secret !',
-    fountain: 'La fontaine te soigne !',
-    shrineSpeed: 'Tu cours comme un lièvre !',
-    shrinePower: 'Ta lumière est deux fois plus forte !',
-    shrineShield: 'Une bulle te protège !',
-    feather: 'Une plume ! La Chouette pourra hululer.',
-    waypoint: 'Point de retour allumé !',
     level: n => 'Niveau ' + n + ' ! Tu as des points à dépenser au camp.',
     newElement: el => 'Nouvel élément : ' + el + ' ! Appuie sur C.',
     weak: ['Super ! Son point faible !', 'Point faible trouvé !'],
     itemRare: 'Un objet rare !', itemUnique: 'Waouh, un objet unique !',
     medal: m => ({ gold: 'Médaille d’or !', silver: 'Médaille d’argent !', bronze: 'Médaille de bronze !' })[m],
-    clue: 'Un indice pour le coffre secret !',
     bagBack: 'Tu as retrouvé ton or !',
     hoot: 'Hou hou ! Tout est gelé !',
     honey: 'Miam, du miel !',
@@ -2737,26 +2760,82 @@ STRINGS.fr = {
     lowHp: 'Attention, ton courage est bas ! Appuie sur V pour boire du miel.',
     lowHpNoHoney: 'Attention, ton courage est bas ! Cherche une fontaine.',
     bagFull: 'Ton sac est plein ! Vends des objets au camp.',
-    altarSleeps: 'L’autel dort. Calme d’abord la salle.',
     faint: 'Oh non ! La Chouette arrive !',
     faintCamp: 'Ouf ! Repose-toi. Le donjon est un peu plus facile maintenant.',
     floorDone: n => 'Étage ' + n + ' réussi ! Bravo !',
     runWon: 'Victoire ! Tu as fini le donjon !',
     readOk: ['Bravo !', 'Bien lu !', 'Super !'],
     readTry: 'Essaie encore !',
+    mirrorsSolved: 'Le rayon touche le cristal ! Un trésor apparaît !',
+    wordDoorOpen: w => 'Bravo ! Tu as écrit ' + w + ' ! La porte s’ouvre.',
+    keyPicked: 'La Chouette a pris la clé ! Va vers elle.',
+    keyGiven: 'Tu as la clé ! Va ouvrir le coffre à serrure.',
+    bridgeDown: 'Le pont descend ! Tu peux traverser.',
+    fall: 'Plouf ! Tu es tombé dans un trou. Suis la lumière de la Chouette !',
+    fallSolo: 'Plouf ! Tu es tombé dans un trou. Avance doucement, il fait tout noir.',
+    countOk: 'Bien compté !',
+    countTry: 'Tu y es arrivé !',
+    lettersAll: 'Tu as toutes les lettres ! Va à la porte en bois.',
     elements: { light: 'la lumière', water: 'l’eau', wind: 'le vent', music: 'la musique' },
-    elementsAcc: { light: 'la lumière', water: 'l’eau', wind: 'le vent', music: 'la musique' }
+    elementsAcc: { light: 'la lumière', water: 'l’eau', wind: 'le vent', music: 'la musique' },
+    // Each thing on the map: tip = the first time (what it does), use = later, used = already used, sleep = not yet
+    things: {
+      fountain: { tip: 'Une fontaine ! Elle remplit tout ton courage, mais une seule fois.', use: 'La fontaine te soigne !', used: 'La fontaine est vide.' },
+      shrineSpeed: { tip: 'L’autel du vent ! Tu cours plus vite pendant une minute.', use: 'Tu cours comme un lièvre !', used: 'Cet autel dort déjà.' },
+      shrinePower: { tip: 'L’autel du soleil ! Ta lumière calme deux fois plus vite pendant un moment.', use: 'Ta lumière est deux fois plus forte !', used: 'Cet autel dort déjà.' },
+      shrineShield: { tip: 'L’autel de la bulle ! Une bulle arrête les trois prochains coups.', use: 'Une bulle te protège !', used: 'Cet autel dort déjà.' },
+      feather: { tip: 'Une plume de chouette ! Avec elle, la Chouette peut hululer pour geler toute la salle.', use: 'Une plume pour la Chouette !', used: 'Le nid est vide.', useSolo: 'Le nid cache un cadeau pour ta sacoche !' },
+      waypoint: { tip: 'Un point de retour ! Si tu t’évanouis, tu repartiras d’ici.', use: 'Point de retour allumé !', used: 'Tu repartiras d’ici.' },
+      word: { tip: 'Une pierre à mot ! Lis le mot, puis choisis la bonne image avec les flèches et Espace.', use: 'Lis le mot !', used: 'Tu as déjà lu cette pierre.' },
+      clue: { tip: 'Une pierre-indice ! Elle te dit quel coffre secret n’a PAS le trésor.', use: 'Un indice !', used: 'Tu as déjà cet indice. Regarde ton carnet, en haut à droite.' },
+      memory: { tip: 'L’autel de mémoire ! Retourne les cartes deux par deux et trouve les paires.', use: 'Trouve les paires !', used: 'Tu as déjà joué ici.', sleep: 'L’autel dort. Calme d’abord toutes les créatures de la salle.' },
+      chest: { tipSolo: 'Quatre coffres, un seul trésor ! Trouve les trois pierres-indices pour savoir lequel ouvrir.', tip: 'Quatre coffres, un seul trésor ! Regarde tes indices et demande le dernier à la Chouette.', use: 'Tu ouvres ce coffre ?', used: 'Les coffres sont déjà ouverts.' },
+      stairs: { tip: 'L’escalier ! Il descend à l’étage suivant. Tu veux descendre ?', use: 'On descend l’escalier ?' },
+      portal: { tip: 'Le portail rentre au camp. On y va ?', use: 'On rentre au camp ?' },
+      crack: { tip: 'Un mur fissuré ! Envoie ta lumière dessus pour le casser.', use: 'Un mur fissuré !' },
+      gate: { tip: 'Une grille fermée ! Deux leviers l’ouvrent, si on les baisse en même temps.', use: 'La grille est fermée.' },
+      levers: { tip: 'Un levier ! Pour ouvrir la grille, il faut baisser les deux leviers en même temps. Demande à la Chouette de voler sur l’autre levier !', tipSolo: 'Un levier ! Il reste baissé un moment : cours vite baisser l’autre pour ouvrir la grille !', use: 'Clac !', used: 'La grille est déjà ouverte.' },
+      vault: { tip: 'La salle du trésor ! Touche le grand coffre.', use: 'Le grand coffre est à toi !', used: 'Le grand coffre est vide.' },
+      song: { tip: 'L’autel des échos ! Écoute les clochettes, puis rejoue-les avec les flèches, dans le même ordre.', use: 'Écoute bien !', used: 'Tu as déjà joué ici.', sleep: 'L’autel dort. Calme d’abord toutes les créatures de la salle.' },
+      mirrors: { tip: 'Des miroirs ! Touche un miroir pour le tourner. Fais aller le rayon de la lampe jusqu’au cristal.', use: 'Le rayon ne touche pas encore le cristal.', used: 'Le cristal brille déjà.', seen: 'Les miroirs ! Guide le rayon jusqu’au cristal.' },
+      mirror: { tip: 'Tu tournes le miroir ! Regarde où va le rayon.', use: 'Tourne !' },
+      counting: { tip: 'Un coffre à chiffres ! Fais le calcul et choisis le bon nombre pour l’ouvrir.', use: 'Compte bien !', used: 'Ce coffre est déjà ouvert.' },
+      letter: { tip: 'Une lettre ! Ramasse toutes les lettres, puis va à la porte en bois pour écrire le mot.', use: 'Une lettre !' },
+      letterDoor: { tip: 'Une porte à lettres ! Elle s’ouvre quand tu écris le mot de l’image. Trouve les lettres dans la salle.', use: 'Écris le mot de l’image !', missing: 'Il te manque des lettres. Cherche-les dans la salle.', seen: 'La porte à lettres ! Ramasse les lettres.' },
+      key: { tip: 'Une clé sur une île ! Tu ne peux pas nager : demande à la Chouette de voler la chercher.', tipSolo: 'Une clé sur une île ! Cherche la pierre pour traverser.', seen: 'La clé est sur l’île.', use: 'La clé !' },
+      keyChest: { tip: 'Un coffre à serrure ! Il faut la clé de l’île. La Chouette peut aller la chercher.', tipSolo: 'Un coffre à serrure ! Il faut la clé de l’île.', use: 'La clé ouvre le coffre !', locked: 'C’est fermé à clé. Il faut la clé de l’île !', used: 'Ce coffre est vide.' },
+      darkPath: { tip: 'Un couloir tout noir, avec des trous ! Suis la lumière de la Chouette pour ne pas tomber.', tipSolo: 'Un couloir tout noir, avec des trous ! Avance doucement.', use: 'Il fait noir ici. Attention aux trous !' },
+      plates: { tip: 'Des plaques ! Monte sur ta plaque, pendant que la Chouette vole sur l’autre, de l’autre côté de l’eau.', tipSolo: 'Des plaques ! Monte sur ta plaque, et envoie ta lumière sur l’autre plaque, de l’autre côté de l’eau.', use: 'Clic !', seen: 'Les plaques ! Il faut appuyer sur les deux.', seenSolo: 'Les plaques ! Reste sur la tienne et tire sur l’autre.' },
+      pond: { tip: 'Une mare à poissons ! Lis le mot, puis attrape le poisson avec la bonne image. Flèches pour bouger, Espace pour pêcher.', use: 'On pêche !', used: 'Tu as déjà pêché ici.', sleep: 'Les poissons ont peur. Calme d’abord toutes les créatures de la salle.' },
+      fireflies: { tip: 'Des lucioles pour la Chouette ! Elle peut les lâcher pour éclairer toute la salle.', tipSolo: 'Des lucioles ! Appuie sur 1 pour éclairer toute la salle.', use: 'Des lucioles pour la Chouette !', useSolo: 'Des lucioles !' },
+      dew: { tip: 'De la rosée pour la Chouette ! Elle peut te soigner avec.', tipSolo: 'De la rosée ! Appuie sur 2 pour te soigner.', use: 'De la rosée pour la Chouette !', useSolo: 'De la rosée !' },
+      bubble: { tip: 'Une graine de bulle pour la Chouette ! Elle peut te protéger avec une bulle.', tipSolo: 'Une graine de bulle ! Appuie sur 3 pour te protéger.', use: 'Une bulle pour la Chouette !', useSolo: 'Une bulle !' },
+      wings: { tip: 'De grandes ailes pour la Chouette ! Elle devient géante et arrête plus de tirs.', tipSolo: 'De grandes ailes ! Appuie sur 4 : tu cours plus vite pendant un moment.', use: 'Des ailes pour la Chouette !', useSolo: 'Des ailes !' }
+    },
+    owlUse: {
+      fireflies: 'La Chouette lâche les lucioles. Toute la salle est éclairée !',
+      dew: 'La Chouette te soigne avec la rosée !',
+      bubble: 'La Chouette te donne une bulle !',
+      wings: 'La Chouette ouvre ses grandes ailes !'
+    },
+    soloUse: { fireflies: 'Toute la salle est éclairée !', dew: 'La rosée te soigne !', bubble: 'Une bulle te protège !', wings: 'Tu cours comme le vent !' }
   },
+
+  owlItems: { fireflies: 'Lucioles', dew: 'Rosée', bubble: 'Bulle', wings: 'Grandes ailes' },
+  owlItemHints: { fireflies: 'éclaire toute la salle 15 s', dew: '+5 courage', bubble: 'bulle : arrête 2 coups', wings: 'fantôme géant 12 s' },
 
   // ===== Owl (adult) =====
   owl: {
     waitKid: 'En attente du Porte-Lanterne…',
     atCamp: 'Il est au camp (niveaux, sac, marchand)', next: 'Ensuite',
     keysTitle: 'Tes touches (fantôme)',
-    keys: [['⬅⬆⬇➡ / ZQSD', 'voler dans la salle'], ['V', 'lui donner du miel 🍯'], ['C', 'changer son élément'], ['Espace', 'hululer : gèle la salle 3 s (🦉 plumes)']],
-    ghostHint: 'Tu ne peux pas calmer les créatures, mais tu arrêtes leurs tirs et tu ralentis celles que tu touches. Lui ne voit que ce que sa lanterne et toi éclairez : guide-le !',
-    hint: '⬅⬆⬇➡ / ZQSD voler  ·  V miel  ·  C élément  ·  Espace hululer',
-    pop: { read: 'Il lit', clue: 'Indice', memory: 'Il joue à la mémoire', confirm: 'Il choisit', pause: 'Pause' },
+    keys: [['⬅⬆⬇➡ / ZQSD', 'voler dans la salle'], ['V', 'lui donner du miel 🍯'], ['C', 'changer son élément'], ['Espace', 'hululer : gèle la salle 3 s (🦉 plumes)'],
+      ['1', 'lucioles : éclaire toute la salle'], ['2', 'rosée : +5 courage'], ['3', 'bulle : arrête 2 coups'], ['4', 'grandes ailes : fantôme géant'], ['🕹️', 'levier : vole dessus pour le tenir baissé'],
+      ['🗝️', 'clé sur l’île : vole dessus, puis rapporte-la-lui'], ['🌉', 'plaque : reste dessus pendant qu’il est sur la sienne'], ['🌑', 'couloir noir : éclaire-lui le chemin (trous !)']],
+    ghostHint: 'Tu ne peux pas calmer les créatures, mais tu arrêtes leurs tirs et tu ralentis celles que tu touches. Lui ne voit que ce que sa lanterne et toi éclairez : guide-le ! Ta sacoche (1–4) se remplit avec ce qu’il trouve.',
+    hint: '⬅⬆⬇➡ voler  ·  V miel  ·  C élément  ·  Espace hululer  ·  1–4 sacoche',
+    pop: { read: 'Il lit', clue: 'Indice', memory: 'Il joue à la mémoire', sequence: 'Il rejoue les clochettes', count: 'Il compte', spell: 'Il écrit le mot', fishing: 'Il pêche', confirm: 'Il choisit', pause: 'Pause' },
+    gearTitle: 'Son équipement', worn: 'Porté', backpack: 'Dans son sac', better: 'mieux', worse: 'moins bien', mixed: 'à voir', emptySlot: 'emplacement vide',
     crystal: 'Boule de cristal', wallClues: 'Sur les murs', yourClue: 'À lui dire',
     log: {
       enter: () => '⬇ Il descend', faint: d => '😵 Évanoui (' + d.fails + ') : l’étage devient plus facile', done: d => '🎉 Étage ' + d.floorNo + ' réussi !',
@@ -2765,7 +2844,12 @@ STRINGS.fr = {
       secret: d => (d.ok ? '🏆 Trésor secret trouvé !' : '🤧 Mauvais coffre'), feather: () => '🪶 Plume trouvée : +1 hululement',
       shrine: () => '✨ Autel', fountain: () => '⛲ Fontaine', waypoint: () => '🦉 Point de retour allumé', item: d => '🎒 Objet ' + ({ common: 'simple', magic: 'magique 🔵', rare: 'rare 🟡', unique: 'unique 🟠' })[d.rarity],
       level: d => '⭐ Niveau ' + d.level + ' !', weak: () => '💥 Point faible découvert', crack: () => '❓ Mur secret cassé', bag: () => '💰 Or récupéré',
-      boss: () => '👑 Le Roi est calmé !', bossPhase: () => '👑 Le Roi change de couleur', hoot: () => '🦉 Hou-hou ! La salle est gelée'
+      boss: () => '👑 Le Roi est calmé !', bossPhase: () => '👑 Le Roi change de couleur', hoot: () => '🦉 Hou-hou ! La salle est gelée',
+      gateOpen: () => '🗝️ La grille du trésor est ouverte !', vault: () => '🗝️ Grand coffre ouvert', song: d => '🔔 Clochettes : ' + ({ gold: '🥇', silver: '🥈', bronze: '🥉' })[d.medal],
+      owlItem: d => '🎁 Pour ta sacoche : ' + STRINGS.fr.owlItems[d.type], owlUse: d => '🦉 Tu as utilisé : ' + STRINGS.fr.owlItems[d.type],
+      mirrors: () => '🪞 Rayon guidé jusqu’au cristal !', wordDoor: d => '🔤 A écrit « ' + d.word + ' » : porte ouverte', keyPicked: () => '🗝️ Tu as la clé : apporte-la-lui !',
+      keyGiven: () => '🗝️ Il a la clé', keyChest: () => '🗝️ Coffre à serrure ouvert', bridge: () => '🌉 Le pont est baissé', fall: () => '🕳️ Il est tombé dans un trou : guide-le !',
+      counting: d => '🔢 ' + d.q + (d.ok ? ' ✓' : ' (2e essai)'), fishing: d => '🎣 Pêche : ' + ({ gold: '🥇', silver: '🥈', bronze: '🥉' })[d.medal], letter: d => '🔤 Lettre ' + d.ch + ' (' + d.got + '/' + d.total + ')'
     }
   }
 };
@@ -2781,7 +2865,8 @@ STRINGS.ru = {
   kidRole: 'Фонарщик', kidHint: 'Ребёнок · клавиатура',
   owlRole: 'Сова', owlHint: 'Взрослый · призрак-защитник',
   sameComputer: 'Один компьютер', language: 'Язык', sound: 'Звук', voiceLabel: 'Голос',
-  joinTitle: 'Код Совы', back: 'Назад',
+  joinTitle: 'Код Совы', back: 'Назад', playSolo: '🦊 Играть одному',
+  dungeons: { caves: '🍄 Грибные пещеры', mine: '💎 Хрустальная шахта' },
   owlTitle: 'Башня Совы',
   lobbyHow: 'На компьютере ребёнка выбери «Фонарщик» и набери этот код:',
   lobbyScan: 'Или отсканируй QR-код:',
@@ -2796,7 +2881,8 @@ STRINGS.ru = {
     secretWon: 'КЛАД!', secretLost: 'АПЧХИ!', levelUp: 'УРОВЕНЬ', newElement: 'НОВОЕ!',
     roomCalm: 'ТИХО!', bossCalm: 'ДРУЗЬЯ!', super: 'Супер', weakFound: 'УРА!', bagFull: 'полно',
     bossPhase: 'ЦВЕТ!', secretDoor: 'ТАЙНА!', hoot: 'У-ХУ!', owlRescue: 'Сова несёт тебя в лагерь…',
-    keySpace: 'Пробел', floor: 'Этаж',
+    keySpace: 'Пробел', floor: 'Этаж', dragonAppears: 'ДРАКОН!', dragonCalm: 'ДРУЗЬЯ!', gateOpen: 'ОТКРЫТО!', vaultOpen: 'КЛАД!', plouf: 'ПЛЮХ!',
+    hintSolo: '⬅⬆⬇➡ идти  ·  Пробел свет  ·  C стихия  ·  V мёд  ·  1–4 сумка  ·  Esc пауза',
     hint: '⬅⬆⬇➡ / WASD идти  ·  Пробел свет  ·  C стихия  ·  V мёд  ·  Esc пауза',
     controls: [['⬅ ⬆ ⬇ ➡', 'идти'], ['Пробел', 'свет'], ['C', 'стихия'], ['V', 'мёд 🍯'], ['Esc', 'пауза']]
   },
@@ -2809,7 +2895,7 @@ STRINGS.ru = {
   ],
   colors: { red: 'КРАСНЫЙ', blue: 'СИНИЙ', green: 'ЗЕЛЁНЫЙ', yellow: 'ЖЁЛТЫЙ' },
   symbols: { star: 'ЗВЕЗДА', moon: 'ЛУНА', sun: 'СОЛНЦЕ', heart: 'СЕРДЦЕ' },
-  creatures: { bunny: 'Пыльный заяц', mushroom: 'Споровый гриб', bat: 'Ворчливая мышь', wisp: 'Туманчик', ember: 'Уголёк', imp: 'Теневой бесёнок', golem: 'Каменный голем', king: 'Король Грибов' },
+  creatures: { bunny: 'Пыльный заяц', mushroom: 'Споровый гриб', bat: 'Ворчливая мышь', wisp: 'Туманчик', ember: 'Уголёк', imp: 'Теневой бесёнок', golem: 'Каменный голем', king: 'Король Грибов', dragon: 'Хрустальный дракон' },
   items: { lantern: 'Фонарь', hat: 'Шапка', cape: 'Плащ', boots: 'Сапоги', charm: 'Талисман' },
   affixes: { power: 'яркий', courage: 'смельчака', speed: 'зайца', luck: 'клевера', light: 'солнца', water: 'дождя', wind: 'ветра', music: 'дудочки' },
   uniques: { owlLantern: 'Фонарь Великой Совы', mushroomHat: 'Шапка Короля Грибов', featherBoots: 'Пёрышки-сапожки', mistCape: 'Туманный плащ', bellCharm: 'Поющий колокольчик', rainCharm: 'Радужная капля' },
@@ -2817,6 +2903,8 @@ STRINGS.ru = {
   camp: {
     owlHere: 'Сова с тобой',
     owlAway: 'Совы пока нет',
+    solo: 'Ты играешь один: сумка Совы теперь твоя (1–4)',
+    dungeonLocked: 'Сначала успокой Короля Грибов',
     runWon: 'Подземелье пройдено!', goDown: 'Спуститься на этаж',
     stats: { power: 'Свет', courage: 'Смелость', speed: 'Скорость', luck: 'Удача' },
     talents: {
@@ -2825,6 +2913,7 @@ STRINGS.ru = {
       honey: ['Сладкоежка', '🍯 +1 · ❤️ +2'], lucky: ['Клевер', '🍀 +8']
     },
     sellHere: 'Положи сюда вещь, чтобы продать',
+    owlShop: 'Для сумки Совы',
     faintTitle: 'Уф! Сова тебя принесла.',
     faintText: 'Твоё золото осталось на полу: вернись за ним!',
     floorDone: 'Этаж пройден!',
@@ -2841,24 +2930,20 @@ STRINGS.ru = {
     bossAppears: 'Король Грибов! Смотри на цвет его шляпы.',
     bossPhase: el => 'Он сменил цвет! Попробуй ' + el + '!',
     bossCalm: 'Победа! Король Грибов снова добрый!',
+    dragonFloor: 'Последний этаж! Тебя ждёт Хрустальный дракон.',
+    dragonAppears: 'Хрустальный дракон! Смотри на его цвет и берегись кристаллов, которые падают на красные круги!',
+    dragonCalm: 'Победа! Хрустальный дракон теперь твой друг!',
+    gateOpen: 'Решётка открывается!',
+    dungeonStart: { caves: 'Грибные пещеры! В путь!', mine: 'Хрустальная шахта! Здесь создания сильнее.' },
+    unlocked: { mine: 'Ура! Ты открыл Хрустальную шахту!' },
     chestWon: 'Тот самый сундук! Клад твой!',
     chestLost: 'Апчхи! Это был не тот сундук.',
-    askChest: 'Открываем этот сундук?',
-    askStairs: 'Спускаемся по лестнице?',
-    askPortal: 'Возвращаемся в лагерь?',
     secretDoor: 'Тайный проход!',
-    fountain: 'Фонтан тебя лечит!',
-    shrineSpeed: 'Ты бегаешь как заяц!',
-    shrinePower: 'Твой свет стал вдвое сильнее!',
-    shrineShield: 'Тебя защищает пузырь!',
-    feather: 'Перо! Сова сможет ухнуть.',
-    waypoint: 'Точка возврата горит!',
     level: n => 'Уровень ' + n + '! В лагере можно потратить очки.',
     newElement: el => 'Новая стихия: ' + el + '! Нажми C.',
     weak: ['Супер! Слабое место!', 'Нашёл слабое место!'],
     itemRare: 'Редкая вещь!', itemUnique: 'Ух ты, уникальная вещь!',
     medal: m => ({ gold: 'Золотая медаль!', silver: 'Серебряная медаль!', bronze: 'Бронзовая медаль!' })[m],
-    clue: 'Подсказка для тайного сундука!',
     bagBack: 'Ты нашёл своё золото!',
     hoot: 'У-ху! Всё замёрзло!',
     honey: 'Ням, мёд!',
@@ -2869,25 +2954,80 @@ STRINGS.ru = {
     lowHp: 'Осторожно, мало смелости! Нажми V, чтобы выпить мёд.',
     lowHpNoHoney: 'Осторожно, мало смелости! Найди фонтан.',
     bagFull: 'Рюкзак полон! Продай вещи в лагере.',
-    altarSleeps: 'Алтарь спит. Сначала успокой комнату.',
     faint: 'Ой-ой! Сова летит на помощь!',
     faintCamp: 'Уф! Отдохни. Подземелье стало чуть легче.',
     floorDone: n => 'Этаж ' + n + ' пройден! Молодец!',
     runWon: 'Победа! Ты прошёл подземелье!',
     readOk: ['Молодец!', 'Правильно!', 'Супер!'],
     readTry: 'Попробуй ещё!',
+    mirrorsSolved: 'Луч попал в кристалл! Появился клад!',
+    wordDoorOpen: w => 'Молодец! Ты написал ' + w + '! Дверь открывается.',
+    keyPicked: 'Сова взяла ключ! Иди к ней.',
+    keyGiven: 'У тебя ключ! Открой сундук с замком.',
+    bridgeDown: 'Мост опускается! Можно перейти.',
+    fall: 'Плюх! Ты упал в яму. Иди за светом Совы!',
+    fallSolo: 'Плюх! Ты упал в яму. Иди потихоньку, тут темно.',
+    countOk: 'Правильно посчитал!',
+    countTry: 'Получилось!',
+    lettersAll: 'У тебя все буквы! Иди к деревянной двери.',
     elements: { light: 'свет', water: 'вода', wind: 'ветер', music: 'музыка' },
-    elementsAcc: { light: 'свет', water: 'воду', wind: 'ветер', music: 'музыку' }
+    elementsAcc: { light: 'свет', water: 'воду', wind: 'ветер', music: 'музыку' },
+    things: {
+      fountain: { tip: 'Фонтан! Он полностью восстанавливает смелость, но только один раз.', use: 'Фонтан тебя лечит!', used: 'Фонтан пустой.' },
+      shrineSpeed: { tip: 'Алтарь ветра! Целую минуту ты бегаешь быстрее.', use: 'Ты бегаешь как заяц!', used: 'Этот алтарь уже спит.' },
+      shrinePower: { tip: 'Алтарь солнца! Какое-то время твой свет успокаивает вдвое быстрее.', use: 'Твой свет стал вдвое сильнее!', used: 'Этот алтарь уже спит.' },
+      shrineShield: { tip: 'Алтарь пузыря! Пузырь остановит три следующих удара.', use: 'Тебя защищает пузырь!', used: 'Этот алтарь уже спит.' },
+      feather: { tip: 'Совиное перо! С ним Сова может ухнуть и заморозить всю комнату.', use: 'Перо для Совы!', used: 'Гнездо пустое.', useSolo: 'В гнезде подарок для твоей сумки!' },
+      waypoint: { tip: 'Точка возврата! Если упадёшь без сил, начнёшь отсюда.', use: 'Точка возврата горит!', used: 'Ты начнёшь отсюда.' },
+      word: { tip: 'Камень со словом! Прочитай слово и выбери нужную картинку стрелками и пробелом.', use: 'Прочитай слово!', used: 'Этот камень ты уже прочитал.' },
+      clue: { tip: 'Камень-подсказка! Он говорит, в каком тайном сундуке НЕТ клада.', use: 'Подсказка!', used: 'Эта подсказка у тебя уже есть. Посмотри в блокнот, справа вверху.' },
+      memory: { tip: 'Алтарь памяти! Переворачивай карточки по две и найди пары.', use: 'Найди пары!', used: 'Ты здесь уже играл.', sleep: 'Алтарь спит. Сначала успокой всех в комнате.' },
+      chest: { tipSolo: 'Четыре сундука, клад только в одном! Найди три камня-подсказки, чтобы узнать, какой открыть.', tip: 'Четыре сундука, клад только в одном! Посмотри подсказки и спроси последнюю у Совы.', use: 'Открываем этот сундук?', used: 'Сундуки уже открыты.' },
+      stairs: { tip: 'Лестница! Она ведёт на следующий этаж. Спускаемся?', use: 'Спускаемся по лестнице?' },
+      portal: { tip: 'Портал ведёт в лагерь. Идём?', use: 'Возвращаемся в лагерь?' },
+      crack: { tip: 'Треснувшая стена! Посвети на неё, чтобы разбить.', use: 'Треснувшая стена!' },
+      gate: { tip: 'Закрытая решётка! Её открывают два рычага, если опустить их одновременно.', use: 'Решётка закрыта.' },
+      levers: { tip: 'Рычаг! Чтобы открыть решётку, нужно опустить оба рычага одновременно. Попроси Сову подлететь к другому рычагу!', tipSolo: 'Рычаг! Он держится внизу недолго: беги скорее ко второму, чтобы открыть решётку!', use: 'Щёлк!', used: 'Решётка уже открыта.' },
+      vault: { tip: 'Сокровищница! Дотронься до большого сундука.', use: 'Большой сундук твой!', used: 'Большой сундук пуст.' },
+      song: { tip: 'Алтарь эха! Послушай колокольчики и повтори их стрелками в том же порядке.', use: 'Слушай внимательно!', used: 'Ты здесь уже играл.', sleep: 'Алтарь спит. Сначала успокой всех в комнате.' },
+      mirrors: { tip: 'Зеркала! Дотронься до зеркала, чтобы его повернуть. Направь луч лампы на кристалл.', use: 'Луч ещё не попал в кристалл.', used: 'Кристалл уже светится.', seen: 'Зеркала! Направь луч на кристалл.' },
+      mirror: { tip: 'Ты повернул зеркало! Смотри, куда идёт луч.', use: 'Поворот!' },
+      counting: { tip: 'Сундук с числами! Посчитай и выбери правильное число, чтобы его открыть.', use: 'Считай внимательно!', used: 'Этот сундук уже открыт.' },
+      letter: { tip: 'Буква! Собери все буквы и иди к деревянной двери, чтобы написать слово.', use: 'Буква!' },
+      letterDoor: { tip: 'Дверь с буквами! Она откроется, если написать слово с картинки. Найди буквы в комнате.', use: 'Напиши слово с картинки!', missing: 'Тебе не хватает букв. Поищи их в комнате.', seen: 'Дверь с буквами! Собери буквы.' },
+      key: { tip: 'Ключ на острове! Ты не умеешь плавать: попроси Сову слетать за ним.', tipSolo: 'Ключ на острове! Найди камень, чтобы перейти.', seen: 'Ключ на острове.', use: 'Ключ!' },
+      keyChest: { tip: 'Сундук с замком! Нужен ключ с острова. Сова может за ним слетать.', tipSolo: 'Сундук с замком! Нужен ключ с острова.', use: 'Ключ открывает сундук!', locked: 'Заперто. Нужен ключ с острова!', used: 'Этот сундук пуст.' },
+      darkPath: { tip: 'Совсем тёмный коридор с ямами! Иди за светом Совы, чтобы не упасть.', tipSolo: 'Совсем тёмный коридор с ямами! Иди потихоньку.', use: 'Тут темно. Осторожно, ямы!' },
+      plates: { tip: 'Плиты! Встань на свою плиту, а Сова пусть сядет на другую, за водой.', tipSolo: 'Плиты! Встань на свою плиту и пошли свет на другую, за водой.', use: 'Щёлк!', seen: 'Плиты! Нужно нажать на обе.', seenSolo: 'Плиты! Стой на своей и стреляй в другую.' },
+      pond: { tip: 'Пруд с рыбками! Прочитай слово и поймай рыбку с правильной картинкой. Стрелки — двигать, пробел — ловить.', use: 'Ловим рыбку!', used: 'Ты здесь уже рыбачил.', sleep: 'Рыбки боятся. Сначала успокой всех в комнате.' },
+      fireflies: { tip: 'Светлячки для Совы! Она может выпустить их и осветить всю комнату.', tipSolo: 'Светлячки! Нажми 1, чтобы осветить всю комнату.', use: 'Светлячки для Совы!', useSolo: 'Светлячки!' },
+      dew: { tip: 'Роса для Совы! Ею она может тебя вылечить.', tipSolo: 'Роса! Нажми 2, чтобы вылечиться.', use: 'Роса для Совы!', useSolo: 'Роса!' },
+      bubble: { tip: 'Семечко-пузырь для Совы! Она может защитить тебя пузырём.', tipSolo: 'Семечко-пузырь! Нажми 3, чтобы защититься.', use: 'Пузырь для Совы!', useSolo: 'Пузырь!' },
+      wings: { tip: 'Большие крылья для Совы! Она станет огромной и остановит больше выстрелов.', tipSolo: 'Большие крылья! Нажми 4: ненадолго будешь бегать быстрее.', use: 'Крылья для Совы!', useSolo: 'Крылья!' }
+    },
+    owlUse: {
+      fireflies: 'Сова выпускает светлячков. Вся комната освещена!',
+      dew: 'Сова лечит тебя росой!',
+      bubble: 'Сова даёт тебе пузырь!',
+      wings: 'Сова раскрывает большие крылья!'
+    },
+    soloUse: { fireflies: 'Вся комната освещена!', dew: 'Роса тебя лечит!', bubble: 'Тебя защищает пузырь!', wings: 'Ты бежишь как ветер!' }
   },
+
+  owlItems: { fireflies: 'Светлячки', dew: 'Роса', bubble: 'Пузырь', wings: 'Большие крылья' },
+  owlItemHints: { fireflies: 'освещает всю комнату на 15 с', dew: '+5 смелости', bubble: 'пузырь: 2 удара', wings: 'призрак-великан на 12 с' },
 
   owl: {
     waitKid: 'Ждём Фонарщика…',
     atCamp: 'Он в лагере (уровни, рюкзак, торговец)', next: 'Дальше',
     keysTitle: 'Твои клавиши (призрак)',
-    keys: [['⬅⬆⬇➡ / WASD', 'летать по комнате'], ['V', 'дать ему мёд 🍯'], ['C', 'сменить его стихию'], ['Пробел', 'ухнуть: заморозка на 3 с (🦉 перья)']],
-    ghostHint: 'Ты не можешь успокаивать созданий, но останавливаешь их выстрелы и замедляешь тех, кого касаешься. Он видит только то, что освещают его фонарь и ты: веди его!',
-    hint: '⬅⬆⬇➡ / WASD летать  ·  V мёд  ·  C стихия  ·  Пробел ухнуть',
-    pop: { read: 'Он читает', clue: 'Подсказка', memory: 'Он играет в «память»', confirm: 'Он выбирает', pause: 'Пауза' },
+    keys: [['⬅⬆⬇➡ / WASD', 'летать по комнате'], ['V', 'дать ему мёд 🍯'], ['C', 'сменить его стихию'], ['Пробел', 'ухнуть: заморозка на 3 с (🦉 перья)'],
+      ['1', 'светлячки: осветить всю комнату'], ['2', 'роса: +5 смелости'], ['3', 'пузырь: 2 удара'], ['4', 'большие крылья: призрак-великан'], ['🕹️', 'рычаг: подлети к нему, чтобы держать его внизу'],
+      ['🗝️', 'ключ на острове: подлети к нему и принеси ему'], ['🌉', 'плита: сиди на ней, пока он стоит на своей'], ['🌑', 'тёмный коридор: освещай ему путь (ямы!)']],
+    ghostHint: 'Ты не можешь успокаивать созданий, но останавливаешь их выстрелы и замедляешь тех, кого касаешься. Он видит только то, что освещают его фонарь и ты: веди его! Твоя сумка (1–4) пополняется тем, что он находит.',
+    hint: '⬅⬆⬇➡ летать  ·  V мёд  ·  C стихия  ·  Пробел ухнуть  ·  1–4 сумка',
+    pop: { read: 'Он читает', clue: 'Подсказка', memory: 'Он играет в «память»', sequence: 'Он повторяет колокольчики', count: 'Он считает', spell: 'Он пишет слово', fishing: 'Он рыбачит', confirm: 'Он выбирает', pause: 'Пауза' },
+    gearTitle: 'Его снаряжение', worn: 'Надето', backpack: 'В рюкзаке', better: 'лучше', worse: 'хуже', mixed: 'смотря', emptySlot: 'пустое место',
     crystal: 'Хрустальный шар', wallClues: 'На стенах', yourClue: 'Скажи ему',
     log: {
       enter: () => '⬇ Спускается', faint: d => '😵 Упал без сил (' + d.fails + '): этаж стал легче', done: d => '🎉 Этаж ' + d.floorNo + ' пройден!',
@@ -2896,7 +3036,12 @@ STRINGS.ru = {
       secret: d => (d.ok ? '🏆 Тайный клад найден!' : '🤧 Не тот сундук'), feather: () => '🪶 Перо: +1 уханье',
       shrine: () => '✨ Алтарь', fountain: () => '⛲ Фонтан', waypoint: () => '🦉 Точка возврата горит', item: d => '🎒 Вещь ' + ({ common: 'простая', magic: 'волшебная 🔵', rare: 'редкая 🟡', unique: 'уникальная 🟠' })[d.rarity],
       level: d => '⭐ Уровень ' + d.level + '!', weak: () => '💥 Найдено слабое место', crack: () => '❓ Тайная стена разбита', bag: () => '💰 Золото подобрано',
-      boss: () => '👑 Король успокоен!', bossPhase: () => '👑 Король меняет цвет', hoot: () => '🦉 У-ху! Комната заморожена'
+      boss: () => '👑 Король успокоен!', bossPhase: () => '👑 Король меняет цвет', hoot: () => '🦉 У-ху! Комната заморожена',
+      gateOpen: () => '🗝️ Решётка сокровищницы открыта!', vault: () => '🗝️ Большой сундук открыт', song: d => '🔔 Колокольчики: ' + ({ gold: '🥇', silver: '🥈', bronze: '🥉' })[d.medal],
+      owlItem: d => '🎁 В твою сумку: ' + STRINGS.ru.owlItems[d.type], owlUse: d => '🦉 Использовано: ' + STRINGS.ru.owlItems[d.type],
+      mirrors: () => '🪞 Луч попал в кристалл!', wordDoor: d => '🔤 Написал «' + d.word + '»: дверь открыта', keyPicked: () => '🗝️ Ключ у тебя: отнеси ему!',
+      keyGiven: () => '🗝️ Ключ у него', keyChest: () => '🗝️ Сундук с замком открыт', bridge: () => '🌉 Мост опущен', fall: () => '🕳️ Он упал в яму: веди его!',
+      counting: d => '🔢 ' + d.q + (d.ok ? ' ✓' : ' (2-я попытка)'), fishing: d => '🎣 Рыбалка: ' + ({ gold: '🥇', silver: '🥈', bronze: '🥉' })[d.medal], letter: d => '🔤 Буква ' + d.ch + ' (' + d.got + '/' + d.total + ')'
     }
   }
 };
@@ -2969,19 +3114,27 @@ const Rules = (function () {
     golem:    { weak: 'music', hp: 30, danger: 3, speed: 38,  r: 25, ai: 'stomper',  touch: 2, xp: 10 }
   };
   const CREATURE_ORDER = ['bunny', 'mushroom', 'bat', 'wisp', 'ember', 'imp', 'golem'];
+  // Dungeons: the Crystal Mine opens once the Mushroom King is calmed; tier makes everything stronger
+  const DUNGEONS = { caves: { tier: 0, boss: 'king' }, mine: { tier: 1, boss: 'dragon', needs: 'caves' } };
+  const DUNGEON_ORDER = ['caves', 'mine'];
+  const tierOf = plan => (DUNGEONS[(plan && plan.dungeon) || 'caves'] || DUNGEONS.caves).tier;
+  const dungeonOpen = (hero, id) => !DUNGEONS[id].needs || !!(hero && hero.beaten && hero.beaten[DUNGEONS[id].needs]);
+  // With the Owl in the room, creatures are a bit tougher
+  const DUO_BOOST = { hp: 1.3, speed: 1.1, cooldown: 0.85, shot: 1.1 };
   // Creatures met in the dungeon grow with the hero's level and the depth
-  function creaturesFor(level, floorNo) {
+  function creaturesFor(level, floorNo, tier) {
+    if (tier) return CREATURE_ORDER.slice();
     const pool = ['bunny', 'mushroom', 'bat', 'wisp'];
     if (level >= 2 || floorNo >= 2) pool.push('ember');
     if (level >= 3 || floorNo >= 3) pool.push('imp');
     if (level >= 5) pool.push('golem');
     return pool;
   }
-  const elitesFor = (level, floorNo) => level >= 3 || floorNo >= 2;
+  const elitesFor = (level, floorNo, tier) => !!tier || level >= 3 || floorNo >= 2;
   const ELITE_DANGER = 3, MAX_PACK = 4;
   const ELITE_TRAITS = ['fast', 'split', 'volley'];
   const packDanger = p => (p ? CREATURES[p.type].danger * p.n + (p.elite ? ELITE_DANGER : 0) : 0);
-  const floorScale = floorNo => 1 + 0.3 * (floorNo - 1);
+  const floorScale = (floorNo, tier) => 1 + 0.3 * (floorNo - 1) + 0.7 * (tier || 0);
 
   // ===== Room features (one per room) =====
   const FEATURES = {
@@ -2990,16 +3143,34 @@ const Rules = (function () {
     shrinePower:  { gift: 1 },
     shrineShield: { gift: 1 },
     memory:       { gift: 1 },
+    song:         { gift: 1, max: 1 },
     feather:      { gift: 1 },
     waypoint:     { gift: 0, max: 1 },
     secret:       { gift: 1 },
     word:         { gift: 0, max: 3 },
-    clue:         { gift: 0, max: 2 }
+    clue:         { gift: 0, max: 3 },
+    levers:       { gift: 0, max: 1 },
+    vault:        { gift: 1, max: 1 },
+    // puzzles: each floor draws two or three of them
+    mirrors:      { gift: 1, max: 1 },
+    counting:     { gift: 1, max: 1 },
+    wordroom:     { gift: 1, max: 1 },
+    keyIsland:    { gift: 1, max: 1 },
+    darkPath:     { gift: 0, max: 1 },
+    plates:       { gift: 1, max: 1 },
+    pond:         { gift: 1, max: 1 }
   };
-  const FEATURE_ORDER = ['fountain', 'shrineSpeed', 'shrinePower', 'shrineShield', 'memory', 'feather', 'waypoint', 'word', 'secret', 'clue'];
+  const PUZZLES = ['mirrors', 'counting', 'wordroom', 'keyIsland', 'darkPath', 'plates', 'pond'];
+  const DEAD_END_PUZZLES = ['wordroom', 'plates'];
+  const FEATURE_ORDER = ['fountain', 'shrineSpeed', 'shrinePower', 'shrineShield', 'memory', 'song', 'feather', 'waypoint', 'word', 'secret', 'clue', 'levers', 'vault'].concat(PUZZLES);
+  // Rooms whose things need a clear floor
+  const OPEN_ROOMS = ['secret', 'levers', 'vault', 'mirrors', 'wordroom', 'pond'];
+  // Rooms without creatures
+  const CALM_ROOMS = ['secret', 'vault', 'wordroom', 'plates', 'darkPath'];
   const BOSS_MOODS = ['minions', 'quick', 'spores', 'big'];
 
-  // Room layouts: '#' rock (blocks walking and shots), '~' puddle (blocks walking only). The centre stays free for features.
+  // Room layouts: '#' rock (blocks walking and shots), '~' water (blocks walking only), 'o' pit (dark corridor: falling in
+  // sends you back to the door), '=' bridge (walkable). The centre stays free for features.
   const LAYOUTS = [
     ['...............', '...............', '...............', '...............', '...............', '...............', '...............', '...............', '...............'],
     ['...............', '...............', '...#.......#...', '...............', '...............', '...............', '...#.......#...', '...............', '...............'],
@@ -3009,13 +3180,142 @@ const Rules = (function () {
     ['...............', '..#.........~~.', '...............', '...............', '..#.........#..', '...............', '...............', '.~~.........#..', '...............'],
     ['...............', '...............', '..###.....###..', '...............', '...............', '...............', '..###.....###..', '...............', '...............']
   ];
-  function roomLayout(room) {
-    if (!room || room.kind !== 'room' || (room.feat && room.feat.type === 'secret')) return LAYOUTS[0];
+  const layoutCache = {};
+  // opened: for the plates room, whether its bridge is down
+  function roomLayout(room, opened) {
+    if (!room || room.kind !== 'room') return LAYOUTS[0];
+    const type = room.feat && room.feat.type;
+    if (type === 'keyIsland') return islandRoom(!!room.feat.solo).layout;
+    if (type === 'darkPath') return layoutCache[room.id] || (layoutCache[room.id] = darkLayout(room));
+    if (type === 'plates') return platesRoom(room, !!opened).layout;
+    if (type && OPEN_ROOMS.includes(type)) return LAYOUTS[0];
     const h = hash(room.id);
     const base = LAYOUTS[h % LAYOUTS.length];
     return h & 64 ? base.map(row => row.split('').reverse().join('')) : base;
   }
+  const blankGrid = ch => Array.from({ length: ROOM_H }, () => Array(ROOM_W).fill(ch));
+  const gridRows = g => g.map(row => row.join(''));
 
+  // Key island: the key sits in the water on the right, the locked chest on the left. Alone, a stepping stone leads to it.
+  function islandRoom(solo) {
+    const g = blankGrid('.');
+    for (let y = 3; y <= 5; y++) for (let x = 10; x <= 12; x++) if (!(x === 11 && y === 4)) g[y][x] = '~';
+    if (solo) g[4][10] = '.';
+    return { layout: gridRows(g), key: { tx: 11, ty: 4 }, chest: { tx: 3, ty: 4 } };
+  }
+
+  // Dark corridor: pits everywhere except a winding path linking every door to the middle
+  const DOOR_TILES = [[7, 0], [14, 4], [7, 8], [0, 4]];
+  function darkLayout(room) {
+    const r = rng(hash(room.id) ^ 0x2545f491), g = blankGrid('o');
+    const open = (x, y) => { g[y][x] = '.'; };
+    const carve = (from, to) => {
+      let [x, y] = from;
+      open(x, y);
+      for (let guard = 0; guard < 300 && (x !== to[0] || y !== to[1]); guard++) {
+        const dx = Math.sign(to[0] - x), dy = Math.sign(to[1] - y), opts = [];
+        if (dx) opts.push([dx, 0], [dx, 0], [dx, 0]);
+        if (dy) opts.push([0, dy], [0, dy], [0, dy]);
+        opts.push([0, 1], [0, -1], [1, 0], [-1, 0]);
+        const [mx, my] = pick(r, opts);
+        x = Math.max(1, Math.min(ROOM_W - 2, x + mx)); y = Math.max(1, Math.min(ROOM_H - 2, y + my));
+        open(x, y);
+      }
+    };
+    open(7, 4); open(7, 5);
+    for (let d = 0; d < 4; d++) {
+      if (!(room.mask & DIRS[d].bit)) continue;
+      const [x, y] = DOOR_TILES[d];
+      // the door's mouth (three tiles wide, like the door) and one step in
+      const span = d % 2 === 0 ? [[x - 1, y], [x, y], [x + 1, y]] : [[x, y - 1], [x, y], [x, y + 1]];
+      span.forEach(([sx, sy]) => open(sx, sy));
+      const inner = [x + (d === 3 ? 1 : d === 1 ? -1 : 0), y + (d === 0 ? 1 : d === 2 ? -1 : 0)];
+      open(inner[0], inner[1]);
+      carve(inner, [7, 4]);
+    }
+    return gridRows(g);
+  }
+
+  // Pressure plates: a dead end cut by water; one plate on each side; the chest across the water.
+  // Positions are written in the frame (u = away from the door, v = across), then turned to the door's side.
+  function platesRoom(room, open) {
+    const d = [0, 1, 2, 3].find(k => room.mask & DIRS[k].bit);
+    const horizontal = d === 1 || d === 3;
+    const toXY = (u, v) => (d === 3 ? [u, v] : d === 1 ? [ROOM_W - 1 - u, v] : d === 0 ? [v, u] : [v, ROOM_H - 1 - u]);
+    const g = blankGrid('.');
+    const channel = horizontal ? [9, 10] : [5];
+    const across = horizontal ? ROOM_H : ROOM_W, mid = horizontal ? 4 : 7;
+    channel.forEach(u => { for (let v = 0; v < across; v++) { const [x, y] = toXY(u, v); g[y][x] = open && v === mid ? '=' : '~'; } });
+    const tile = (u, v) => { const [x, y] = toXY(u, v); return { tx: x, ty: y }; };
+    return horizontal
+      ? { layout: gridRows(g), near: tile(6, mid), far: tile(12, mid), chest: tile(13, 1) }
+      : { layout: gridRows(g), near: tile(3, mid), far: tile(7, mid), chest: tile(7, 11) };
+  }
+
+  // Mirror puzzle: a lamp on the left wall, a crystal on the right wall, two mirrors that turn the beam
+  // (plus one decoy). Mirror states: 0 = '/', 1 = '\'.
+  function mirrorPuzzle(seed) {
+    const r = rng(seed ^ 0x9e3779b9);
+    const top = r() < 0.5, r1 = top ? 1 : 7, r2 = top ? (r() < 0.5 ? 6 : 7) : (r() < 0.5 ? 1 : 2);
+    const xa = 3 + Math.floor(r() * 8);
+    const good = r2 > r1 ? 1 : 0;   // going down: '\' then '\'; going up: '/' then '/'
+    const mirrors = [{ tx: xa, ty: r1, good }, { tx: xa, ty: r2, good }, { tx: Math.min(12, xa + 3), ty: r1, good: -1 }];
+    let start;
+    do { start = mirrors.map(() => (r() < 0.5 ? 0 : 1)); } while (traceBeam({ emitter: { tx: 0, ty: r1 }, target: { tx: 13, ty: r2 }, mirrors }, start).hit);
+    return { emitter: { tx: 0, ty: r1 }, target: { tx: 13, ty: r2 }, mirrors, start };
+  }
+  // Follows the beam tile by tile; returns its path (tile centres) and whether it reached the crystal
+  function traceBeam(puzzle, states) {
+    let x = puzzle.emitter.tx, y = puzzle.emitter.ty, dx = 1, dy = 0;
+    const path = [[x, y]];
+    for (let k = 0; k < 60; k++) {
+      x += dx; y += dy;
+      if (x < 0 || y < 0 || x >= ROOM_W || y >= ROOM_H) return { path, hit: false };
+      path.push([x, y]);
+      if (x === puzzle.target.tx && y === puzzle.target.ty) return { path, hit: true };
+      const m = puzzle.mirrors.findIndex(mm => mm.tx === x && mm.ty === y);
+      if (m >= 0) {
+        if (states[m] === 0) { const t = dx; dx = -dy; dy = -t; }   // '/'
+        else { const t = dx; dx = dy; dy = t; }                     // '\'
+      }
+    }
+    return { path, hit: false };
+  }
+
+  // Counting chest: a small sum (with subtraction later), four answers to choose from
+  function countingQuestion(r, level) {
+    let a, b, op = '+';
+    if (level <= 2) { a = 1 + Math.floor(r() * 6); b = 1 + Math.floor(r() * (10 - a)); }
+    else if (level <= 4 || r() < 0.5) { a = 3 + Math.floor(r() * 10); b = 2 + Math.floor(r() * (19 - a)); }
+    else { op = '-'; a = 8 + Math.floor(r() * 12); b = 1 + Math.floor(r() * (a - 2)); }
+    const answer = op === '+' ? a + b : a - b;
+    const set = new Set([answer]);
+    for (const d of shuffle(r, [-2, -1, 1, 2, 3, -3])) { if (set.size >= 4) break; if (answer + d >= 0) set.add(answer + d); }
+    const choices = shuffle(r, Array.from(set));
+    return { a, b, op, answer, choices, correct: choices.indexOf(answer) };
+  }
+
+  // Spelling door: a word to rebuild from its letters (short words first)
+  function spellWord(r, words, level) {
+    const max = level < 4 ? 5 : 6;
+    const pool = words.filter(([w]) => w.length >= 3 && w.length <= max);
+    const [word, picture] = pick(r, pool.length ? pool : words);
+    return { word, picture, letters: word.split('') };
+  }
+
+  // Fishing pond: three words; fish carry pictures (the right one and look-alikes)
+  function fishingRounds(r, words, level) {
+    const rounds = [];
+    const used = new Set();
+    for (let k = 0; k < 3; k++) {
+      let q, guard = 0;
+      do { q = pickWord(r, words, level); } while (used.has(q.word) && guard++ < 20);
+      used.add(q.word);
+      const extra = pick(r, words.filter(w => !q.choices.includes(w[1])))[1];
+      rounds.push({ word: q.word, picture: q.picture, pool: q.choices.concat(extra) });
+    }
+    return { rounds, speed: 80 + 12 * Math.min(8, level) };
+  }
   // ===== Floors =====
   const manhattan = (a, b) => Math.abs(a % GRID - b % GRID) + Math.abs(Math.floor(a / GRID) - Math.floor(b / GRID));
   function inwardMask(r, i, count) {
@@ -3081,10 +3381,10 @@ const Rules = (function () {
     return out;
   }
 
-  // Danger budget: grows with the floor and the hero's level, shrinks after each failure
-  function budget(level, floorNo, fails) {
-    const min = Math.max(3, 4 + 2 * floorNo + (level || 1) - 2 * (fails || 0));
-    return { min, max: min + 8, gifts: 5 + (fails || 0) };
+  // Danger budget: grows with the floor, the hero's level and the dungeon's tier, shrinks after each failure
+  function budget(level, floorNo, fails, tier) {
+    const min = Math.max(3, 4 + 2 * floorNo + (level || 1) - 2 * (fails || 0) + 5 * (tier || 0));
+    return { min, max: min + 8, gifts: 12 + (fails || 0) };
   }
   // More danger than the minimum gives more loot
   function lootBoost(plan, b) {
@@ -3094,7 +3394,7 @@ const Rules = (function () {
 
   // Checks a floor; ctx: { level, fails, calmed (pack ids that cannot change) }
   function validate(plan, ctx) {
-    const b = budget(ctx.level, plan.floorNo, ctx.fails);
+    const b = budget(ctx.level, plan.floorNo, ctx.fails, ctx.tier);
     const dist = distances(plan, plan.entrance);
     let danger = 0, gifts = 0, rooms = 0, unreachable = 0, edges = 0, reachable = 0;
     const types = new Set(), counts = {};
@@ -3125,6 +3425,16 @@ const Rules = (function () {
       if (links(plan, secrets[0]).length !== 1) errors.push('secretDeadEnd');
       if ((counts.clue || 0) < 2) errors.push('cluesMissing');
     } else if (counts.clue) errors.push('cluesNoSecret');
+    // The vault is a dead end behind a gate; the two levers are in the room just before it
+    const vaults = findFeature(plan, 'vault'), levers = findFeature(plan, 'levers');
+    if (vaults.length) {
+      const l = links(plan, vaults[0]);
+      if (l.length !== 1) errors.push('vaultDeadEnd');
+      else if (!(plan.cells[l[0].to].feat && plan.cells[l[0].to].feat.type === 'levers')) errors.push('leversMissing');
+    } else if (levers.length) errors.push('leversNoVault');
+    DEAD_END_PUZZLES.forEach(type => findFeature(plan, type).forEach(i => { if (links(plan, i).length !== 1) errors.push('puzzleDeadEnd'); }));
+    findFeature(plan, 'darkPath').forEach(i => { if (links(plan, i).length < 2) errors.push('darkPathCorridor'); });
+    plan.cells.forEach(c => { if (c && c.pack && c.feat && CALM_ROOMS.includes(c.feat.type)) errors.push('creaturesInCalmRoom'); });
     if (plan.moods && plan.moods.length !== 2) errors.push('moods');
     const view = {
       danger, gifts, rooms, reachable, edges, types: types.size, sealed: sealedDoors(plan),
@@ -3153,13 +3463,20 @@ const Rules = (function () {
   ];
   const xpToReach = level => 30 * (level - 1) + 12 * (level - 1) * (level - 1);
 
+  // ===== The Owl's pouch: things the child finds, the Owl uses (keys 1–4) =====
+  // fireflies: light the whole room 15 s · dew: +5 courage · bubble: 2 hits stopped · wings: big ghost 12 s
+  const OWL_ITEMS = ['fireflies', 'dew', 'bubble', 'wings'];
+  const OWL_ITEM_MAX = 3;
+  const OWL_ITEM_PRICE = { fireflies: 15, dew: 15, bubble: 20, wings: 25 };
+
   function newHero() {
     const lantern = { id: 'start', slot: 'lantern', rarity: 'common', stats: { power: 1 }, look: 0, affix: null, unique: null };
     return {
       v: 1, level: 1, xp: 0, gold: 0, potions: 2, pts: 0, tpts: 0,
       base: { power: 0, courage: 0, speed: 0, luck: 0 }, talents: {},
       equip: { lantern, hat: null, cape: null, boots: null, charm: null },
-      bag: [], bestiary: {}, runs: 0, pets: []
+      bag: [], bestiary: {}, runs: 0, pets: [],
+      owlBag: { fireflies: 1, dew: 1, bubble: 0, wings: 0 }, tips: {}, beaten: {}
     };
   }
   function elementsFor(level) { return ELEMENTS.filter(e => level >= ELEMENT_LEVEL[e]); }
@@ -3289,6 +3606,12 @@ const Rules = (function () {
   }
   function memoryMedal(tries, pairs) { return tries <= pairs + 3 ? 'gold' : tries <= pairs + 7 ? 'silver' : 'bronze'; }
 
+  // ===== Bell altar: repeat a growing tune (4 bells: up, right, down, left) =====
+  const SEQ_START = 2, SEQ_TRIES = 3;
+  const sequenceTarget = level => Math.min(7, 4 + Math.floor((level - 1) / 2));
+  function sequenceNotes(r, length) { const out = []; for (let k = 0; k < length; k++) out.push(Math.floor(r() * 4)); return out; }
+  const sequenceMedal = mistakes => (mistakes === 0 ? 'gold' : mistakes < SEQ_TRIES ? 'silver' : 'bronze');
+
   // ===== Reading words: [word, picture]; harder words for higher levels =====
   const wordTier = w => (w.length <= 4 ? 1 : w.length <= 6 ? 2 : 3);
   function pickWord(r, words, level) {
@@ -3344,15 +3667,16 @@ const Rules = (function () {
         const towards = j => { for (let d = 0; d < 4; d++) if (neighbor(i, d) === j) return DIRS[d].bit; return 0; };
         room(i, requiredMask(plan, i) | (k + 1 < path.length ? towards(path[k + 1]) : towards(plan.stairs)));
       });
-      // A few side rooms, then cap every open door
-      const extra = 2 + Math.floor(r() * 4);
-      for (let k = 0; k < extra; k++) {
+      // A few side rooms (at least ten rooms in all, so the puzzles fit), then cap every open door
+      const extra = 3 + Math.floor(r() * 4), roomCount = () => plan.cells.filter(isRoom).length;
+      for (let k = 0, added = 0; k < 60 && (added < extra || roomCount() < 10); k++) {
         const from = shuffle(r, plan.cells.map((c, i) => (isRoom(c) ? i : -1)).filter(i => i >= 0))[0];
         const d = shuffle(r, [0, 1, 2, 3]).find(dd => { const nb = neighbor(from, dd); return nb >= 0 && !plan.cells[nb]; });
         if (d === undefined) continue;
         plan.cells[from].mask |= DIRS[d].bit;
         const nb = neighbor(from, d);
         room(nb, requiredMask(plan, nb));
+        added++;
       }
       for (let guard = 0; guard < 30 && sealedDoors(plan) > 0; guard++) {
         plan.cells.forEach((c, i) => {
@@ -3369,18 +3693,55 @@ const Rules = (function () {
       if (deadEnds.length && rooms.length >= 5) {
         const s = take(deadEnds);
         feat(s, 'secret');
-        [take(free), take(free)].forEach(i => { if (i !== undefined) feat(i, 'clue'); });
       }
-      [['fountain'], ['word'], ['memory'], ['feather'], ['word'], [pick(r, ['shrineSpeed', 'shrinePower', 'shrineShield'])]].forEach(([type]) => { const i = take(free); if (i !== undefined) feat(i, type); });
+      // Two or three puzzles per floor, drawn at random
+      const puzzles = shuffle(r, PUZZLES).slice(0, rooms.length >= 11 ? 3 : 2);
+      // Treasure rooms at dead ends: the vault (its levers in the room before it), the spelling door, the plates
+      shuffle(r, ['vault'].concat(puzzles.filter(p => DEAD_END_PUZZLES.includes(p)))).forEach(kind => {
+        if (kind === 'vault') {
+          const vault = deadEnds.find(i => free.includes(i) && free.includes(links(plan, i)[0].to));
+          if (vault === undefined || rooms.length < 9) return;
+          const before = links(plan, vault)[0].to;
+          free.splice(free.indexOf(vault), 1); free.splice(free.indexOf(before), 1);
+          feat(vault, 'vault'); feat(before, 'levers');
+        } else {
+          const i = take(deadEnds);
+          if (i !== undefined) feat(i, kind);
+        }
+      });
+      // Clue stones: two on the walls (the Owl knows the third), or all three when playing alone
+      if (findFeature(plan, 'secret').length) for (let k = 0; k < (ctx.solo ? 3 : 2); k++) { const i = take(free); if (i !== undefined) feat(i, 'clue'); }
+      // the two altar games take turns: one is placed early, the other if there is room; puzzles in between
+      const altars = shuffle(r, ['memory', 'song']);
+      const others = puzzles.filter(p => !DEAD_END_PUZZLES.includes(p));
+      const corridors = rooms.filter(i => links(plan, i).length >= 2);
+      const placePuzzle = (type, list) => {
+        if (!type || findFeature(plan, type).length) return;
+        // the dark corridor is a room you walk through (two doors or more); dead-end puzzles need a dead end
+        const i = take(list || (DEAD_END_PUZZLES.includes(type) ? deadEnds : type === 'darkPath' ? corridors : free));
+        if (i === undefined) return;
+        feat(i, type);
+        if (type === 'keyIsland') plan.cells[i].feat.solo = !!ctx.solo;
+      };
+      const placed = () => PUZZLES.filter(p => findFeature(plan, p).length).length;
+      // a puzzle that found no room is replaced by another kind that fits
+      const topUp = n => { for (const type of shuffle(r, PUZZLES)) { if (placed() >= n) break; placePuzzle(type); } };
+      [['fountain'], ['word'], [others[0]], [altars[0]], [others[1]]].forEach(([type]) => placePuzzle(type, type === 'darkPath' ? corridors : free));
+      topUp(Math.min(2, puzzles.length));
+      [['feather'], [altars[1]], ['word'], [others[2]], [pick(r, ['shrineSpeed', 'shrinePower', 'shrineShield'])]].forEach(([type]) => {
+        if (type === 'word') { const i = take(free); if (i !== undefined) feat(i, 'word'); return; }
+        placePuzzle(type, type === 'darkPath' ? corridors : free);
+      });
+      topUp(puzzles.length);
       // The waypoint goes in a room half-way to the stairs
       const fromEntrance = distances(plan, plan.entrance), half = Math.floor(fromEntrance[plan.stairs] / 2);
       const mid = rooms.find(i => free.includes(i) && fromEntrance[i] === half) ?? rooms.find(i => free.includes(i) && fromEntrance[i] >= 2);
       if (mid !== undefined) { free.splice(free.indexOf(mid), 1); feat(mid, 'waypoint'); }
       // Creatures up to a bit above the minimum
-      const b = budget(ctx.level, plan.floorNo, ctx.fails);
+      const b = budget(ctx.level, plan.floorNo, ctx.fails, ctx.tier);
       const target = b.min + Math.floor((b.max - b.min) * 0.35);
       let danger = 0;
-      const fighting = rooms.filter(i => !(plan.cells[i].feat && plan.cells[i].feat.type === 'secret'));
+      const fighting = rooms.filter(i => !(plan.cells[i].feat && CALM_ROOMS.includes(plan.cells[i].feat.type)));
       for (const i of fighting) {
         if (danger >= target) break;
         const type = pick(r, unlocked), def = CREATURES[type];
@@ -3397,12 +3758,15 @@ const Rules = (function () {
     return null;
   }
 
-  // A whole floor, generated for the hero's level (and kinder after faints)
-  function generateFloor(seed, floorNo, level, fails) {
-    const ctx = { level, fails: fails || 0, unlocked: creaturesFor(level, floorNo), elite: elitesFor(level, floorNo) };
+  // A whole floor, generated for the hero's level (and kinder after faints).
+  // opts: { dungeon: 'caves' | 'mine', solo: true when the child plays without the Owl }
+  function generateFloor(seed, floorNo, level, fails, opts) {
+    opts = opts || {};
+    const dungeon = DUNGEONS[opts.dungeon] ? opts.dungeon : 'caves', tier = DUNGEONS[dungeon].tier;
+    const ctx = { level, fails: fails || 0, tier, solo: !!opts.solo, unlocked: creaturesFor(level, floorNo, tier), elite: elitesFor(level, floorNo, tier) };
     for (let k = 0; k < 20; k++) {
       const s = (seed + k * 7919) >>> 0 || 1;
-      const plan = autoBuild(newFloor(s, floorNo), ctx, s ^ 0x5bd1e995);
+      const plan = autoBuild(newFloor(s, floorNo, dungeon), ctx, s ^ 0x5bd1e995);
       if (plan) return plan;
     }
     throw new Error('no floor for seed ' + seed);
@@ -3427,13 +3791,15 @@ const Rules = (function () {
   return {
     GRID, FLOORS, TILE, ROOM_W, ROOM_H, ELEMENTS, ELEMENT_LEVEL, DIRS, SHAPES, CREATURES, CREATURE_ORDER, MAX_PACK,
     ELITE_TRAITS, FEATURES, FEATURE_ORDER, BOSS_MOODS, LAYOUTS, SLOTS, SLOT_SIZE, BAG_W, BAG_H, TALENTS, UNIQUES, RARITIES,
-    CHEST_COLORS, CHEST_SYMBOLS, MEMORY_FACES, POTION_PRICE, ELITE_DANGER,
+    CHEST_COLORS, CHEST_SYMBOLS, MEMORY_FACES, POTION_PRICE, ELITE_DANGER, OWL_ITEMS, OWL_ITEM_MAX, OWL_ITEM_PRICE,
+    DUNGEONS, DUNGEON_ORDER, DUO_BOOST, OPEN_ROOMS, SEQ_START, SEQ_TRIES,
     rng, pick, shuffle, hash, uid, newSeed, rotate, doorCount, facing, cellXY, neighbor, shapeOf,
     packDanger, floorScale, roomLayout, newFloor, isRoom, links, distances, nextStep, sealedDoors,
     findFeature, budget, lootBoost, validate, newHero, elementsFor, stats, shotPower, xpToReach, gainXp,
     canTalent, summary, rollRarity, makeItem, itemPrice, bagFits, bagAdd, makeSecret, clueExcludes,
     memorySize, memoryDeck, memoryMedal, wordTier, pickWord, requiredMask, autoBuild, creaturesFor, elitesFor,
-    generateFloor, easeFloor
+    generateFloor, easeFloor, tierOf, dungeonOpen, sequenceTarget, sequenceNotes, sequenceMedal,
+    PUZZLES, DEAD_END_PUZZLES, CALM_ROOMS, islandRoom, darkLayout, platesRoom, mirrorPuzzle, traceBeam, countingQuestion, spellWord, fishingRounds
   };
 })();
 if (typeof module !== 'undefined') module.exports = Rules;
@@ -3778,6 +4144,9 @@ function noiseBurst(duration, freq, volume, delay, type) {
   src.start(start, Math.random()); src.stop(start + duration + 0.05);
 }
 const arpeggio = (notes, step, len, type, vol) => notes.forEach((f, i) => tone(f, len, type || 'triangle', vol || 0.07, i * step));
+// The echo altar's four bells (up, right, down, left): C, E, G, high C
+const BELL_NOTES = [523, 659, 784, 1047];
+function playNote(i) { if (!sound.ctx || sound.muted) return; tone(BELL_NOTES[i], 0.45, 'triangle', 0.1); tone(BELL_NOTES[i] * 2, 0.25, 'sine', 0.03, 0.01); }
 
 const SFX = {
   shoot: () => tone(880 + Math.random() * 120, 0.07, 'sine', 0.025, 0, 1400),
@@ -3822,6 +4191,8 @@ const SFX = {
   drop: () => tone(300, 0.08, 'triangle', 0.05),
   owl: () => { tone(420, 0.25, 'sine', 0.07, 0, 380); tone(420, 0.35, 'sine', 0.07, 0.3, 360); },
   block: () => { tone(1400, 0.06, 'sine', 0.04, 0, 900); noiseBurst(0.06, 3000, 0.04, 0, 'highpass'); },
+  lever: () => { noiseBurst(0.08, 900, 0.1); tone(180, 0.12, 'square', 0.05, 0.03, 120); },
+  gate: () => { noiseBurst(0.5, 400, 0.12, 0, 'lowpass'); arpeggio([392, 523, 659, 784], 0.08, 0.25, 'triangle', 0.07); },
   hoot: () => { tone(380, 0.3, 'sine', 0.09, 0, 340); tone(380, 0.45, 'sine', 0.09, 0.35, 320); },
   owlSad: () => { tone(400, 0.3, 'sine', 0.06, 0, 300); },
   place: () => { noiseBurst(0.08, 600, 0.08); tone(220, 0.1, 'triangle', 0.06); },
@@ -3829,7 +4200,9 @@ const SFX = {
   shuffle: () => [0, 0.05, 0.1, 0.15].forEach(d => noiseBurst(0.05, 2500, 0.05, d, 'highpass')),
   ready: () => arpeggio([523, 784, 1047], 0.08, 0.25, 'triangle', 0.07),
   start: () => arpeggio([392, 523, 659, 784], 0.1, 0.3, 'triangle', 0.07),
-  connect: () => arpeggio([659, 988], 0.1, 0.15, 'triangle', 0.07)
+  connect: () => arpeggio([659, 988], 0.1, 0.15, 'triangle', 0.07),
+  plouf: () => { tone(500, 0.35, 'sine', 0.07, 0, 120); noiseBurst(0.3, 800, 0.1, 0.2, 'lowpass'); },
+  mirror: () => { tone(1320, 0.08, 'sine', 0.04, 0, 1760); tone(1760, 0.12, 'sine', 0.03, 0.06); }
 };
 function sfx(name) {
   if (!sound.ctx || sound.muted || !SFX[name]) return;
@@ -3868,7 +4241,8 @@ const Voice = (function () {
   let speaking = false, token = 0;
 
   function line(key, args) {
-    const v = (L().voice || {})[key];
+    let v = L().voice || {};
+    for (const part of key.split('.')) v = v == null ? v : v[part];
     if (v == null) return '';
     if (typeof v === 'function') return v(...args);
     return Array.isArray(v) ? v[Math.floor(Math.random() * v.length)] : v;
@@ -4069,7 +4443,7 @@ const Art = (function () {
   // ===== Creatures =====
   const PALETTE = {
     bunny: ['#8c8199', '#f6f0fb'], mushroom: ['#7d3b8f', '#e5484d'], bat: ['#5b4189', '#c9b3f0'], wisp: ['#6f7f96', '#e8f6ff'],
-    ember: ['#c8501f', '#ffc27a'], imp: ['#3a2d58', '#ffe58a'], golem: ['#6e6a7c', '#bfc3cf'], king: ['#6a2f7d', '#e5484d']
+    ember: ['#c8501f', '#ffc27a'], imp: ['#3a2d58', '#ffe58a'], golem: ['#6e6a7c', '#bfc3cf'], king: ['#6a2f7d', '#e5484d'], dragon: ['#4a7bd8', '#9fe8ff']
   };
   function creature(c, type, t, o) {
     o = o || {};
@@ -4173,6 +4547,22 @@ const Art = (function () {
         face(c, 0, 16, 1.4, calm, lx, ly);
         break;
       }
+      case 'dragon': {
+        // the Crystal Dragon: round, with little wings, horns and crystal spikes; coloured by its weakness
+        shadow(c, 36, 38 + hop);
+        const flap = Math.sin(t * (calm ? 6 : 10)) * 0.35;
+        c.save(); c.translate(-30, -8); c.rotate(-0.4 - flap); poly(c, [0, 0, -34, -26, -26, -2, -36, 6, -12, 10], shade(col, -0.25), OUT, 2.5); c.restore();
+        c.save(); c.translate(30, -8); c.rotate(0.4 + flap); poly(c, [0, 0, 34, -26, 26, -2, 36, 6, 12, 10], shade(col, -0.25), OUT, 2.5); c.restore();
+        c.save(); c.rotate(Math.sin(t * 2) * 0.15); poly(c, [22, 22, 52, 30, 60, 18, 46, 30, 30, 30], col, OUT, 2.5); c.restore();
+        ellipse(c, 0, 6, 36, 32, col, OUT, 3);
+        ellipse(c, 0, 14, 22, 18, shade(col, 0.45));
+        [-18, -6, 6, 18].forEach((x, i) => poly(c, [x - 6, -22 + Math.abs(x) * 0.3, x, -40 + Math.abs(x) * 0.4 - (i % 2) * 4, x + 6, -22 + Math.abs(x) * 0.3], calm ? '#e9f6ff' : '#c9f0ff', OUT, 2));
+        poly(c, [-16, -14, -24, -36, -8, -20], '#fff7c2', OUT, 2);
+        poly(c, [16, -14, 24, -36, 8, -20], '#fff7c2', OUT, 2);
+        face(c, 0, -2, 1.5, calm, lx, ly);
+        if (!calm) { circle(c, -10, 10, 2, OUT); circle(c, 10, 10, 2, OUT); }
+        break;
+      }
     }
     c.restore();
   }
@@ -4204,6 +4594,26 @@ const Art = (function () {
         c.save(); c.translate(0, 6); c.scale(0.45, 0.45);
         if (type === 'shrineSpeed') element(c, 'wind', 1); else if (type === 'shrinePower') element(c, 'light', 1); else element(c, 'water', 1);
         c.restore();
+        break;
+      }
+      case 'song': songAltar(c, t, used, !!o.active); break;
+      case 'pond': {
+        // a little pond with fish shadows and a fishing rod
+        ellipse(c, 0, 4, 46, 26, '#8d86a0', OUT, 3);
+        ellipse(c, 0, 4, 40, 21, used ? '#3e6a8a' : '#3fa9ff');
+        if (!used) for (let k = 0; k < 3; k++) { const a = t * (0.8 + k * 0.3) + k * 2; ellipse(c, Math.cos(a) * 24, 4 + Math.sin(a) * 10, 8, 4, 'rgba(20,40,80,0.45)', null, 0, a + Math.PI / 2); }
+        c.lineWidth = 3; c.strokeStyle = '#8a6a3a';
+        c.beginPath(); c.moveTo(34, -30); c.lineTo(12, 0); c.stroke();
+        c.lineWidth = 1; c.strokeStyle = '#fff'; c.beginPath(); c.moveTo(34, -30); c.lineTo(40, 4); c.stroke();
+        break;
+      }
+      case 'counting': {
+        // a chest with a number lock
+        c.save(); c.scale(1.25, 1.25); chest(c, used ? 'green' : 'red', 'sun', { open: used, gold: used }); c.restore();
+        if (!used) {
+          rr(c, -20, -38, 40, 18, 4, '#2c1f45', OUT, 2);
+          c.fillStyle = '#ffd23f'; c.font = 'bold 13px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('1 2 3', 0, -29);
+        }
         break;
       }
       case 'memory': {
@@ -4391,33 +4801,54 @@ const Art = (function () {
     if (o.hat !== false) { poly(c, [-10, -26, 0, -46, 10, -26], '#4a3a8a', OUT, 2); ellipse(c, 0, -26, 13, 3.5, '#4a3a8a', OUT, 2); circle(c, 2, -38, 2, '#ffd23f'); }
   }
 
-  // ===== Cave background =====
-  const THEME = { floor: '#5d4d70', floor2: '#544566', wall: '#33284a', wallTop: '#4d3f66', rock: '#7a6d8f', water: '#3e7fb3' };
-  // Draws a room (interior w x h tiles of size T) with its walls; doors: { n,e,s,w: 'open'|'sealed'|'crack'|'none' }
-  function room(c, layout, T, doors, seed) {
+  // ===== Dungeon backgrounds =====
+  const THEMES = {
+    caves: { floor: '#5d4d70', floor2: '#544566', wall: '#33284a', wallTop: '#4d3f66', rock: '#7a6d8f', water: '#3e7fb3', deco: 'mushroom' },
+    mine: { floor: '#3f5a70', floor2: '#385166', wall: '#1d2f44', wallTop: '#2c4762', rock: '#5f86a3', water: '#2f9fc4', deco: 'crystal' }
+  };
+  const THEME = THEMES.caves;
+  function crystal(c, x, y, s, col) {
+    glow(c, x, y - 6 * s, 16 * s, col, 0.35);
+    poly(c, [x - 5 * s, y, x - 3 * s, y - 14 * s, x, y - 20 * s, x + 3 * s, y - 14 * s, x + 5 * s, y], col, OUT, 1.5);
+    poly(c, [x + 3 * s, y, x + 6 * s, y - 9 * s, x + 9 * s, y], shade(col, -0.2), OUT, 1.5);
+  }
+  // Draws a room (interior w x h tiles of size T) with its walls; doors: { n,e,s,w: 'open'|'sealed'|'crack'|'gate'|'none' }
+  function room(c, layout, T, doors, seed, themeId) {
+    const TH = THEMES[themeId] || THEMES.caves;
     const W = layout[0].length * T, H = layout.length * T, B = T;
-    c.fillStyle = THEME.wall; c.fillRect(-B, -B, W + 2 * B, H + 2 * B);
-    c.fillStyle = THEME.wallTop;
-    for (let i = 0; i < 30; i++) { const a = (seed * 9301 + i * 49297) % 233280 / 233280; rr(c, -B + a * (W + B), -B + ((i * 37) % 3) * 6 + 4, 26, 10, 5, THEME.wallTop); }
-    c.fillStyle = THEME.floor; c.fillRect(0, 0, W, H);
+    c.fillStyle = TH.wall; c.fillRect(-B, -B, W + 2 * B, H + 2 * B);
+    c.fillStyle = TH.wallTop;
+    for (let i = 0; i < 30; i++) { const a = (seed * 9301 + i * 49297) % 233280 / 233280; rr(c, -B + a * (W + B), -B + ((i * 37) % 3) * 6 + 4, 26, 10, 5, TH.wallTop); }
+    c.fillStyle = TH.floor; c.fillRect(0, 0, W, H);
     for (let y = 0; y < layout.length; y++) for (let x = 0; x < layout[0].length; x++) {
-      if ((x + y + seed) % 3 === 0) { c.fillStyle = THEME.floor2; c.fillRect(x * T + 6, y * T + 6, T - 12, T - 12); }
+      if ((x + y + seed) % 3 === 0) { c.fillStyle = TH.floor2; c.fillRect(x * T + 6, y * T + 6, T - 12, T - 12); }
     }
-    // little glowing mushrooms in corners
+    // little glowing mushrooms (caves) or crystals (mine) in the corners
     [[10, 10], [W - 14, 12], [12, H - 12], [W - 12, H - 14]].forEach(([x, y], i) => {
-      if ((seed >> i) & 1) { glow(c, x, y, 18, '#7fe3ff', 0.35); circle(c, x, y, 4, '#7fe3ff'); }
+      if (!((seed >> i) & 1)) return;
+      if (TH.deco === 'crystal') crystal(c, x + (i % 2 ? -4 : 4), y + (i < 2 ? 12 : 0), 0.9, i % 2 ? '#c99bff' : '#8fe3ff');
+      else { glow(c, x, y, 18, '#7fe3ff', 0.35); circle(c, x, y, 4, '#7fe3ff'); }
     });
     for (let y = 0; y < layout.length; y++) for (let x = 0; x < layout[0].length; x++) {
       const ch = layout[y][x], px = x * T, py = y * T;
-      if (ch === '#') { ellipse(c, px + T / 2, py + T * 0.7, T * 0.45, T * 0.2, 'rgba(0,0,0,0.3)'); rr(c, px + 3, py + 2, T - 6, T - 6, 12, THEME.rock, OUT, 2.5); rr(c, px + 9, py + 7, T - 22, 8, 4, shade(THEME.rock, 0.25)); }
-      if (ch === '~') { rr(c, px + 1, py + 1, T - 2, T - 2, 10, THEME.water); ellipse(c, px + T / 2, py + T / 2, 8, 3, 'rgba(255,255,255,0.3)'); }
+      if (ch === '#') {
+        ellipse(c, px + T / 2, py + T * 0.7, T * 0.45, T * 0.2, 'rgba(0,0,0,0.3)'); rr(c, px + 3, py + 2, T - 6, T - 6, 12, TH.rock, OUT, 2.5); rr(c, px + 9, py + 7, T - 22, 8, 4, shade(TH.rock, 0.25));
+        if (TH.deco === 'crystal' && (x + y) % 2 === 0) crystal(c, px + T / 2 + 6, py + 14, 0.6, '#8fe3ff');
+      }
+      if (ch === '~') { rr(c, px + 1, py + 1, T - 2, T - 2, 10, TH.water); ellipse(c, px + T / 2, py + T / 2, 8, 3, 'rgba(255,255,255,0.3)'); }
+      // pit of the dark corridor, and the bridge of the plates room
+      if (ch === 'o') { c.fillStyle = '#0b0714'; c.fillRect(px, py, T, T); ellipse(c, px + T / 2, py + T / 2, T * 0.42, T * 0.3, '#05030a'); }
+      if (ch === '=') {
+        rr(c, px + 1, py + 1, T - 2, T - 2, 6, TH.water);
+        for (let k = 0; k < 4; k++) rr(c, px + 2, py + 3 + k * 11, T - 4, 9, 3, '#a07a4a', OUT, 1.5);
+      }
     }
     c.lineWidth = 4; c.strokeStyle = OUT; c.strokeRect(0, 0, W, H);
     const span = T * 3;
     const draw = (dir, x, y, w, h) => {
       const state = doors[dir];
       if (!state || state === 'none') return;
-      if (state === 'open') { c.fillStyle = THEME.floor; c.fillRect(x, y, w, h); return; }
+      if (state === 'open') { c.fillStyle = TH.floor; c.fillRect(x, y, w, h); return; }
       if (state === 'sealed') {
         c.fillStyle = '#2a2038'; c.fillRect(x, y, w, h);
         c.strokeStyle = '#4f8a4a'; c.lineWidth = 4;
@@ -4428,6 +4859,33 @@ const Art = (function () {
         const cx = x + w / 2, cy = y + h / 2;
         c.beginPath(); c.moveTo(cx - 14, cy - 10); c.lineTo(cx - 3, cy); c.lineTo(cx - 8, cy + 8); c.moveTo(cx - 3, cy); c.lineTo(cx + 10, cy - 4); c.lineTo(cx + 16, cy + 9); c.stroke();
       }
+      if (state === 'letters') {
+        // a wooden door with letter tiles: it opens when the word is spelled
+        c.fillStyle = '#7a5530'; c.fillRect(x, y, w, h);
+        c.strokeStyle = '#4a321c'; c.lineWidth = 3;
+        for (let i = 1; i < 4; i++) { c.beginPath(); if (w > h) { c.moveTo(x + i * w / 4, y); c.lineTo(x + i * w / 4, y + h); } else { c.moveTo(x, y + i * h / 4); c.lineTo(x + w, y + i * h / 4); } c.stroke(); }
+        ['A', 'B', 'C'].forEach((l, i) => {
+          const cx = w > h ? x + (i + 1) * w / 4 : x + w / 2, cy = w > h ? y + h / 2 : y + (i + 1) * h / 4;
+          rr(c, cx - 9, cy - 9, 18, 18, 3, '#fff3d6', OUT, 1.5);
+          c.fillStyle = OUT; c.font = 'bold 12px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(l, cx, cy + 1);
+        });
+      }
+      if (state === 'gate') {
+        // an iron gate with a golden lock, opened by the two levers
+        c.fillStyle = TH.floor; c.fillRect(x, y, w, h);
+        c.strokeStyle = '#3a3346'; c.lineWidth = 6;
+        const horiz = w > h;
+        for (let i = 1; i < 6; i++) {
+          c.beginPath();
+          if (horiz) { c.moveTo(x + i * w / 6, y); c.lineTo(x + i * w / 6, y + h); } else { c.moveTo(x, y + i * h / 6); c.lineTo(x + w, y + i * h / 6); }
+          c.stroke();
+        }
+        c.lineWidth = 5; c.beginPath();
+        if (horiz) { c.moveTo(x, y + h / 2); c.lineTo(x + w, y + h / 2); } else { c.moveTo(x + w / 2, y); c.lineTo(x + w / 2, y + h); }
+        c.stroke();
+        rr(c, x + w / 2 - 9, y + h / 2 - 9, 18, 18, 4, '#ffd23f', OUT, 2);
+        circle(c, x + w / 2, y + h / 2 - 1, 2.5, OUT);
+      }
     };
     draw('n', W / 2 - span / 2, -B, span, B);
     draw('s', W / 2 - span / 2, H, span, B);
@@ -4435,7 +4893,135 @@ const Art = (function () {
     draw('e', W, H / 2 - span / 2, B, span);
   }
 
-  return { OUT, EL_COLOR, RARITY_COLOR, CHEST_COLOR, circle, ellipse, rr, poly, shade, glow, hero, lantern, element, creature, feature, symbol, chest, item, coin, potion, owl, owlFace, room, THEME };
+  // ===== Lever, vault chest, bell altar =====
+  function lever(c, down, t, hold) {
+    ellipse(c, 0, 14, 22, 7, 'rgba(0,0,0,0.3)');
+    if (hold) glow(c, 0, 0, 40, '#bfe8ff', 0.45);
+    rr(c, -18, 4, 36, 12, 4, '#6b5a7e', OUT, 2.5);
+    c.save(); c.rotate(down ? 0.9 : -0.9);
+    rr(c, -3, -30, 6, 32, 3, '#a7a0ba', OUT, 2);
+    circle(c, 0, -32, 7, down ? '#6fe38a' : '#e5484d', OUT, 2);
+    c.restore();
+    if (down) glow(c, 0, -10, 26, '#6fe38a', 0.3 + 0.15 * Math.sin(t * 8));
+  }
+  function vaultChest(c, t, open) {
+    glow(c, 0, -6, 60, '#ffd23f', open ? 0.25 : 0.45 + 0.1 * Math.sin(t * 3));
+    c.save(); c.scale(1.6, 1.6); chest(c, 'yellow', 'star', { open, gold: open }); c.restore();
+    if (!open) poly(c, [-10, -42, -10, -52, -5, -47, 0, -55, 5, -47, 10, -52, 10, -42], '#ffd23f', OUT, 2);
+  }
+  // The four bells of the echo altar, in the order up, right, down, left (= arrow keys)
+  const BELL_ELEMENTS = ['light', 'water', 'wind', 'music'];
+  function bell(c, x, y, s, el, lit) {
+    const col = EL_COLOR[el];
+    if (lit) glow(c, x, y, 34 * s, col, 0.8);
+    c.beginPath(); c.moveTo(x - 12 * s, y + 10 * s); c.quadraticCurveTo(x - 12 * s, y - 14 * s, x, y - 14 * s); c.quadraticCurveTo(x + 12 * s, y - 14 * s, x + 12 * s, y + 10 * s); c.closePath();
+    c.fillStyle = lit ? shade(col, 0.4) : shade(col, -0.25); c.fill(); c.lineWidth = 2; c.strokeStyle = OUT; c.stroke();
+    circle(c, x, y + 12 * s, 3.5 * s, '#ffd23f', OUT, 1.5);
+  }
+  function songAltar(c, t, used, active) {
+    ellipse(c, 0, 16, 30, 8, 'rgba(0,0,0,0.25)');
+    c.lineWidth = 4; c.strokeStyle = '#8a6a3a';
+    c.beginPath(); c.moveTo(-26, 16); c.lineTo(-26, -24); c.quadraticCurveTo(0, -40, 26, -24); c.lineTo(26, 16); c.stroke();
+    BELL_ELEMENTS.forEach((el, i) => {
+      const x = -18 + i * 12, swing = active && !used ? Math.sin(t * 3 + i) * 2 : 0;
+      c.lineWidth = 1.5; c.strokeStyle = OUT; c.beginPath(); c.moveTo(x, -28); c.lineTo(x + swing, -16); c.stroke();
+      bell(c, x + swing, -8, 0.5, el, active && !used && Math.floor(t * 2) % 4 === i);
+    });
+  }
+  // ===== Puzzles =====
+  // a mirror on a stand: state 0 = '/', 1 = '\'
+  function mirror(c, state, t) {
+    ellipse(c, 0, 14, 18, 6, 'rgba(0,0,0,0.3)');
+    rr(c, -14, 6, 28, 10, 4, '#6b5a7e', OUT, 2);
+    c.save(); c.rotate(state ? Math.PI / 4 : -Math.PI / 4);
+    rr(c, -24, -5, 48, 10, 4, '#cfe9ff', OUT, 2.5);
+    rr(c, -20, -2, 40, 3, 2, 'rgba(255,255,255,0.9)');
+    c.restore();
+    glow(c, 0, 0, 22, '#cfe9ff', 0.2 + 0.1 * Math.sin(t * 3));
+  }
+  function beamLamp(c, t) {
+    glow(c, 0, 0, 34, '#fff27a', 0.5 + 0.15 * Math.sin(t * 6));
+    rr(c, -14, -14, 28, 28, 8, '#8d86a0', OUT, 2.5);
+    circle(c, 4, 0, 8, '#fff7c2', OUT, 2);
+  }
+  function beamCrystal(c, t, lit) {
+    if (lit) glow(c, 0, -8, 50, '#fff27a', 0.7);
+    crystal(c, 0, 14, 1.6, lit ? '#fff27a' : '#8fe3ff');
+  }
+  function letterTile(c, ch, t) {
+    glow(c, 0, 0, 26, '#ffd23f', 0.45 + 0.15 * Math.sin(t * 4));
+    c.save(); c.translate(0, Math.sin(t * 3) * 3);
+    rr(c, -15, -15, 30, 30, 6, '#fff3d6', OUT, 2.5);
+    c.fillStyle = OUT; c.font = 'bold 22px "Trebuchet MS", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(ch, 0, 1);
+    c.restore();
+  }
+  // the sign of the spelling door shows the picture of the word
+  function letterSign(c, picture, t) {
+    ellipse(c, 0, 20, 20, 6, 'rgba(0,0,0,0.3)');
+    rr(c, -3, 0, 6, 20, 2, '#7a5530', OUT, 1.5);
+    rr(c, -24, -26, 48, 32, 6, '#c9a06a', OUT, 2.5);
+    c.font = '22px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(picture || '?', 0, -10);
+    glow(c, 0, -10, 30, '#ffd23f', 0.2 + 0.1 * Math.sin(t * 3));
+  }
+  function key(c, t, floating) {
+    c.save(); if (floating) c.translate(0, Math.sin(t * 3) * 3);
+    glow(c, 0, 0, 24, '#ffd23f', 0.5);
+    c.lineWidth = 4; c.strokeStyle = OUT;
+    circle(c, -8, 0, 7, '#ffd23f', OUT, 2.5);
+    circle(c, -8, 0, 2.5, OUT);
+    rr(c, -2, -3, 18, 6, 2, '#ffd23f', OUT, 2);
+    rr(c, 10, 2, 4, 6, 1, '#ffd23f', OUT, 1.5);
+    c.restore();
+  }
+  function keyChest(c, t, open) {
+    c.save(); c.scale(1.3, 1.3); chest(c, 'blue', 'star', { open, gold: open }); c.restore();
+    if (!open) { rr(c, -7, -10, 14, 14, 3, '#ffd23f', OUT, 2); circle(c, 0, -5, 2.5, OUT); rr(c, -1, -4, 2, 5, 1, OUT); }
+  }
+  function plate(c, pressed, t, held, far) {
+    ellipse(c, 0, 4, 26, 12, 'rgba(0,0,0,0.25)');
+    rr(c, -24, pressed ? -4 : -10, 48, 20, 6, pressed ? '#6fe38a' : '#a7a0ba', OUT, 2.5);
+    rr(c, -16, pressed ? -1 : -7, 32, 10, 4, pressed ? '#a8f5bc' : '#c9c3d6');
+    if (held) glow(c, 0, 0, 40, '#bfe8ff', 0.4);
+    if (far && !pressed) { c.font = '16px sans-serif'; c.textAlign = 'center'; c.fillText('🦉', 0, -20); }
+  }
+
+  // ===== The Owl's pouch items =====
+  function owlItem(c, type, s, t) {
+    s = s || 1; t = t || 0;
+    c.save(); c.scale(s, s);
+    if (type === 'fireflies') {
+      glow(c, 0, 2, 26, '#fff27a', 0.5 + 0.15 * Math.sin(t * 4));
+      rr(c, -11, -10, 22, 24, 7, 'rgba(200,235,255,0.45)', OUT, 2.2);
+      rr(c, -12, -15, 24, 6, 2, '#b07a3a', OUT, 2);
+      [[-4, 2, 0], [4, -2, 1.7], [1, 8, 3.1]].forEach(([x, y, ph]) => {
+        const k = 0.6 + 0.4 * Math.sin(t * 5 + ph);
+        glow(c, x, y + Math.sin(t * 3 + ph) * 1.5, 7, '#fff27a', k);
+        circle(c, x, y + Math.sin(t * 3 + ph) * 1.5, 2, '#fffbe0');
+      });
+    } else if (type === 'dew') {
+      glow(c, 0, 2, 24, '#ff8fb1', 0.45);
+      c.beginPath(); c.moveTo(0, -15); c.bezierCurveTo(9, -3, 11, 3, 10, 6); c.arc(0, 5, 10, 0.1, Math.PI - 0.1); c.bezierCurveTo(-11, 3, -9, -3, 0, -15);
+      c.fillStyle = '#ff9ec0'; c.fill(); c.lineWidth = 2; c.strokeStyle = OUT; c.stroke();
+      c.font = 'bold 11px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#fff'; c.fillText('+', 0, 5);
+      ellipse(c, -4, 3, 2, 3.5, 'rgba(255,255,255,0.7)');
+    } else if (type === 'bubble') {
+      glow(c, 0, 0, 26, '#9fd8ff', 0.45);
+      circle(c, 0, 0, 13, 'rgba(159,216,255,0.35)', '#9fd8ff', 2.5);
+      ellipse(c, -5, -5, 4, 2.5, 'rgba(255,255,255,0.85)', null, 0, -0.6);
+      circle(c, 6, 6, 1.8, 'rgba(255,255,255,0.7)');
+    } else {
+      glow(c, 0, 0, 26, '#ffffff', 0.4);
+      const flap = Math.sin(t * 6) * 0.15;
+      c.save(); c.rotate(-0.35 - flap); ellipse(c, -9, 0, 11, 6, '#f6f0fb', OUT, 2); c.restore();
+      c.save(); c.rotate(0.35 + flap); ellipse(c, 9, 0, 11, 6, '#f6f0fb', OUT, 2); c.restore();
+      c.lineWidth = 1.5; c.strokeStyle = '#c9b3f0';
+      [-1, 1].forEach(d => { c.beginPath(); c.moveTo(d * 4, 2); c.lineTo(d * 14, -2); c.stroke(); });
+      circle(c, 0, 1, 3, '#c79a5b', OUT, 1.5);
+    }
+    c.restore();
+  }
+
+  return { OUT, EL_COLOR, RARITY_COLOR, CHEST_COLOR, BELL_ELEMENTS, circle, ellipse, rr, poly, shade, glow, hero, lantern, element, creature, feature, symbol, chest, item, coin, potion, owl, owlFace, owlItem, room, lever, vaultChest, bell, songAltar, crystal, mirror, beamLamp, beamCrystal, letterTile, letterSign, key, keyChest, plate, THEME, THEMES };
 })();
 
 </script>
@@ -4452,15 +5038,19 @@ const Dungeon = (function () {
   const GHOST_SPEED = 250, GHOST_R = 22, GHOST_BLOCK = 32, HERO_LIGHT = 175, GHOST_LIGHT = 150;
   const KID_VIEW = { dark: 0.95, memory: true, owl: false };
   const OWL_VIEW = { dark: 0.42, memory: false, owl: true };
-  const FOE_KINDS = ['spore', 'spark', 'pebble'], STATES = ['idle', 'tele', 'aim', 'dive'];
+  const FOE_KINDS = ['spore', 'spark', 'pebble', 'shard'], STATES = ['idle', 'tele', 'aim', 'dive'];
   const DIR_NAMES = ['n', 'e', 's', 'w'];
   let D = null;
 
   const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-  const heroLight = S => HERO_LIGHT * (S.buffs.power > 0 ? 1.2 : 1);
+  // in the dark corridor the fox's lantern barely lights: the Owl's light shows the path
+  const heroLight = S => HERO_LIGHT * (S.buffs.power > 0 ? 1.2 : 1) * (S.darkRoom ? (S.solo ? 0.6 : 0.33) : 1);
+  // Big wings (an Owl item) make the ghost's shield, touch and light bigger
+  const wingsK = S => (S.buffs.wings > 0 ? 1.8 : 1);
 
   // ===== Rooms (pure: also used by the Owl's mirror) =====
+  const LEVER_X = [W * 0.18, W * 0.82];
   function doorStates(plan, prog, i) {
     const cell = plan.cells[i], out = {};
     for (let d = 0; d < 4; d++) {
@@ -4468,11 +5058,18 @@ const Dungeon = (function () {
       if (!(cell.mask & R.DIRS[d].bit)) { out[name] = 'none'; continue; }
       const nb = R.neighbor(i, d), other = nb >= 0 ? plan.cells[nb] : null;
       if (!other || !(other.mask & R.facing(d))) { out[name] = 'sealed'; continue; }
-      const secretCell = other.feat && other.feat.type === 'secret' ? nb : cell.feat && cell.feat.type === 'secret' ? i : -1;
-      out[name] = secretCell >= 0 && !prog.opened[secretCell] ? 'crack' : 'open';
+      const isType = (c, type) => c.feat && c.feat.type === type;
+      const secretCell = isType(other, 'secret') ? nb : isType(cell, 'secret') ? i : -1;
+      const vaultCell = isType(other, 'vault') ? nb : isType(cell, 'vault') ? i : -1;
+      const wordCell = isType(other, 'wordroom') ? nb : isType(cell, 'wordroom') ? i : -1;
+      out[name] = secretCell >= 0 && !prog.opened[secretCell] ? 'crack' : vaultCell >= 0 && !prog.opened[vaultCell] ? 'gate'
+        : wordCell >= 0 && !prog.opened[wordCell] ? 'letters' : 'open';
     }
     return out;
   }
+  const tileXY = t => ({ x: t.tx * T + T / 2, y: t.ty * T + T / 2 });
+  // The spelling door's word (the same on both screens: it only depends on the room and the language)
+  const spellData = fid => R.spellWord(R.rng(R.hash(fid)), L().words, 3);
   function roomObjects(plan, prog, i, fromDoor) {
     const cell = plan.cells[i], out = [];
     if (cell.kind === 'boss' && prog.bossDone) out.push({ kind: 'portal', x: W / 2, y: H / 2 + 60, r: 30, armed: true });
@@ -4481,25 +5078,68 @@ const Dungeon = (function () {
     if (cell.feat) {
       const f = cell.feat;
       if (f.type === 'secret') plan.secret.chests.forEach((ch, k) => out.push({ kind: 'chest', idx: k, x: 150 + k * 140, y: H / 2, r: 24, solid: true, armed: true }));
-      else out.push({ kind: 'feat', type: f.type, fid: f.fid, x: W / 2, y: H / 2, r: f.type === 'waypoint' ? 26 : 24, solid: f.type !== 'waypoint', armed: true });
+      else if (f.type === 'levers') LEVER_X.forEach((x, k) => out.push({ kind: 'lever', idx: k, x, y: H / 2, r: 20, solid: true, armed: true, down: 0 }));
+      else if (f.type === 'vault' || f.type === 'wordroom') out.push({ kind: 'vault', fid: f.fid, x: W / 2, y: H / 2, r: 34, solid: true, armed: true });
+      else if (f.type === 'mirrors') {
+        const pz = R.mirrorPuzzle(R.hash(f.fid)), states = (prog.mirrors && prog.mirrors[f.fid]) || pz.start;
+        out.push(Object.assign({ kind: 'emitter', fid: f.fid, r: 20, solid: true, armed: true }, tileXY(pz.emitter)));
+        out.push(Object.assign({ kind: 'crystal', fid: f.fid, r: 20, solid: true, armed: true }, tileXY(pz.target)));
+        pz.mirrors.forEach((m, k) => out.push(Object.assign({ kind: 'mirror', fid: f.fid, idx: k, state: states[k], r: 20, solid: true, armed: true }, tileXY(m))));
+      } else if (f.type === 'keyIsland') {
+        const isl = R.islandRoom(!!f.solo), state = (prog.keys && prog.keys[f.fid]) || 'island';
+        if (state === 'island') out.push(Object.assign({ kind: 'key', fid: f.fid, r: 16, armed: true }, tileXY(isl.key)));
+        out.push(Object.assign({ kind: 'keyChest', fid: f.fid, r: 24, solid: true, armed: true }, tileXY(isl.chest)));
+      } else if (f.type === 'plates') {
+        const pr = R.platesRoom(cell, !!prog.opened[i]);
+        out.push(Object.assign({ kind: 'plate', idx: 0, r: 26, decor: true }, tileXY(pr.near)));
+        out.push(Object.assign({ kind: 'plate', idx: 1, r: 26, decor: true }, tileXY(pr.far)));
+        out.push(Object.assign({ kind: 'vault', fid: f.fid, r: 30, solid: true, armed: true }, tileXY(pr.chest)));
+      } else if (f.type !== 'darkPath') out.push({ kind: 'feat', type: f.type, fid: f.fid, x: W / 2, y: H / 2, r: f.type === 'waypoint' ? 26 : f.type === 'pond' ? 46 : 24, solid: f.type !== 'waypoint', armed: true });
+    }
+    // The room before a spelling door: the door's sign, and the letters to find
+    const word = R.links(plan, i).find(l => plan.cells[l.to].feat && plan.cells[l.to].feat.type === 'wordroom' && !prog.opened[l.to]);
+    if (word) {
+      const fid = plan.cells[word.to].feat.fid, data = spellData(fid), got = (prog.letters && prog.letters[fid]) || [];
+      const at = [[W / 2, 44], [W - 44, H / 2], [W / 2, H - 44], [44, H / 2]][word.d];
+      out.push({ kind: 'letterDoor', fid, picture: data.picture, x: at[0], y: at[1], r: 22, solid: true, armed: true });
+      const layout = R.roomLayout(cell, !!prog.opened[i]), r = R.rng(R.hash(fid) ^ 0x51ed27);
+      // only where he can walk to (never on the key's island)
+      const reach = new Set(['7,4']), todo = [[7, 4]];
+      while (todo.length) {
+        const [x, y] = todo.pop();
+        [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => {
+          const nx = x + dx, ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= R.ROOM_W || ny >= R.ROOM_H || reach.has(nx + ',' + ny) || !'.='.includes(layout[ny][nx])) return;
+          reach.add(nx + ',' + ny); todo.push([nx, ny]);
+        });
+      }
+      const spots = [];
+      for (let y = 0; y < R.ROOM_H; y++) for (let x = 0; x < R.ROOM_W; x++) {
+        const p = { x: x * T + T / 2, y: y * T + T / 2 };
+        if (layout[y][x] !== '.' || !reach.has(x + ',' + y) || (Math.abs(x - 7) <= 1 && Math.abs(y - 4) <= 1)) continue;
+        if (out.some(o => dist(o, p) < (o.r || 20) + 40)) continue;
+        spots.push(p);
+      }
+      const chosen = R.shuffle(r, spots);
+      data.letters.forEach((ch, k) => { if (!got.includes(k) && chosen[k]) out.push({ kind: 'letter', fid, idx: k, ch, x: chosen[k].x, y: chosen[k].y, r: 14, armed: true }); });
     }
     prog.bags.forEach((b, k) => { if (b.cell === i && b.gold > 0) out.push({ kind: 'bag', bag: k, x: b.x, y: b.y, r: 14, armed: true }); });
     return out;
   }
 
   // ===== Start =====
-  // cb: { onEvent(name, data), onFaint(), onDone(), onSnap(snap), popup(kind, data, done), save() }
+  // cb: { onEvent(name, data), onFaint(), onDone(), onSnap(snap), popup(kind, data, done), save(), duo(), solo() }
   function start(plan, hero, prog, cb) {
-    const s = R.stats(hero);
+    const s = R.stats(hero), tier = R.tierOf(plan);
     D = {
-      plan, hero, prog, cb, s, time: 0,
+      plan, hero, prog, cb, s, time: 0, tier, solo: !!(cb.solo && cb.solo()), duo: false,
       p: { x: W / 2, y: H / 2 + 60, fx: 0, fy: 1, hp: s.courage, inv: 1, fireT: 0, el: 0, walk: false, hurtT: 0 },
-      buffs: { speed: 0, power: 0, shield: 0 },
-      creatures: [], shots: [], foes: [], drops: [], fx: [], texts: [], objects: [], rings: [],
+      buffs: { speed: 0, power: 0, shield: 0, lit: 0, wings: 0 },
+      creatures: [], shots: [], foes: [], drops: [], fx: [], texts: [], objects: [], rings: [], hazards: [],
       frozenT: 0, banner: null, fainting: 0, fade: 0, snapT: 0, minionT: 0, roomDrops: {}, seen: {},
-      lootBoost: R.lootBoost(plan, R.budget(hero.level, plan.floorNo, 0)), done: false, pop: null,
+      lootBoost: R.lootBoost(plan, R.budget(hero.level, plan.floorNo, 0, tier)), done: false, pop: null,
       rc: Math.floor(Math.random() * 1e6), ghost: { x: W / 2, y: H / 2, tx: W / 2, ty: H / 2, active: false, heard: -99 },
-      stats: { blocked: 0, slowed: 0, owl: 0 }
+      stats: { blocked: 0, slowed: 0, owl: 0, duoRooms: 0, levers: 0 }
     };
     const wp = prog.waypoint != null && plan.cells[prog.waypoint] && plan.cells[prog.waypoint].feat && plan.cells[prog.waypoint].feat.type === 'waypoint' ? prog.waypoint : plan.entrance;
     enterRoom(wp, -1);
@@ -4512,6 +5152,7 @@ const Dungeon = (function () {
       const p = { x: x * T + T / 2, y: y * T + T / 2 };
       if (Math.abs(x - 7) <= 1 && Math.abs(y - 4) <= 1) continue;
       if (avoid && dist(p, avoid) < 230) continue;
+      if (D.objects.some(o => o.solid && dist(o, p) < o.r + 30)) continue;
       spots.push(p);
     }
     return spots;
@@ -4519,9 +5160,11 @@ const Dungeon = (function () {
   function makeCreature(type, x, y, o) {
     const def = R.CREATURES[type];
     const elite = !!(o && o.elite), mini = !!(o && o.mini);
-    const max = def.hp * R.floorScale(D.plan.floorNo) * (elite ? 2.2 : 1) * (mini ? 0.4 : 1);
+    // With the Owl in the room, creatures are a bit tougher (more courage, faster, attack more often)
+    const boost = D.duo ? R.DUO_BOOST : null;
+    const max = def.hp * R.floorScale(D.plan.floorNo, D.tier) * (elite ? 2.2 : 1) * (mini ? 0.4 : 1) * (boost ? boost.hp : 1);
     return Object.assign({
-      type, def, x, y, r: def.r * (elite ? 1.3 : 1) * (mini ? 0.75 : 1), hp: max, max, elite, mini, trait: null, calm: false,
+      type, def, x, y, r: def.r * (elite ? 1.3 : 1) * (mini ? 0.75 : 1), hp: max, max, elite, mini, trait: null, calm: false, boost,
       st: 'idle', t: 0, cd: 1 + Math.random() * 1.5, aim: null, vx: 0, vy: 0, slow: 0, kx: 0, ky: 0, hurt: 0,
       wake: 0.9, phase: Math.random() * 6, key: null, wander: Math.random() * 6
     }, o || {});
@@ -4532,10 +5175,13 @@ const Dungeon = (function () {
     if (D.cell != null) D.roomDrops[D.cell] = D.drops;
     D.cell = i;
     D.rc++;
-    D.layout = R.roomLayout(cell);
+    D.duo = !!(D.cb.duo && D.cb.duo());
+    D.layout = R.roomLayout(cell, !!D.prog.opened[i]);
+    D.darkRoom = !!(cell.feat && cell.feat.type === 'darkPath');
+    D.keyState = cell.feat && cell.feat.type === 'keyIsland' ? ((D.prog.keys && D.prog.keys[cell.feat.fid]) || 'island') : null;
     D.doors = doorStates(plan, D.prog, i);
     D.bg = null;
-    D.shots = []; D.foes = []; D.fx = []; D.texts = []; D.rings = [];
+    D.shots = []; D.foes = []; D.fx = []; D.texts = []; D.rings = []; D.hazards = [];
     D.drops = D.roomDrops[i] || [];
     D.creatures = [];
     D.objects = roomObjects(plan, D.prog, i, fromDir >= 0);
@@ -4545,6 +5191,8 @@ const Dungeon = (function () {
     D.prog.visited[i] = true;
     const entry = fromDir < 0 ? { x: W / 2, y: H / 2 } : { x: D.p.x, y: D.p.y };
     if (fromDir < 0) { D.p.x = W / 2; D.p.y = H / 2 + 60; }
+    // where to come back after falling into a pit of the dark corridor
+    D.entry = { x: D.p.x, y: D.p.y };
     // The ghost comes through the door with the hero, a little towards the middle of the room
     const g = D.ghost;
     g.x = g.tx = clamp(D.p.x + (W / 2 - D.p.x) * 0.15, GHOST_R, W - GHOST_R);
@@ -4561,28 +5209,37 @@ const Dungeon = (function () {
         D.creatures.push(cr);
         meet(cell.pack.type);
       }
+      if (D.duo && D.creatures.some(c => !c.calm)) D.stats.duoRooms++;
     }
     if (cell.kind === 'boss' && !D.prog.bossDone) spawnBoss();
     D.cb.onEvent('room', { cell: i, first: firstVisit });
+    if (Object.values(D.doors).includes('crack')) said('crack', 'use');
+    if (Object.values(D.doors).includes('gate')) said('gate', 'use');
+    if (Object.values(D.doors).includes('letters')) said('letterDoor', 'seen');
+    if (D.darkRoom) said('darkPath', 'use');
+    if (cell.feat && cell.feat.type === 'keyIsland' && D.keyState === 'island') said('key', 'seen');
+    if (cell.feat && cell.feat.type === 'mirrors' && !D.prog.used[cell.feat.fid]) said('mirrors', 'seen');
+    if (cell.feat && cell.feat.type === 'plates' && !D.prog.opened[i]) said('plates', 'seen');
     D.cb.save();
   }
 
   function spawnBoss() {
     const moods = D.plan.moods || [];
+    const type = (R.DUNGEONS[D.plan.dungeon] || R.DUNGEONS.caves).boss;
     const els = R.shuffle(R.rng(D.plan.seed), D.s.elements);
     const stages = 3 + (moods.includes('big') ? 1 : 0);
     const weak = [];
     for (let k = 0; k < stages; k++) weak.push(els[k % els.length]);
-    const max = (110 + 25 * D.hero.level) * (moods.includes('big') ? 0.85 : 1);
-    const boss = makeCreature('bunny', W / 2, 110, { type: 'king', boss: true, r: 40, hp: max, max, stage: 0, stages, weak, wake: 1.6, cd: 2, step: 0 });
-    boss.def = { weak: weak[0], speed: 32 * (moods.includes('quick') ? 1.35 : 1), touch: 2, xp: 60, ai: 'boss' };
+    const dragon = type === 'dragon';
+    const max = ((dragon ? 150 : 110) + (dragon ? 30 : 25) * D.hero.level) * (moods.includes('big') ? 0.85 : 1) * (D.duo ? R.DUO_BOOST.hp : 1);
+    const boss = makeCreature('bunny', W / 2, 110, { type, boss: true, r: 40, hp: max, max, stage: 0, stages, weak, wake: 1.6, cd: 2, step: 0 });
+    boss.def = { weak: weak[0], speed: (dragon ? 42 : 32) * (moods.includes('quick') ? 1.35 : 1), touch: 2, xp: dragon ? 90 : 60, ai: 'boss' };
     D.creatures.push(boss);
     D.minionT = 6;
-    D.banner = { text: '👑', sub: L().k.bossAppears, t: 2.5 };
+    D.banner = { text: dragon ? '💎' : '👑', sub: dragon ? L().k.dragonAppears : L().k.bossAppears, t: 2.5 };
     sfx('boss');
-    D.cb.onEvent('bossAppears', { el: weak[0] });
-  }
-  function meet(type) { return D.hero.bestiary[type] || (D.hero.bestiary[type] = { calmed: 0, weak: false }); }
+    D.cb.onEvent('bossAppears', { el: weak[0], boss: type });
+  }  function meet(type) { return D.hero.bestiary[type] || (D.hero.bestiary[type] = { calmed: 0, weak: false }); }
 
   // ===== Collisions =====
   function blocked(tx, ty, mode) {
@@ -4598,7 +5255,7 @@ const Dungeon = (function () {
     }
     if (mode === 'ghost') return false;
     const ch = D.layout[ty][tx];
-    return ch === '#' || (ch === '~' && mode !== 'shot');
+    return ch === '#' || (ch === '~' && mode !== 'shot') || (ch === 'o' && mode === 'creature');
   }
   function hits(x, y, r, mode) {
     const x0 = Math.floor((x - r) / T), x1 = Math.floor((x + r) / T), y0 = Math.floor((y - r) / T), y1 = Math.floor((y + r) / T);
@@ -4628,6 +5285,17 @@ const Dungeon = (function () {
     if (len > 0 && !input.fire) { p.fx = mx; p.fy = my; }
     const speed = s.speed * (D.buffs.speed > 0 ? 1.5 : 1);
     move(p, mx * speed * dt, my * speed * dt, HERO_R, 'hero');
+    // the dark corridor: stepping into a pit sends you back to the door (no harm done)
+    if (D.darkRoom) {
+      const row = D.layout[Math.floor(p.y / T)];
+      if (row && row[Math.floor(p.x / T)] === 'o') {
+        p.x = D.entry.x; p.y = D.entry.y; p.inv = Math.max(p.inv, 0.5);
+        sfx('plouf'); D.stats.falls = (D.stats.falls || 0) + 1;
+        D.texts.push({ text: L().k.plouf, x: p.x, y: p.y - 40, t: 1.2, color: '#9fd8ff' });
+        D.cb.onEvent('fall', {});
+        return;
+      }
+    }
     // Solid things push the hero back; touching them is the way to use them
     D.objects.forEach(o => {
       const dd = dist(p, o);
@@ -4693,12 +5361,13 @@ const Dungeon = (function () {
 
   // Pop-ups pause the dungeon; the Owl is told what the child is doing (and sees the word)
   function popup(kind, data, done) {
-    D.pop = { k: kind, w: kind === 'read' ? data.word : kind === 'clue' ? Popups.clueWord(data.clue) : '' };
-    if (kind === 'confirm') D.cb.onEvent('ask', { icon: data.icon });
+    D.pop = { k: kind, w: kind === 'read' || kind === 'spell' ? data.word : kind === 'clue' ? Popups.clueWord(data.clue) : kind === 'count' ? data.a + ' ' + data.op + ' ' + data.b + ' = ' + data.answer : '' };
     D.cb.popup(kind, data, result => { if (D) D.pop = null; done(result); });
   }
 
   // ===== Touching things =====
+  // Every touch tells the child's voice what it was: state 'use' (it works), 'used' (already used), 'sleep' (not yet)
+  const said = (what, state) => D.cb.onEvent('touch', { what, state });
   function touch(o) {
     const prog = D.prog, p = D.p;
     if (o.kind === 'bag') {
@@ -4715,48 +5384,128 @@ const Dungeon = (function () {
     }
     if (o.kind === 'stairs' || o.kind === 'portal') {
       const left = prog.bags.filter(b => b.gold > 0).length;
+      said(o.kind, 'use');
       popup('confirm', { icon: o.kind === 'portal' ? 'portal' : 'stairs', warnBag: left > 0 }, yes => { if (yes) finishFloor(); });
       return;
     }
     if (o.kind === 'chest') {
       const f = D.plan.cells[D.cell].feat;
-      if (prog.used[f.fid]) return;
+      if (prog.used[f.fid]) { said('chest', 'used'); return; }
+      said('chest', 'use');
       popup('confirm', { icon: 'chest', chest: D.plan.secret.chests[o.idx] }, yes => { if (yes) openChest(o.idx); });
+      return;
+    }
+    if (o.kind === 'lever') {
+      const vault = R.findFeature(D.plan, 'vault')[0];
+      if (prog.opened[vault]) { said('levers', 'used'); return; }
+      pullLever(o, false);
+      said('levers', 'use');
+      return;
+    }
+    if (o.kind === 'mirror') { turnMirror(o); return; }
+    if (o.kind === 'emitter' || o.kind === 'crystal') { said('mirrors', prog.used[o.fid] ? 'used' : 'use'); return; }
+    if (o.kind === 'letter') {
+      const letters = prog.letters || (prog.letters = {}), got = letters[o.fid] || (letters[o.fid] = []);
+      if (!got.includes(o.idx)) got.push(o.idx);
+      D.objects = D.objects.filter(x => x !== o);
+      sfx('pickup');
+      D.texts.push({ text: o.ch, x: o.x, y: o.y - 30, t: 1.4, color: '#ffd23f', big: true });
+      said('letter', 'use');
+      D.cb.onEvent('letter', { ch: o.ch, got: got.length, total: spellData(o.fid).letters.length });
+      D.cb.save();
+      return;
+    }
+    if (o.kind === 'letterDoor') {
+      const data = spellData(o.fid), got = (prog.letters && prog.letters[o.fid]) || [];
+      if (got.length < data.letters.length) {
+        D.texts.push({ text: '🔤 ' + got.length + ' / ' + data.letters.length, x: o.x, y: o.y - 40, t: 1.6, color: '#ffd23f' });
+        said('letterDoor', 'missing');
+        return;
+      }
+      said('letterDoor', 'use');
+      popup('spell', data, medal => {
+        if (!medal) return;
+        const room = R.links(D.plan, D.cell).find(l => D.plan.cells[l.to].feat && D.plan.cells[l.to].feat.fid === o.fid);
+        if (room) prog.opened[room.to] = true;
+        D.doors = doorStates(D.plan, prog, D.cell); D.bg = null;
+        D.objects = D.objects.filter(x => x !== o);
+        sfx('gate'); gainXp({ gold: 10, silver: 7, bronze: 4 }[medal]);
+        D.banner = { text: '🔤', sub: L().k.gateOpen, t: 2.5 };
+        D.cb.onEvent('wordDoor', { medal, word: data.word });
+        D.cb.save();
+      });
+      return;
+    }
+    if (o.kind === 'key') {
+      // alone, a stepping stone leads to the key; with the Owl it is her job to fly there
+      if (D.keyState === 'island') { giveKey(o.fid); D.objects = D.objects.filter(x => x !== o); }
+      return;
+    }
+    if (o.kind === 'keyChest') {
+      if (prog.used[o.fid]) { said('keyChest', 'used'); return; }
+      if (D.keyState !== 'kid') { said('keyChest', 'locked'); sfx('wrong'); return; }
+      prog.used[o.fid] = true; prog.keys[o.fid] = 'used'; D.keyState = 'used';
+      sfx('treasure'); rewardPuzzle(o.x, o.y + 50, 1);
+      D.banner = { text: '🗝️', sub: L().k.vaultOpen, t: 2.5 };
+      said('keyChest', 'use');
+      D.cb.onEvent('keyChest', {});
+      D.cb.save();
+      return;
+    }
+    if (o.kind === 'vault') {
+      if (prog.used[o.fid]) { said('vault', 'used'); return; }
+      prog.used[o.fid] = true; sfx('treasure');
+      dropItem(R.makeItem(Math.random, D.plan.floorNo + D.tier, Math.random() < 0.3 ? 'unique' : 'rare'), o.x - 50, o.y + 60);
+      dropOwlItem(null, o.x + 50, o.y + 60); dropOwlItem(null, o.x, o.y + 80);
+      addGold(20 * (D.plan.floorNo + 2 * D.tier));
+      gainXp(12);
+      D.banner = { text: '🗝️', sub: L().k.vaultOpen, t: 2.5 };
+      said('vault', 'use');
+      D.cb.onEvent('vault', {});
+      D.cb.save();
       return;
     }
     if (o.kind !== 'feat') return;
     const used = prog.used[o.fid];
     switch (o.type) {
       case 'fountain':
-        if (used) return;
+        if (used) { said('fountain', 'used'); return; }
         prog.used[o.fid] = true; p.hp = D.s.courage; sfx('fountain');
         D.texts.push({ text: '❤️ MAX', x: o.x, y: o.y - 40, t: 1.5, color: '#ff8fb1' });
+        said('fountain', 'use');
         D.cb.onEvent('fountain', {});
         break;
       case 'shrineSpeed': case 'shrinePower': case 'shrineShield':
-        if (used) return;
+        if (used) { said(o.type, 'used'); return; }
         prog.used[o.fid] = true; sfx('shrine');
         if (o.type === 'shrineSpeed') D.buffs.speed = 60;
         if (o.type === 'shrinePower') D.buffs.power = 45;
         if (o.type === 'shrineShield') D.buffs.shield = 3;
         D.banner = { shrine: o.type, t: 2 };
+        said(o.type, 'use');
         D.cb.onEvent('shrine', { type: o.type });
         break;
       case 'feather':
-        if (used) return;
-        prog.used[o.fid] = true; prog.hoots = (prog.hoots || 0) + 1; sfx('feather');
+        if (used) { said('feather', 'used'); return; }
+        prog.used[o.fid] = true; sfx('feather');
+        // Alone, there is nobody to hoot: the nest holds something for the pouch instead
+        if (D.solo) { dropOwlItem(null, o.x, o.y + 50); said('feather', 'useSolo'); D.cb.onEvent('feather', { solo: true }); break; }
+        prog.hoots = (prog.hoots || 0) + 1;
         D.banner = { text: '🪶', sub: L().k.featherFound, t: 2.2 };
+        said('feather', 'use');
         D.cb.onEvent('feather', {});
         break;
       case 'waypoint':
-        if (prog.waypoint === D.cell) return;
+        if (prog.waypoint === D.cell) { said('waypoint', 'used'); return; }
         prog.waypoint = D.cell; sfx('waypoint');
         D.banner = { text: '🦉', sub: L().k.waypointOn, t: 2 };
+        said('waypoint', 'use');
         D.cb.onEvent('waypoint', {});
         break;
       case 'word': {
-        if (used) return;
+        if (used) { said('word', 'used'); return; }
         const q = R.pickWord(R.rng(R.hash(o.fid)), L().words, D.hero.level);
+        said('word', 'use');
         popup('read', q, firstTry => {
           prog.used[o.fid] = true;
           rewardRead(firstTry, o);
@@ -4769,7 +5518,8 @@ const Dungeon = (function () {
         const order = R.findFeature(D.plan, 'clue').indexOf(D.cell);
         const clue = D.plan.secret.clues[Math.max(0, order)];
         // Already in the clue book: just show the word again
-        if (used) { D.texts.push({ text: '✗ ' + Popups.clueWord(clue), x: o.x, y: o.y - 50, t: 1.6, color: '#ffb0b0' }); return; }
+        if (used) { D.texts.push({ text: '✗ ' + Popups.clueWord(clue), x: o.x, y: o.y - 50, t: 1.6, color: '#ffb0b0' }); said('clue', 'used'); return; }
+        said('clue', 'use');
         popup('clue', { clue }, () => {
           if (!prog.clues.some(c => c.kind === clue.kind && c.value === clue.value)) prog.clues.push(clue);
           prog.used[o.fid] = true; gainXp(3); D.cb.onEvent('clue', { clue });
@@ -4777,11 +5527,53 @@ const Dungeon = (function () {
         });
         break;
       }
+      case 'counting': {
+        if (used) { said('counting', 'used'); return; }
+        const q = R.countingQuestion(R.rng(R.hash(o.fid)), D.hero.level);
+        said('counting', 'use');
+        popup('count', q, firstTry => {
+          if (firstTry == null) return;
+          prog.used[o.fid] = true;
+          rewardPuzzle(o.x, o.y + 50, firstTry ? 1 : 0);
+          gainXp(firstTry ? 8 : 3);
+          D.cb.onEvent('counting', { ok: firstTry, q: q.a + ' ' + q.op + ' ' + q.b });
+          D.cb.save();
+        });
+        break;
+      }
+      case 'pond': {
+        if (used) { said('pond', 'used'); return; }
+        if (D.creatures.some(c => !c.calm)) { D.texts.push({ text: L().k.altarSleeps, x: o.x, y: o.y - 60, t: 1.6, color: '#e9d6ff' }); sfx('wrong'); said('pond', 'sleep'); return; }
+        said('pond', 'use');
+        popup('fishing', R.fishingRounds(R.rng(R.hash(o.fid)), L().words, D.hero.level), medal => {
+          if (!medal) return;
+          prog.used[o.fid] = true;
+          rewardMemory(medal, o);
+          D.cb.onEvent('fishing', { medal });
+          D.cb.save();
+        });
+        break;
+      }
+      case 'song': {
+        if (used) { said('song', 'used'); return; }
+        if (D.creatures.some(c => !c.calm)) { D.texts.push({ text: L().k.altarSleeps, x: o.x, y: o.y - 50, t: 1.6, color: '#e9d6ff' }); sfx('wrong'); said('song', 'sleep'); return; }
+        const target = R.sequenceTarget(D.hero.level);
+        said('song', 'use');
+        popup('sequence', { notes: R.sequenceNotes(R.rng(R.hash(o.fid)), target), target }, medal => {
+          if (!medal) return;
+          prog.used[o.fid] = true;
+          rewardMemory(medal, o);
+          D.cb.onEvent('song', { medal });
+          D.cb.save();
+        });
+        break;
+      }
       case 'memory': {
-        if (used) return;
-        if (D.creatures.some(c => !c.calm)) { D.texts.push({ text: L().k.altarSleeps, x: o.x, y: o.y - 50, t: 1.6, color: '#e9d6ff' }); sfx('wrong'); D.cb.onEvent('altarSleeps', {}); return; }
+        if (used) { said('memory', 'used'); return; }
+        if (D.creatures.some(c => !c.calm)) { D.texts.push({ text: L().k.altarSleeps, x: o.x, y: o.y - 50, t: 1.6, color: '#e9d6ff' }); sfx('wrong'); said('memory', 'sleep'); return; }
         const size = R.memorySize(D.hero.level);
         const deck = R.memoryDeck(R.rng(R.hash(o.fid)), size.pairs);
+        said('memory', 'use');
         popup('memory', { deck, cols: size.cols, rows: size.rows, pairs: size.pairs }, medal => {
           if (!medal) return;
           prog.used[o.fid] = true;
@@ -4800,9 +5592,10 @@ const Dungeon = (function () {
     if (!firstTry) { D.texts.push({ text: '+2 XP', x: o.x, y: o.y - 50, t: 1.4 }); return; }
     const r = Math.random();
     let label;
-    if (r < 0.3) { const g = 4 + Math.floor(Math.random() * 5) * D.plan.floorNo; addGold(g); label = '+' + g + ' 🪙'; }
-    else if (r < 0.55 && D.hero.potions < D.s.potionMax) { D.hero.potions++; label = '+1 🍯'; }
-    else if (r < 0.8) { D.buffs.power = Math.max(D.buffs.power, 30); label = '✨ x2'; }
+    if (r < 0.25) { const g = 4 + Math.floor(Math.random() * 5) * D.plan.floorNo; addGold(g); label = '+' + g + ' 🪙'; }
+    else if (r < 0.45 && D.hero.potions < D.s.potionMax) { D.hero.potions++; label = '+1 🍯'; }
+    else if (r < 0.65) { dropOwlItem(null, o.x, o.y + 50); label = '🦉 🎁'; }
+    else if (r < 0.85) { D.buffs.power = Math.max(D.buffs.power, 30); label = '✨ x2'; }
     else { D.buffs.speed = Math.max(D.buffs.speed, 30); label = '👟 x1.5'; }
     sfx('correct');
     D.banner = { text: label, sub: '+6 XP', t: 2 };
@@ -4813,13 +5606,85 @@ const Dungeon = (function () {
       if (D.hero.potions < D.s.potionMax) D.hero.potions++;
       addGold(6 * D.plan.floorNo);
     } else dropItem(R.makeItem(Math.random, D.plan.floorNo, medal === 'gold' ? (Math.random() < 0.15 ? 'unique' : 'rare') : 'magic'), o.x, o.y + 50);
+    if (medal === 'gold' || (medal === 'silver' && Math.random() < 0.5)) dropOwlItem(null, o.x + 40, o.y + 50);
   }
+  // ===== Puzzles =====
+  function rewardPuzzle(x, y, good) {
+    dropItem(R.makeItem(Math.random, D.plan.floorNo + D.tier, good ? (Math.random() < 0.2 ? 'rare' : 'magic') : 'common'), x - 30, y);
+    dropOwlItem(null, x + 30, y);
+    addGold((good ? 10 : 5) * (D.plan.floorNo + 2 * D.tier));
+    gainXp(good ? 8 : 4);
+  }
+  function turnMirror(o) {
+    const prog = D.prog;
+    if (prog.used[o.fid]) { said('mirrors', 'used'); return; }
+    const pz = R.mirrorPuzzle(R.hash(o.fid));
+    const all = prog.mirrors || (prog.mirrors = {});
+    const states = all[o.fid] || (all[o.fid] = pz.start.slice());
+    states[o.idx] ^= 1; o.state = states[o.idx];
+    sfx('mirror');
+    said('mirror', 'use');
+    if (R.traceBeam(pz, states).hit) {
+      prog.used[o.fid] = true;
+      const target = D.objects.find(x => x.kind === 'crystal');
+      sfx('treasure'); D.shake = 0.2;
+      rewardPuzzle(target.x - 70, target.y + (target.y < H / 2 ? 60 : -60), 1);
+      D.banner = { text: '🪞', sub: L().k.vaultOpen, t: 2.5 };
+      D.cb.onEvent('mirrors', {});
+    }
+    D.cb.save();
+  }
+  function giveKey(fid) {
+    const keys = D.prog.keys || (D.prog.keys = {});
+    keys[fid] = 'kid'; D.keyState = 'kid';
+    sfx('feather');
+    D.texts.push({ text: '🗝️', x: D.p.x, y: D.p.y - 44, t: 1.6 });
+    D.cb.onEvent('keyGiven', {});
+    D.cb.save();
+  }
+  // The Owl's ghost picks the key on the island and brings it to the fox
+  function keyUpdate() {
+    if (!D.keyState) return;
+    const g = D.ghost, keyObj = D.objects.find(o => o.kind === 'key');
+    if (D.keyState === 'island' && keyObj && g.active && dist(g, keyObj) < 34) {
+      D.keyState = 'ghost'; D.keyFid = keyObj.fid;
+      D.objects = D.objects.filter(o => o !== keyObj);
+      sfx('pickup');
+      D.cb.onEvent('keyPicked', {});
+    }
+    if (D.keyState === 'ghost' && g.active && dist(g, D.p) < 56) giveKey(D.keyFid);
+  }
+  // Pressure plates: the fox stands on his plate; the far one, across the water, is held by the ghost
+  // or pressed for a moment by a lantern shot. Both at once lower the bridge for good.
+  function platesUpdate(dt) {
+    const plates = D.objects.filter(o => o.kind === 'plate');
+    if (!plates.length) return;
+    if (D.prog.opened[D.cell]) { plates.forEach(o => { o.pressed = true; }); return; }
+    const [near, far] = plates;
+    const was = [near.pressed, far.pressed];
+    near.pressed = dist(D.p, near) < 28;
+    far.shotT = Math.max(0, (far.shotT || 0) - dt);
+    far.ghost = D.ghost.active && dist(D.ghost, far) < 36 * wingsK(D);
+    far.pressed = far.ghost || far.shotT > 0;
+    if (near.pressed && !was[0]) { sfx('lever'); said('plates', 'use'); }
+    if (far.pressed && !was[1]) sfx('lever');
+    if (near.pressed && far.pressed) {
+      D.prog.opened[D.cell] = true;
+      D.layout = R.roomLayout(D.plan.cells[D.cell], true); D.bg = null;
+      sfx('gate'); D.shake = 0.3;
+      D.banner = { text: '🌉', sub: L().k.gateOpen, t: 2.5 };
+      D.cb.onEvent('bridge', {});
+      D.cb.save();
+    }
+  }
+
   function openChest(idx) {
     const f = D.plan.cells[D.cell].feat, secret = D.plan.secret;
     const o = D.objects.find(x => x.kind === 'chest' && x.idx === idx);
     if (idx === secret.answer) {
       D.prog.used[f.fid] = 'won'; sfx('treasure');
       dropItem(R.makeItem(Math.random, D.plan.floorNo, 'unique'), o.x, o.y + 50);
+      dropOwlItem(null, o.x - 40, o.y + 60); dropOwlItem(null, o.x + 40, o.y + 60);
       addGold(15 * D.plan.floorNo);
       gainXp(15);
       D.banner = { text: '🏆', sub: L().k.secretWon, t: 3 };
@@ -4830,8 +5695,7 @@ const Dungeon = (function () {
       D.cb.onEvent('secret', { ok: false });
     }
     D.cb.save();
-  }
-  function finishFloor() {
+  }  function finishFloor() {
     if (D.done) return;
     D.done = true;
     sfx('stairs');
@@ -4852,6 +5716,10 @@ const Dungeon = (function () {
     }
   }
   function dropItem(item, x, y) { D.drops.push({ kind: 'item', item, x: clamp(x, 30, W - 30), y: clamp(y, 30, H - 30), t: 0 }); }
+  function dropOwlItem(type, x, y) {
+    type = type || R.OWL_ITEMS[Math.floor(Math.random() * R.OWL_ITEMS.length)];
+    D.drops.push({ kind: 'owl', type, x: clamp(x, 30, W - 30), y: clamp(y, 30, H - 30), t: 0 });
+  }
   function calm(c) {
     c.calm = true; c.hp = 0; c.st = 'idle'; c.aim = null; c.dest = null;
     sfx('calm');
@@ -4860,12 +5728,13 @@ const Dungeon = (function () {
     if (c.key) {
       D.prog.calmed[c.key] = true;
       meet(c.type).calmed++;
-      gainXp(Math.round(c.def.xp * (c.elite ? 3 : 1) * R.floorScale(D.plan.floorNo)));
+      gainXp(Math.round(c.def.xp * (c.elite ? 3 : 1) * R.floorScale(D.plan.floorNo, D.tier)));
       const luck = 1 + D.s.luck / 100;
       const coins = 1 + Math.floor(Math.random() * 3 * D.lootBoost) + (c.elite ? 4 : 0);
-      for (let k = 0; k < coins; k++) D.drops.push({ kind: 'coin', v: D.plan.floorNo, x: c.x, y: c.y, vx: (Math.random() - 0.5) * 160, vy: (Math.random() - 0.5) * 160, t: 0 });
-      if (Math.random() < (c.elite ? 0.7 : 0.08) * D.lootBoost * luck) dropItem(R.makeItem(Math.random, D.plan.floorNo, R.rollRarity(Math.random, D.s.luck, c.elite ? 1 : D.lootBoost - 1)), c.x, c.y);
+      for (let k = 0; k < coins; k++) D.drops.push({ kind: 'coin', v: D.plan.floorNo + 2 * D.tier, x: c.x, y: c.y, vx: (Math.random() - 0.5) * 160, vy: (Math.random() - 0.5) * 160, t: 0 });
+      if (Math.random() < (c.elite ? 0.7 : 0.08) * D.lootBoost * luck) dropItem(R.makeItem(Math.random, D.plan.floorNo + D.tier, R.rollRarity(Math.random, D.s.luck, c.elite ? 1 : D.lootBoost - 1)), c.x, c.y);
       if (Math.random() < 0.06 * luck) D.drops.push({ kind: 'potion', x: c.x, y: c.y, t: 0 });
+      if (Math.random() < (c.elite ? 0.45 : 0.07) * luck) dropOwlItem(null, c.x + 20, c.y);
       if (c.elite && c.trait === 'split') for (let k = 0; k < 2; k++) D.creatures.push(makeCreature(c.type, c.x + (k ? 20 : -20), c.y, { mini: true, wake: 0.6 }));
     }
     const pack = D.plan.cells[D.cell].pack;
@@ -4884,17 +5753,21 @@ const Dungeon = (function () {
     addGold(40);
     dropItem(R.makeItem(Math.random, D.plan.floorNo, 'unique'), c.x - 40, c.y + 60);
     dropItem(R.makeItem(Math.random, D.plan.floorNo, 'rare'), c.x + 40, c.y + 60);
+    dropOwlItem(null, c.x, c.y + 90);
     D.creatures.forEach(x => { x.calm = true; });
     D.objects.push({ kind: 'portal', x: W / 2, y: H / 2 + 60, r: 30, armed: false });
-    D.banner = { text: '👑💖', sub: L().k.bossCalm, t: 4 };
+    const dragon = c.type === 'dragon';
+    if (dragon) { dropItem(R.makeItem(Math.random, D.plan.floorNo + 1, 'unique'), c.x, c.y + 120); dropOwlItem(null, c.x - 80, c.y + 90); }
+    D.banner = { text: dragon ? '💎💖' : '👑💖', sub: dragon ? L().k.dragonCalm : L().k.bossCalm, t: 4 };
     sfx('victory');
-    meet('king');
-    D.cb.onEvent('boss', {});
+    meet(c.type).calmed++;
+    D.cb.onEvent('boss', { boss: c.type });
     D.cb.save();
   }
 
   // ===== Creatures =====
   function foeShot(c, angle, speed, kind) {
+    speed *= c.boost ? c.boost.shot : 1;
     D.foes.push({ x: c.x + Math.cos(angle) * c.r, y: c.y + Math.sin(angle) * c.r, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, r: kind === 'pebble' ? 8 : 7, kind, life: 5 });
   }
   function ring(c, n, speed, kind, offset) { for (let k = 0; k < n; k++) foeShot(c, offset + k * Math.PI * 2 / n, speed, kind); }
@@ -4917,16 +5790,16 @@ const Dungeon = (function () {
     if (D.frozenT > 0) return;
     // The Owl's ghost slows down what it touches
     const g = D.ghost;
-    if (g.active && dist(c, g) < c.r + GHOST_R) { if (c.slow <= 0) D.stats.slowed++; c.slow = Math.max(c.slow, 0.5); }
+    if (g.active && dist(c, g) < c.r + GHOST_R * wingsK(D)) { if (c.slow <= 0) D.stats.slowed++; c.slow = Math.max(c.slow, 0.5); }
     c.slow = Math.max(0, c.slow - dt);
     const slowK = c.slow > 0 ? 0.5 : 1;
     const p = D.p, quick = c.elite && c.trait === 'fast' ? 1.4 : 1;
-    const speed = (c.def.speed || 0) * quick * slowK;
+    const speed = (c.def.speed || 0) * quick * slowK * (c.boost ? c.boost.speed : 1);
     const dx = p.x - c.x, dy = p.y - c.y, d = Math.hypot(dx, dy) || 1;
     c.lookX = dx / d; c.lookY = dy / d;
     if (c.kx || c.ky) { move(c, c.kx * dt, c.ky * dt, c.r, c.def.ai === 'ghost' ? 'ghost' : 'creature'); c.kx *= 0.85; c.ky *= 0.85; if (Math.abs(c.kx) + Math.abs(c.ky) < 5) c.kx = c.ky = 0; }
     const volley = c.elite && c.trait === 'volley';
-    const cdMul = (c.elite && c.trait === 'fast' ? 0.7 : 1) * (c.boss && (D.plan.moods || []).includes('quick') ? 0.75 : 1);
+    const cdMul = (c.elite && c.trait === 'fast' ? 0.7 : 1) * (c.boss && (D.plan.moods || []).includes('quick') ? 0.75 : 1) * (c.boost ? c.boost.cooldown : 1);
     c.cd -= dt * slowK;
     switch (c.boss ? 'boss' : c.def.ai) {
       case 'chase': {
@@ -4987,14 +5860,15 @@ const Dungeon = (function () {
   }
 
   function bossUpdate(c, dt, ux, uy, speed, slowK) {
-    const moods = D.plan.moods || [], p = D.p;
+    const moods = D.plan.moods || [], p = D.p, dragon = c.type === 'dragon';
     if (moods.includes('minions')) {
       D.minionT -= dt;
       if (D.minionT <= 0 && D.creatures.filter(x => !x.calm && !x.boss).length < 3) {
         D.minionT = 9;
-        [-60, 60].forEach(o => D.creatures.push(makeCreature('bunny', c.x + o, c.y + 30, { mini: true, wake: 0.8 })));
+        [-60, 60].forEach(o => D.creatures.push(makeCreature(dragon ? 'wisp' : 'bunny', c.x + o, c.y + 30, { mini: true, wake: 0.8 })));
       }
     }
+    if (dragon) return dragonUpdate(c, dt, ux, uy, speed, slowK, moods);
     if (c.st === 'idle') {
       move(c, ux * speed * dt, uy * speed * dt, c.r, 'creature');
       if (c.cd <= 0) {
@@ -5025,6 +5899,85 @@ const Dungeon = (function () {
     if (c.echo > 0 && (c.echo -= dt) <= 0) ring(c, 12 + c.stage * 2, 110, 'spore', Math.random());
   }
 
+  // The Crystal Dragon: a spiral of shards, falling crystals (red circles on the floor; the ghost can hold one off),
+  // and a teleport that ends with a ring of shards
+  function dragonUpdate(c, dt, ux, uy, speed, slowK, moods) {
+    const p = D.p, more = moods.includes('spores');
+    if (c.st === 'idle') {
+      move(c, ux * speed * 0.6 * dt, uy * speed * 0.6 * dt, c.r, 'creature');
+      if (c.cd <= 0) {
+        c.attack = ['spiral', 'rain', 'blink', 'rain', 'spiral', 'blink'][c.step++ % 6];
+        if (c.attack === 'rain') {
+          const n = 4 + c.stage + (more ? 2 : 0);
+          for (let k = 0; k < n; k++) {
+            const a = Math.random() * Math.PI * 2, r = k === 0 ? 0 : 50 + Math.random() * 130;
+            D.hazards.push({ x: clamp(p.x + Math.cos(a) * r, 30, W - 30), y: clamp(p.y + Math.sin(a) * r, 30, H - 30), t: 1.25 + k * 0.08, r: 34 });
+          }
+          sfx('blink'); c.cd = 2.6;
+        } else if (c.attack === 'blink') { c.st = 'tele'; c.t = 0.85; c.dest = randomSpot(190); }
+        else { c.st = 'tele'; c.t = 0.75; }
+      }
+    } else if (c.st === 'tele') {
+      if ((c.t -= dt) <= 0) {
+        if (c.attack === 'blink') {
+          c.x = c.dest.x; c.y = c.dest.y; c.dest = null;
+          ring(c, 10 + c.stage * 2, 150, 'shard', Math.random());
+          sfx('spark'); c.st = 'idle'; c.cd = 2.2;
+        } else { c.st = 'dive'; c.t = 1.8; c.spin = Math.random() * 6; c.spinT = 0; sfx('swoosh'); }
+      }
+    } else if (c.st === 'dive') {
+      // spiral: two (or three) arms turning around the dragon
+      c.spinT -= dt;
+      if (c.spinT <= 0) {
+        c.spinT = 0.09;
+        const arms = more ? 3 : 2;
+        for (let k = 0; k < arms; k++) foeShot(c, c.spin + k * Math.PI * 2 / arms, 150, 'shard');
+        c.spin += 0.33;
+      }
+      if ((c.t -= dt) <= 0) { c.st = 'idle'; c.cd = 2.2; }
+    }
+  }
+  function hazardsUpdate(dt) {
+    const g = D.ghost;
+    D.hazards = D.hazards.filter(h => {
+      if (D.frozenT > 0) return true;
+      if ((h.t -= dt) > 0) return true;
+      sfx('crumble');
+      for (let k = 0; k < 8; k++) D.fx.push({ x: h.x, y: h.y, vx: (Math.random() - 0.5) * 220, vy: (Math.random() - 0.5) * 220 - 40, t: 0.6, color: k % 2 ? '#8fe3ff' : '#c99bff' });
+      if (g.active && dist(g, h) < h.r + GHOST_R * wingsK(D)) { D.stats.blocked++; sfx('block'); return false; }
+      if (dist(D.p, h) < h.r + HERO_R - 6) hurtHero(1, h);
+      return false;
+    });
+  }
+
+  // ===== Levers: both must be down at the same time to open the vault's gate =====
+  // A pull keeps a lever down for a moment: too short to run to the other one when the Owl is here, long enough alone.
+  // The Owl's ghost holds a lever down while it hovers on it.
+  function pullLever(o, byGhost) {
+    if (!(o.down > 0)) sfx('lever');
+    o.down = byGhost ? Math.max(o.down, 0.25) : (D.duo ? 1.4 : 7);
+    if (!byGhost) D.stats.levers++;
+  }
+  function leversUpdate(dt) {
+    const levers = D.objects.filter(o => o.kind === 'lever');
+    if (!levers.length) return;
+    const vault = R.findFeature(D.plan, 'vault')[0];
+    if (D.prog.opened[vault]) { levers.forEach(o => { o.down = 1; o.ghost = false; }); return; }
+    const g = D.ghost;
+    levers.forEach(o => {
+      o.ghost = g.active && dist(g, o) < 44;
+      if (o.ghost) pullLever(o, true);
+      else if (o.down > 0) { o.down -= dt; if (o.down <= 0) { o.down = 0; sfx('lever'); } }
+    });
+    if (levers.every(o => o.down > 0)) {
+      D.prog.opened[vault] = true;
+      D.doors = doorStates(D.plan, D.prog, D.cell); D.bg = null;
+      sfx('gate'); D.shake = 0.3;
+      D.banner = { text: '🗝️', sub: L().k.gateOpen, t: 2.5 };
+      D.cb.onEvent('gateOpen', {});
+      D.cb.save();
+    }
+  }
   function hitCreature(c, shot) {
     const weakEl = c.boss ? c.weak[c.stage] : c.def.weak;
     const weak = weakEl === shot.el;
@@ -5045,8 +5998,8 @@ const Dungeon = (function () {
     if (shot.el === 'music' && D.s.lullaby) c.slow = 1 + D.s.lullaby;
     if (c.hp <= 0) {
       if (c.boss && c.stage < c.stages - 1) {
-        c.stage++; c.hp = c.max; c.inv = 1.2; c.st = 'idle'; c.cd = 1.5; c.aim = null;
-        D.banner = { text: '👑', sub: L().k.bossPhase, el: c.weak[c.stage], t: 2.2 };
+        c.stage++; c.hp = c.max; c.inv = 1.2; c.st = 'idle'; c.cd = 1.5; c.aim = null; c.dest = null;
+        D.banner = { text: c.type === 'dragon' ? '💎' : '👑', sub: L().k.bossPhase, el: c.weak[c.stage], t: 2.2 };
         sfx('boss'); D.shake = 0.4;
         D.cb.onEvent('bossPhase', { stage: c.stage, el: c.weak[c.stage] });
       } else calm(c);
@@ -5068,7 +6021,7 @@ const Dungeon = (function () {
     const k = Math.min(1, dt * 15);
     if (Math.hypot(g.tx - g.x, g.ty - g.y) > 160) { g.x = g.tx; g.y = g.ty; } else { g.x += (g.tx - g.x) * k; g.y += (g.ty - g.y) * k; }
   }
-  // The Owl's keys: V honey, C element, Space hoot
+  // The Owl's keys: V honey, C element, Space hoot, 1–4 the pouch
   function command(kind) {
     if (!D || D.done || D.fainting) return;
     D.stats.owl++;
@@ -5081,8 +6034,33 @@ const Dungeon = (function () {
       D.banner = { text: '🦉', sub: L().k.hoot, t: 1.6 };
       D.cb.onEvent('hoot', {});
       D.cb.save();
-    }
+    } else if (R.OWL_ITEMS.includes(kind)) useOwlItem(kind);
     D.cb.onEvent('owlKey', { kind });
+  }
+  function useOwlItem(kind) {
+    const bag = D.hero.owlBag, p = D.p;
+    if (!(bag[kind] > 0)) { sfx('wrong'); return; }
+    if (kind === 'dew' && p.hp >= D.s.courage) { D.texts.push({ text: '🦉 ❤️ ✓', x: p.x, y: p.y - 40, t: 1 }); return; }
+    bag[kind]--;
+    if (kind === 'fireflies') {
+      D.buffs.lit = 15; sfx('shrine');
+      const seen = D.seen[D.cell] || (D.seen[D.cell] = new Uint8Array(R.ROOM_W * R.ROOM_H));
+      seen.fill(1);
+    } else if (kind === 'dew') {
+      p.hp = Math.min(D.s.courage, p.hp + 5); sfx('fountain');
+      D.texts.push({ text: '🦉 +5 ❤️', x: p.x, y: p.y - 40, t: 1.4, color: '#ff8fb1' });
+    } else if (kind === 'bubble') {
+      D.buffs.shield = Math.min(5, D.buffs.shield + 2); sfx('bubble');
+    } else if (kind === 'wings') {
+      // alone, there is no ghost to grow: the wings make the fox run faster instead
+      if (D.solo) D.buffs.speed = Math.max(D.buffs.speed, 12); else D.buffs.wings = 12;
+      sfx('feather');
+    }
+    const from = D.ghost.active ? D.ghost : p;
+    D.rings.push({ x: from.x, y: from.y, t: 0 });
+    D.texts.push({ owlItem: kind, x: from.x, y: from.y - 50, t: 1.2 });
+    D.cb.onEvent('owlUse', { type: kind });
+    D.cb.save();
   }
 
   // ===== Main update =====
@@ -5101,11 +6079,16 @@ const Dungeon = (function () {
     }
     if (D.done) return;
     D.buffs.speed = Math.max(0, D.buffs.speed - dt); D.buffs.power = Math.max(0, D.buffs.power - dt);
+    D.buffs.lit = Math.max(0, D.buffs.lit - dt); D.buffs.wings = Math.max(0, D.buffs.wings - dt);
     D.frozenT = Math.max(0, D.frozenT - dt);
     if (D.lowWarned && D.p.hp > D.s.courage * 0.5) D.lowWarned = false;
     heroUpdate(dt, input);
-    if (D.fainting) return;
+    if (D.fainting || D.done) return;
     markSeen();
+    leversUpdate(dt);
+    platesUpdate(dt);
+    keyUpdate();
+    hazardsUpdate(dt);
     D.creatures.forEach(c => { if (c.inv) c.inv = Math.max(0, c.inv - dt); creatureUpdate(c, dt); });
     D.shots = D.shots.filter(s => {
       s.life -= dt;
@@ -5119,6 +6102,9 @@ const Dungeon = (function () {
       s.x += s.vx * dt; s.y += s.vy * dt;
       if (!inside(s)) { crackCheck(s); return false; }
       if (hits(s.x, s.y, 3, 'shot')) { puff(s.x, s.y, Art.EL_COLOR[s.el]); return false; }
+      // a lantern shot presses the far plate for a moment
+      const plate = D.objects.find(o => o.kind === 'plate' && o.idx === 1 && dist(o, s) < 28);
+      if (plate && !D.prog.opened[D.cell]) { plate.shotT = 3; puff(s.x, s.y, Art.EL_COLOR[s.el]); return false; }
       const c = D.creatures.find(c => !c.calm && dist(c, s) < c.r + s.r);
       if (c) { hitCreature(c, s); puff(s.x, s.y, Art.EL_COLOR[s.el]); return false; }
       return s.life > 0;
@@ -5130,7 +6116,7 @@ const Dungeon = (function () {
       if (!inside(f) || f.life <= 0) return false;
       if (hits(f.x, f.y, 3, 'shot')) return false;
       // The ghost is a shield
-      if (g.active && dist(f, g) < GHOST_BLOCK) { D.stats.blocked++; sfx('block'); puff(f.x, f.y, '#bfe8ff'); return false; }
+      if (g.active && dist(f, g) < GHOST_BLOCK * wingsK(D)) { D.stats.blocked++; sfx('block'); puff(f.x, f.y, '#bfe8ff'); return false; }
       if (dist(f, D.p) < f.r + HERO_R - 4) { hurtHero(f.kind === 'pebble' ? 2 : 1, f); return false; }
       return true;
     });
@@ -5144,6 +6130,19 @@ const Dungeon = (function () {
       if (d.kind === 'potion') {
         if (D.hero.potions >= D.s.potionMax) return true;
         D.hero.potions++; sfx('pickup'); D.texts.push({ text: '+1 🍯', x: d.x, y: d.y - 20, t: 1 }); D.cb.save(); return false;
+      }
+      if (d.kind === 'owl') {
+        const bag = D.hero.owlBag;
+        if ((bag[d.type] || 0) >= R.OWL_ITEM_MAX) {
+          if (!d.full || D.time - d.full > 3) { d.full = D.time; D.texts.push({ text: '🦉 ' + L().k.bagFull, x: d.x, y: d.y - 30, t: 1.4, color: '#ffb0b0' }); }
+          return true;
+        }
+        bag[d.type] = (bag[d.type] || 0) + 1;
+        sfx('feather');
+        D.texts.push({ owlItem: d.type, x: d.x, y: d.y - 30, t: 1.4 });
+        D.cb.onEvent('owlItem', { type: d.type });
+        D.cb.save();
+        return false;
       }
       if (R.bagAdd(D.hero.bag, d.item)) {
         sfx('pickup'); D.texts.push({ item: d.item, x: d.x, y: d.y - 30, t: 1.4 });
@@ -5162,7 +6161,9 @@ const Dungeon = (function () {
   // What the child has already lit in each room stays dimly visible
   function markSeen() {
     const seen = D.seen[D.cell] || (D.seen[D.cell] = new Uint8Array(R.ROOM_W * R.ROOM_H));
-    const hr = heroLight(D) * 0.8, gr = GHOST_LIGHT * 0.8, g = D.ghost;
+    if (D.buffs.lit > 0) { seen.fill(1); return; }
+    if (D.darkRoom) return;   // the dark corridor is not remembered: follow the light
+    const hr = heroLight(D) * 0.8, gr = GHOST_LIGHT * 0.8 * (D.buffs.wings > 0 ? 1.4 : 1), g = D.ghost;
     for (let ty = 0; ty < R.ROOM_H; ty++) for (let tx = 0; tx < R.ROOM_W; tx++) {
       const k = ty * R.ROOM_W + tx;
       if (seen[k]) continue;
@@ -5222,17 +6223,28 @@ const Dungeon = (function () {
       c: D.cell, rc: D.rc, v: D.plan.version,
       p: [r1(p.x), r1(p.y), r1(p.fx * 100), r1(p.fy * 100), Math.ceil(p.hp), D.s.courage, p.el,
         (p.walk ? 1 : 0) | (p.inv > 0 ? 2 : 0) | (p.hurtT > 0 ? 4 : 0) | (D.fainting ? 8 : 0)],
-      b: [r1(D.buffs.speed), r1(D.buffs.power), D.buffs.shield, D.frozenT > 0 ? 1 : 0],
+      b: [r1(D.buffs.speed), r1(D.buffs.power), D.buffs.shield, D.frozenT > 0 ? 1 : 0, r1(D.buffs.lit), r1(D.buffs.wings)],
       cr: D.creatures.map(c => {
         const target = c.aim || c.dest;
         const f = (c.calm ? 1 : 0) | (c.elite ? 2 : 0) | (c.mini ? 4 : 0) | (c.boss ? 8 : 0) | (c.hurt > 0 ? 16 : 0) | (c.inv > 0 ? 32 : 0) |
-          (c.slow > 0 ? 64 : 0) | (c.attack === 'ring' && c.st === 'tele' ? 128 : 0) | (c.dest ? 256 : 0) | (c.aim ? 512 : 0);
+          (c.slow > 0 ? 64 : 0) | ((c.attack === 'ring' || c.attack === 'spiral') && c.st === 'tele' ? 128 : 0) | (c.dest ? 256 : 0) | (c.aim ? 512 : 0);
         return [c.type, r1(c.x), r1(c.y), f, r1(Math.max(0, c.hp / c.max) * 100), STATES.indexOf(c.st), target ? r1(target.x) : 0, target ? r1(target.y) : 0, r1((c.t || 0) * 100), r1((c.lookX || 0) * 9), r1((c.lookY || 0) * 9)];
       }),
       bo: D.creatures.filter(c => c.boss).map(c => [c.stage, c.stages, c.weak])[0] || 0,
       fo: D.foes.map(f => [r1(f.x), r1(f.y), r1(f.vx), r1(f.vy), FOE_KINDS.indexOf(f.kind)]),
+      hz: D.hazards.map(h => [r1(h.x), r1(h.y), r1(h.t * 100)]),
+      // the room's things as they are now (levers, mirrors, letters, plates…): the Owl draws exactly these
+      os: D.objects.map(o => {
+        const e = { k: o.kind, x: r1(o.x), y: r1(o.y), r: o.r };
+        ['type', 'fid', 'idx', 'state', 'ch', 'picture', 'solid', 'decor'].forEach(key => { if (o[key] != null) e[key] = o[key]; });
+        if (o.down > 0) e.down = 1; if (o.ghost) e.ghost = 1; if (o.pressed) e.pressed = 1; if (o.shotT > 0) e.shotT = 1; if (o.dust) e.dust = o.dust;
+        return e;
+      }),
+      op: D.prog.opened[D.cell] ? 1 : 0, dk: D.darkRoom ? 1 : 0, ky: D.keyState || 0,
       sh: D.shots.map(s => [r1(s.x), r1(s.y), r1(s.vx), r1(s.vy), R.ELEMENTS.indexOf(s.el)]),
-      dr: D.drops.map(d => (d.kind === 'item' ? [2, r1(d.x), r1(d.y), d.item.slot, d.item.look, d.item.rarity, d.item.unique || ''] : [d.kind === 'coin' ? 0 : 1, r1(d.x), r1(d.y)])),
+      dr: D.drops.map(d => (d.kind === 'item' ? [2, r1(d.x), r1(d.y), d.item.slot, d.item.look, d.item.rarity, d.item.unique || '']
+        : d.kind === 'owl' ? [3, r1(d.x), r1(d.y), R.OWL_ITEMS.indexOf(d.type)] : [d.kind === 'coin' ? 0 : 1, r1(d.x), r1(d.y)])),
+      ob: R.OWL_ITEMS.map(k => h.owlBag[k] || 0),
       g: D.ghost.active ? [r1(D.ghost.x), r1(D.ghost.y)] : 0,
       bn: D.banner ? { text: D.banner.text, sub: D.banner.sub, el: D.banner.el, creature: D.banner.creature, shrine: D.banner.shrine, t: D.banner.t } : 0,
       pop: D.pop || 0,
@@ -5248,8 +6260,8 @@ const Dungeon = (function () {
       plan, prog, mirror: true, time: 0, cell: -1, rc: -1,
       s: { elements: hero ? hero.elements : ['light', 'water'], courage: hero ? hero.courage : 10, el: {} },
       p: { x: W / 2, y: H / 2, tx: W / 2, ty: H / 2, fx: 0, fy: 1, hp: 10, el: 0, inv: 0, hurtT: 0, walk: false },
-      buffs: { speed: 0, power: 0, shield: 0 }, creatures: [], shots: [], foes: [], drops: [], objects: [], fx: [], texts: [], rings: [],
-      frozenT: 0, fade: 0, fainting: 0, banner: null, ghost: { x: W / 2, y: H / 2, active: false }, hud: { gold: 0, potions: 0, level: 1, xpFrac: 0 },
+      buffs: { speed: 0, power: 0, shield: 0, lit: 0, wings: 0 }, creatures: [], shots: [], foes: [], drops: [], objects: [], fx: [], texts: [], rings: [],
+      frozenT: 0, fade: 0, fainting: 0, banner: null, ghost: { x: W / 2, y: H / 2, active: false }, hud: { gold: 0, potions: 0, level: 1, xpFrac: 0, owlBag: [0, 0, 0, 0] },
       pop: null, hoots: 0, blocked: 0
     };
   }
@@ -5260,21 +6272,22 @@ const Dungeon = (function () {
   function decode(M, snap) {
     const plan = M.plan;
     if (!plan || !plan.cells[snap.c]) return;
-    const key = snap.c + ':' + plan.version + ':' + JSON.stringify(M.prog.opened) + ':' + M.prog.bags.length;
+    const key = snap.c + ':' + plan.version + ':' + JSON.stringify(M.prog.opened) + ':' + snap.op;
     if (M.roomKey !== key) {
       if (M.cell !== snap.c) { M.creatures = []; M.p.x = snap.p[0]; M.p.y = snap.p[1]; }
       M.roomKey = key; M.cell = snap.c;
-      M.layout = R.roomLayout(plan.cells[snap.c]);
+      M.layout = R.roomLayout(plan.cells[snap.c], !!snap.op);
       M.doors = doorStates(plan, M.prog, snap.c);
-      M.objects = roomObjects(plan, M.prog, snap.c, false);
       M.bg = null;
     }
+    M.objects = (snap.os || []).map(e => Object.assign({ kind: e.k }, e));
+    M.darkRoom = !!snap.dk; M.keyState = snap.ky || null;
     M.rc = snap.rc;
     const [px, py, fx, fy, hp, mhp, el, pf] = snap.p;
     Object.assign(M.p, { tx: px, ty: py, fx: fx / 100, fy: fy / 100, hp, el, walk: !!(pf & 1), inv: pf & 2 ? 1 : 0, hurtT: pf & 4 ? 1 : 0 });
     M.s.courage = mhp;
     M.fainting = pf & 8 ? 1 : 0;
-    M.buffs = { speed: snap.b[0], power: snap.b[1], shield: snap.b[2] };
+    M.buffs = { speed: snap.b[0], power: snap.b[1], shield: snap.b[2], lit: snap.b[4] || 0, wings: snap.b[5] || 0 };
     M.frozenT = snap.b[3] ? 1 : 0;
     M.creatures = snap.cr.map((a, k) => {
       const [type, x, y, f, hp2, st, ax, ay, tt, lx, ly] = a;
@@ -5292,11 +6305,14 @@ const Dungeon = (function () {
       return cr;
     });
     M.foes = snap.fo.map(([x, y, vx, vy, k]) => ({ x, y, vx, vy, kind: FOE_KINDS[k], r: k === 2 ? 8 : 7 }));
+    M.hazards = (snap.hz || []).map(([x, y, tt]) => ({ x, y, t: tt / 100, r: 34 }));
+
     M.shots = snap.sh.map(([x, y, vx, vy, k]) => ({ x, y, vx, vy, el: R.ELEMENTS[k] }));
-    M.drops = snap.dr.map(d => (d[0] === 2 ? { kind: 'item', x: d[1], y: d[2], t: 1, item: { slot: d[3], look: d[4], rarity: d[5], unique: d[6] || null } } : { kind: d[0] === 0 ? 'coin' : 'potion', x: d[1], y: d[2], t: 1 }));
+    M.drops = snap.dr.map(d => (d[0] === 2 ? { kind: 'item', x: d[1], y: d[2], t: 1, item: { slot: d[3], look: d[4], rarity: d[5], unique: d[6] || null } }
+      : d[0] === 3 ? { kind: 'owl', x: d[1], y: d[2], t: 1, type: R.OWL_ITEMS[d[3]] } : { kind: d[0] === 0 ? 'coin' : 'potion', x: d[1], y: d[2], t: 1 }));
+    M.hud = { gold: snap.hu[0], potions: snap.hu[1], level: snap.hu[2], xpFrac: snap.hu[3] / 100, owlBag: snap.ob || [0, 0, 0, 0] };
     M.banner = snap.bn ? Object.assign({}, snap.bn) : null;
     M.pop = snap.pop || null;
-    M.hud = { gold: snap.hu[0], potions: snap.hu[1], level: snap.hu[2], xpFrac: snap.hu[3] / 100 };
     M.hoots = snap.ho; M.blocked = snap.bl;
     M.kidGhost = snap.g;
   }
@@ -5312,6 +6328,7 @@ const Dungeon = (function () {
     if (!M.frozenT) M.foes.forEach(f => { f.x += f.vx * dt; f.y += f.vy * dt; });
     M.shots.forEach(s => { s.x += s.vx * dt; s.y += s.vy * dt; });
     M.rings = M.rings.filter(r => (r.t += dt) < 1);
+    if (!M.frozenT) M.hazards.forEach(h => { h.t = Math.max(0, h.t - dt); });
     if (M.banner) M.banner.t = Math.max(0.3, M.banner.t - dt);
   }
 
@@ -5326,7 +6343,7 @@ const Dungeon = (function () {
       S.bg.width = W + 2 * T; S.bg.height = H + 2 * T;
       const b = S.bg.getContext('2d');
       b.translate(T, T);
-      Art.room(b, S.layout, T, S.doors, R.hash(S.plan.cells[S.cell].id) % 997);
+      Art.room(b, S.layout, T, S.doors, R.hash(S.plan.cells[S.cell].id) % 997, S.plan.dungeon);
     }
     c.drawImage(S.bg, -T, -T);
     const list = [];
@@ -5342,15 +6359,32 @@ const Dungeon = (function () {
       c.globalAlpha = 1;
     });
     if (view.dark) drawDarkness(c, S, view);
+    if (S.buffs.lit > 0) drawFireflies(c, S, t);
+    drawBeam(c, S, t);
     if (S.frozenT > 0) { c.fillStyle = 'rgba(160,210,255,0.18)'; c.fillRect(0, 0, W, H); }
     // Dangers stay visible in the dark: announced attacks, projectiles, glowing eyes
     S.creatures.forEach(cr => drawTelegraph(c, cr, t));
+    // falling crystals: a red circle that fills up before the crystal lands
+    (S.hazards || []).forEach(h => {
+      const k = Math.max(0, Math.min(1, 1 - h.t / 1.25)), pulse = 0.5 + 0.4 * Math.abs(Math.sin(t * 12));
+      Art.circle(c, h.x, h.y, h.r, 'rgba(255,70,90,' + (0.12 + 0.25 * k) + ')', 'rgba(255,70,90,' + pulse + ')', 3);
+      Art.circle(c, h.x, h.y, h.r * k, 'rgba(255,70,90,0.25)');
+      c.save(); c.globalAlpha = 0.4 + 0.6 * k; Art.crystal(c, h.x, h.y - 70 * (1 - k) - 10, 1.2, '#8fe3ff'); c.restore();
+    });
     S.foes.forEach(f => {
+      if (f.kind === 'shard') {
+        Art.glow(c, f.x, f.y, 18, '#8fe3ff', 0.6);
+        const a = Math.atan2(f.vy, f.vx);
+        c.save(); c.translate(f.x, f.y); c.rotate(a); Art.poly(c, [-9, 0, 0, -5, 9, 0, 0, 5], '#c9f0ff', Art.OUT, 2); c.restore();
+        return;
+      }
       const col = f.kind === 'spore' ? '#b66be0' : f.kind === 'spark' ? '#ff8a3a' : '#9a93ab';
       Art.glow(c, f.x, f.y, 18, col, 0.6); Art.circle(c, f.x, f.y, f.r, col, Art.OUT, 2);
     });
     if (view.memory) drawEyes(c, S);
-    if (S.ghost && S.ghost.active) drawGhost(c, S.ghost, t, view.owl);
+    if (S.ghost && S.ghost.active) drawGhost(c, S.ghost, t, view.owl, wingsK(S));
+    // the key carried by the Owl's ghost
+    if (S.keyState === 'ghost' && S.ghost && S.ghost.active) { c.save(); c.translate(S.ghost.x + 14, S.ghost.y + 22); Art.key(c, t); c.restore(); }
     S.rings.forEach(r => { for (let k = 0; k < 3; k++) Art.circle(c, r.x, r.y, 30 + (r.t * 260) + k * 26, null, 'rgba(191,232,255,' + (0.6 * (1 - r.t)) + ')', 4); });
     S.texts.forEach(tx => drawText(c, tx));
     if (S.fade) { c.fillStyle = 'rgba(8,4,18,' + S.fade / 0.3 + ')'; c.fillRect(-T, -T, W + 2 * T, H + 2 * T); }
@@ -5368,7 +6402,9 @@ const Dungeon = (function () {
     x.setTransform(1, 0, 0, 1, 0, 0);
     x.globalCompositeOperation = 'source-over';
     x.clearRect(0, 0, darkCv.width, darkCv.height);
-    x.fillStyle = 'rgba(6,3,14,' + view.dark + ')';
+    // fireflies (an Owl item) light up the whole room for a while
+    const dark = S.buffs.lit > 0 ? view.dark * (S.buffs.lit < 2 ? 1 - S.buffs.lit / 2 * 0.88 : 0.12) : view.dark;
+    x.fillStyle = 'rgba(6,3,14,' + dark + ')';
     x.fillRect(0, 0, darkCv.width, darkCv.height);
     x.translate(T, T);
     x.globalCompositeOperation = 'destination-out';
@@ -5383,14 +6419,14 @@ const Dungeon = (function () {
       x.fillStyle = g; x.beginPath(); x.arc(lx, ly, r, 0, Math.PI * 2); x.fill();
     };
     light(S.p.x, S.p.y, heroLight(S) * (1 + 0.03 * Math.sin(t * 7)), 1);
-    if (S.ghost && S.ghost.active) light(S.ghost.x, S.ghost.y, GHOST_LIGHT * (1 + 0.04 * Math.sin(t * 3)), 0.95);
+    if (S.ghost && S.ghost.active) light(S.ghost.x, S.ghost.y, GHOST_LIGHT * (S.buffs.wings > 0 ? 1.4 : 1) * (1 + 0.04 * Math.sin(t * 3)), 0.95);
     S.shots.forEach(s => light(s.x, s.y, 60, 0.7));
     S.objects.forEach(o => { if (glimmers(S, o)) light(o.x, o.y, 40, 0.4 + 0.1 * Math.sin(t * 3)); });
     c.drawImage(darkCv, -T, -T);
   }
   function glimmers(S, o) {
     if (o.decor) return false;
-    if (o.kind === 'feat') return !S.prog.used[o.fid];
+    if (o.kind === 'feat' || o.kind === 'vault') return !S.prog.used[o.fid];
     return true;
   }
   function drawEyes(c, S) {
@@ -5400,17 +6436,55 @@ const Dungeon = (function () {
       if (Math.hypot(cr.x - S.p.x, cr.y - S.p.y) < hr) return;
       if (g && g.active && Math.hypot(cr.x - g.x, cr.y - g.y) < GHOST_LIGHT * 0.7) return;
       const s = cr.boss ? 1.6 : cr.elite ? 1.3 : 1, y = cr.y + (cr.boss ? 16 : 0);
-      Art.glow(c, cr.x, y, 16 * s, '#ffe14d', 0.3);
-      Art.circle(c, cr.x - 5 * s, y, 2.4 * s, '#ffe14d'); Art.circle(c, cr.x + 5 * s, y, 2.4 * s, '#ffe14d');
+      const col = weakColor(cr) || '#ffe14d';
+      Art.glow(c, cr.x, y, 16 * s, col, 0.35);
+      Art.circle(c, cr.x - 5 * s, y, 2.4 * s, col); Art.circle(c, cr.x + 5 * s, y, 2.4 * s, col);
     });
   }
-  function drawGhost(c, g, t, own) {
+  function weakColor(cr) {
+    const el = cr.boss ? cr.weak && cr.weak[cr.stage] : cr.def && cr.def.weak;
+    return el ? Art.EL_COLOR[el] : null;
+  }
+  // The mirror puzzle's beam, from the lamp, bouncing on the mirrors
+  function drawBeam(c, S, t) {
+    const mirrors = S.objects.filter(o => o.kind === 'mirror');
+    if (!mirrors.length) return;
+    const pz = R.mirrorPuzzle(R.hash(mirrors[0].fid));
+    const states = pz.mirrors.map((m, k) => { const o = mirrors.find(x => x.idx === k); return o ? o.state : 0; });
+    const beam = R.traceBeam(pz, states);
+    const pts = beam.path.map(([x, y]) => [x * T + T / 2, y * T + T / 2]);
+    if (!beam.hit) {
+      // runs on to the wall
+      const [ax, ay] = beam.path[beam.path.length - 2] || beam.path[0], [bx, by] = beam.path[beam.path.length - 1];
+      const dx = Math.sign(bx - ax), dy = Math.sign(by - ay), last = pts[pts.length - 1];
+      pts.push([Math.max(0, Math.min(W, last[0] + dx * T / 2)), Math.max(0, Math.min(H, last[1] + dy * T / 2))]);
+    }
     c.save();
-    Art.circle(c, g.x, g.y, GHOST_BLOCK, own ? 'rgba(191,232,255,0.10)' : null, 'rgba(191,232,255,' + (own ? 0.55 : 0.3) + ')', 2);
+    c.lineCap = 'round'; c.lineJoin = 'round';
+    [[14, 'rgba(255,230,120,0.25)'], [6, 'rgba(255,240,170,0.8)'], [2, '#fffbe0']].forEach(([w, col]) => {
+      c.lineWidth = w + (w > 10 ? 3 * Math.sin(t * 6) : 0); c.strokeStyle = col;
+      c.beginPath(); pts.forEach(([x, y], k) => (k ? c.lineTo(x, y) : c.moveTo(x, y))); c.stroke();
+    });
+    if (beam.hit) { const [x, y] = pts[pts.length - 1]; Art.glow(c, x, y, 60, '#fff27a', 0.6 + 0.2 * Math.sin(t * 5)); }
+    c.restore();
+  }
+  function drawFireflies(c, S, t) {
+    const a = Math.min(1, S.buffs.lit / 2);
+    for (let k = 0; k < 16; k++) {
+      const x = W * (0.5 + 0.45 * Math.sin(t * (0.3 + k * 0.037) + k * 1.7)), y = H * (0.5 + 0.42 * Math.cos(t * (0.27 + k * 0.041) + k * 2.3));
+      const blink = 0.5 + 0.5 * Math.sin(t * 4 + k);
+      Art.glow(c, x, y, 12, '#fff27a', 0.6 * a * blink);
+      Art.circle(c, x, y, 2, 'rgba(255,251,224,' + a + ')');
+    }
+  }
+  function drawGhost(c, g, t, own, k) {
+    k = k || 1;
+    c.save();
+    Art.circle(c, g.x, g.y, GHOST_BLOCK * k, own ? 'rgba(191,232,255,0.10)' : null, 'rgba(191,232,255,' + (own ? 0.55 : 0.3) + ')', 2);
     c.translate(g.x, g.y + Math.sin(t * 3) * 3);
-    Art.glow(c, 0, 0, 46, '#bfe8ff', 0.45);
+    Art.glow(c, 0, 0, 46 * k, '#bfe8ff', 0.45);
     c.globalAlpha = 0.78;
-    c.scale(0.9, 0.9);
+    c.scale(0.9 * (1 + (k - 1) * 0.5), 0.9 * (1 + (k - 1) * 0.5));
     Art.owl(c, t, { fly: true });
     c.restore();
   }
@@ -5424,7 +6498,7 @@ const Dungeon = (function () {
       c.setLineDash([]);
       Art.circle(c, cr.aim.x, cr.aim.y, 12, null, 'rgba(255,70,90,' + pulse + ')', 3);
     }
-    if (cr.def.ai === 'stomper' || cr.def.ai === 'cross' || (cr.boss && cr.attack === 'ring')) {
+    if (cr.def.ai === 'stomper' || cr.def.ai === 'cross' || (cr.boss && (cr.attack === 'ring' || cr.attack === 'spiral'))) {
       const rad = cr.r + 26 + (1 - cr.t) * 30;
       Art.circle(c, cr.x, cr.y, rad, 'rgba(255,70,90,' + pulse * 0.25 + ')', 'rgba(255,70,90,' + pulse + ')', 3);
     }
@@ -5435,7 +6509,8 @@ const Dungeon = (function () {
     c.save(); c.translate(cr.x, cr.y);
     if (cr.boss && cr.inv > 0 && Math.floor(t * 12) % 2) c.globalAlpha = 0.5;
     if (cr.hurt > 0) c.filter = 'brightness(1.8)';
-    const color = cr.boss && !cr.calm && cr.weak ? Art.EL_COLOR[cr.weak[cr.stage]] : null;
+    // every grumpy creature wears the colour of the element that calms it fastest
+    const color = cr.calm ? null : weakColor(cr);
     const scale = cr.boss ? 1 : (cr.elite ? 1.3 : 1) * (cr.mini ? 0.75 : 1) * (cr.st === 'tele' && cr.def.ai === 'turret' ? 1 + 0.1 * Math.sin(t * 30) : 1);
     Art.creature(c, cr.type, t + cr.phase, { calm: cr.calm, elite: cr.elite, tele: cr.st === 'tele', lookX: cr.lookX, lookY: cr.lookY, frozen: S.frozenT > 0, scale, color });
     c.filter = 'none';
@@ -5466,13 +6541,24 @@ const Dungeon = (function () {
       const f = S.plan.cells[S.cell].feat, ch = S.plan.secret.chests[o.idx], state = S.prog.used[f.fid];
       const won = state === 'won' && o.idx === S.plan.secret.answer, wrong = state === 'lost' && o.idx === S.prog.wrongChest;
       Art.chest(c, ch.color, ch.symbol, { open: won || wrong, gold: won, dust: o.dust });
-    } else Art.feature(c, o.kind, t, {});
+    } else if (o.kind === 'lever') Art.lever(c, o.down > 0, t, o.ghost);
+    else if (o.kind === 'vault') Art.vaultChest(c, t, !!S.prog.used[o.fid]);
+    else if (o.kind === 'mirror') Art.mirror(c, o.state, t);
+    else if (o.kind === 'emitter') Art.beamLamp(c, t);
+    else if (o.kind === 'crystal') Art.beamCrystal(c, t, !!S.prog.used[o.fid]);
+    else if (o.kind === 'letter') Art.letterTile(c, o.ch, t);
+    else if (o.kind === 'letterDoor') Art.letterSign(c, o.picture, t);
+    else if (o.kind === 'key') Art.key(c, t, true);
+    else if (o.kind === 'keyChest') Art.keyChest(c, t, !!S.prog.used[o.fid]);
+    else if (o.kind === 'plate') Art.plate(c, !!o.pressed, t, !!o.ghost || !!o.shotT, o.idx === 1);
+    else Art.feature(c, o.kind, t, {});
     c.restore();
   }
   function drawDrop(c, d, t) {
     c.save(); c.translate(d.x, d.y + Math.sin(t * 4 + d.x) * 2);
     if (d.kind === 'coin') Art.coin(c, t + d.x);
     else if (d.kind === 'potion') Art.potion(c, 1);
+    else if (d.kind === 'owl') { Art.glow(c, 0, 0, 30, '#bfe8ff', 0.6); Art.owlItem(c, d.type, 1.1, t); }
     else { Art.glow(c, 0, 0, 30, Art.RARITY_COLOR[d.item.rarity], 0.6); Art.item(c, d.item, 34); }
     c.restore();
   }
@@ -5482,9 +6568,12 @@ const Dungeon = (function () {
     if (tx.el) {
       Art.element(c, tx.el, 1.1);
       if (tx.owl) { c.font = '18px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('🦉', -26, 0); }
+    } else if (tx.owlItem) {
+      Art.owlItem(c, tx.owlItem, 1.2, 0);
+      c.font = '18px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('🦉', -28, 0);
     } else if (tx.item) Art.item(c, tx.item, 30);
     else {
-      c.font = 'bold 18px "Trebuchet MS", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.font = 'bold ' + (tx.big ? 34 : 18) + 'px "Trebuchet MS", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
       c.lineWidth = 4; c.strokeStyle = 'rgba(20,10,30,0.8)'; c.strokeText(tx.text, 0, 0);
       c.fillStyle = tx.color || '#fff'; c.fillText(tx.text, 0, 0);
     }
@@ -5515,7 +6604,7 @@ const Dungeon = (function () {
     c.restore();
   }
   function drawPopNote(c, pop) {
-    const icon = { read: '📖', clue: '📜 ✗', memory: '🃏', confirm: '❔' }[pop.k] || '⏸';
+    const icon = { read: '📖', clue: '📜 ✗', memory: '🃏', sequence: '🔔', count: '🔢', spell: '🔤', fishing: '🎣', confirm: '❔' }[pop.k] || '⏸';
     const label = (L().owl.pop[pop.k] || '') + (pop.w ? ' : ' + pop.w : '');
     Art.rr(c, 250, 70, 540, 50, 16, 'rgba(30,18,48,0.92)', '#9fd8ff', 3);
     c.font = 'bold 24px "Trebuchet MS", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#fff7c2';
@@ -5523,7 +6612,8 @@ const Dungeon = (function () {
   }
 
   // ===== HUD (both screens) =====
-  const FEAT_ICON = { fountain: '⛲', shrineSpeed: '👟', shrinePower: '✨', shrineShield: '🫧', memory: '🃏', feather: '🪶', waypoint: '🦉', word: '🔤', clue: '📜', secret: '💎' };
+  const FEAT_ICON = { fountain: '⛲', shrineSpeed: '👟', shrinePower: '✨', shrineShield: '🫧', memory: '🃏', song: '🔔', feather: '🪶', waypoint: '🦉', word: '🔤', clue: '📜', secret: '💎', levers: '🕹️', vault: '🗝️',
+    mirrors: '🪞', counting: '🔢', wordroom: '🚪', keyIsland: '🏝️', darkPath: '🌑', plates: '🌉', pond: '🎣' };
   function text(c, str, x, y, size, color, align) {
     c.font = 'bold ' + size + 'px "Trebuchet MS", "Segoe UI", sans-serif';
     c.textAlign = align || 'left'; c.textBaseline = 'middle'; c.fillStyle = color || '#fff7c2';
@@ -5536,7 +6626,7 @@ const Dungeon = (function () {
   function hudInfo(S) {
     if (S.mirror) return S.hud;
     const h = S.hero, x0 = R.xpToReach(h.level), x1 = R.xpToReach(h.level + 1);
-    return { gold: h.gold, potions: h.potions, level: h.level, xpFrac: (h.xp - x0) / (x1 - x0) };
+    return { gold: h.gold, potions: h.potions, level: h.level, xpFrac: (h.xp - x0) / (x1 - x0), owlBag: R.OWL_ITEMS.map(k => h.owlBag[k] || 0) };
   }
   function packCalm(S, cell) { for (let k = 0; k < cell.pack.n; k++) if (!S.prog.calmed[cell.pack.pid + ':' + k]) return false; return true; }
   function drawHud(c, S, view) {
@@ -5560,7 +6650,7 @@ const Dungeon = (function () {
     keyCap(c, 'C', 668, 33);
     text(c, '🪙 ' + info.gold, 700, 33, 22, '#ffd23f');
     const hoots = S.mirror ? S.hoots : S.prog.hoots || 0;
-    text(c, '🦉 ' + hoots, 790, 33, 22, '#bfe8ff');
+    if (!S.solo) text(c, '🦉 ' + hoots, 790, 33, 22, '#bfe8ff');
     text(c, '⭐ ' + info.level, 870, 25, 22);
     Art.rr(c, 870, 42, 150, 10, 5, '#3a2050');
     Art.rr(c, 870, 42, 150 * Math.max(0, Math.min(1, info.xpFrac)), 10, 5, '#ffd23f');
@@ -5583,6 +6673,23 @@ const Dungeon = (function () {
       prog.bags.forEach(b => { if (b.cell === i && b.gold > 0) text(c, '💰', x + 7, y + cs - 7, 11, '#fff', 'center'); });
     }
     let y = my + 5 * (cs + 2) + 28;
+    // the Owl's pouch (the Owl's screen shows her keys 1–4)
+    const pouch = info.owlBag || [0, 0, 0, 0];
+    c.save(); c.translate(mx + 8, y + 2); c.scale(0.5, 0.5); Art.owlFace(c, '#c79a5b'); c.restore();
+    R.OWL_ITEMS.forEach((k, i) => {
+      const x = mx + 44 + i * 36;
+      c.save(); c.translate(x, y); if (!pouch[i]) c.globalAlpha = 0.3; Art.owlItem(c, k, 0.75, pouch[i] ? t : 0); c.restore();
+      text(c, String(pouch[i]), x + 11, y + 13, 14, pouch[i] ? '#fff' : '#8d86a0', 'center');
+      if (view.owl || S.solo) text(c, String(i + 1), x - 11, y - 13, 12, '#ffd23f', 'center');
+    });
+    y += 46;
+    // letters found for the spelling door, and the key from the island
+    const wr = R.findFeature(plan, 'wordroom')[0];
+    if (wr !== undefined && !prog.opened[wr]) {
+      const fid = plan.cells[wr].feat.fid, data = spellData(fid), got = (prog.letters && prog.letters[fid]) || [];
+      if (got.length) { text(c, '🔤 ' + got.map(k => data.letters[k]).join(' ') + '  (' + got.length + '/' + data.letters.length + ')', mx, y, 17, '#ffd23f'); y += 30; }
+    }
+    if (Object.values(prog.keys || {}).includes('kid')) { text(c, '🗝️', mx, y, 20); y += 30; }
     if (prog.clues.length) {
       text(c, '📜', mx, y, 22);
       prog.clues.forEach((cl, k) => {
@@ -5596,13 +6703,16 @@ const Dungeon = (function () {
     if (S.buffs.speed > 0) buffs.push(['shrineSpeed', Math.ceil(S.buffs.speed) + 's']);
     if (S.buffs.power > 0) buffs.push(['shrinePower', Math.ceil(S.buffs.power) + 's']);
     if (S.buffs.shield > 0) buffs.push(['shrineShield', '× ' + S.buffs.shield]);
-    buffs.forEach(([type, label], k) => {
-      const yy = y + 20 + k * 54;
-      c.save(); c.translate(mx + 18, yy + 14); c.scale(0.55, 0.55); Art.feature(c, type, t, {}); c.restore();
+    if (S.buffs.lit > 0) buffs.push(['fireflies', Math.ceil(S.buffs.lit) + 's', true]);
+    if (S.buffs.wings > 0) buffs.push(['wings', Math.ceil(S.buffs.wings) + 's', true]);
+    buffs.forEach(([type, label, owlItem], k) => {
+      const yy = y + 20 + k * 44;
+      if (owlItem) { c.save(); c.translate(mx + 18, yy + 6); Art.owlItem(c, type, 1, t); c.restore(); }
+      else { c.save(); c.translate(mx + 18, yy + 14); c.scale(0.55, 0.55); Art.feature(c, type, t, {}); c.restore(); }
       text(c, label, mx + 50, yy + 6, 20);
     });
     c.fillStyle = 'rgba(20,12,32,0.92)'; c.fillRect(0, 608, 1040, 32);
-    text(c, view.owl ? L().owl.hint : L().k.hint, 520, 624, 16, 'rgba(255,247,194,0.75)', 'center');
+    text(c, view.owl ? L().owl.hint : S.solo ? L().k.hintSolo : L().k.hint, 520, 624, 16, 'rgba(255,247,194,0.75)', 'center');
     text(c, L().k.floor + ' ' + plan.floorNo + ' / ' + R.FLOORS, 1020, 624, 16, '#ffd23f', 'right');
     if (view.offline) text(c, '📡 …', 20, 624, 16, '#ffb0b0');
   }
@@ -5612,7 +6722,7 @@ const Dungeon = (function () {
     get state() { return D; },
     stop() { D = null; },
     debug: { hurt(n) { if (D) { D.p.inv = 0; D.buffs.shield = 0; hurtHero(n); } } },
-    KID_VIEW, OWL_VIEW, FEAT_ICON, OX, OY, W, H, T, HERO_R, GHOST_R, GHOST_SPEED, GHOST_BLOCK
+    KID_VIEW, OWL_VIEW, FEAT_ICON, OX, OY, W, H, T, HERO_R, GHOST_R, GHOST_SPEED, GHOST_BLOCK, spellData
   };
 })();
 
@@ -5633,6 +6743,9 @@ const Popups = (function () {
       P.open = []; P.tries = 0; P.found = 0; P.wait = 0;
     }
     if (kind === 'confirm') P.sel = 0;
+    if (kind === 'sequence') { P.len = Rules.SEQ_START; P.mistakes = 0; P.phase = 'wait'; P.timer = 0.8; P.step = 0; P.input = 0; P.lit = -1; P.litT = 0; }
+    if (kind === 'spell') { P.tiles = Rules.shuffle(Math.random, data.letters.map((ch, k) => ({ ch, k, used: false }))); P.placed = 0; P.mistakes = 0; }
+    if (kind === 'fishing') { P.round = 0; P.mistakes = 0; P.hook = 2; P.fish = []; P.spawn = 0.3; P.drop = 0; P.caught = null; }
     sfx('open');
   }
   function close(result) {
@@ -5672,6 +6785,45 @@ const Popups = (function () {
         if (esc) close(false);
         return true;
       case 'memory': return memoryKey(left, right, up, down, ok, esc);
+      case 'sequence': return sequenceKey(code, left, right, up, down, ok, esc);
+      case 'count': {
+        const n = P.data.choices.length;
+        if (left) { P.sel = (P.sel + n - 1) % n; sfx('tick'); }
+        if (right) { P.sel = (P.sel + 1) % n; sfx('tick'); }
+        if (ok) {
+          if (P.wrong.includes(P.sel)) return true;
+          if (P.sel === P.data.correct) { sfx('correct'); P.good = true; Voice.announce('readOk', [], 2); close(P.wrong.length === 0); }
+          else { sfx('wrong'); P.wrong.push(P.sel); P.shake = 0.4; Voice.announce('readTry', [], 2); }
+        }
+        if (esc) close(null);
+        return true;
+      }
+      case 'spell': {
+        if (P.medal) { if (ok) close(P.medal); return true; }
+        const n = P.tiles.length;
+        const step = d => { for (let k = 1; k <= n; k++) { const i = (P.sel + d * k + n * 2) % n; if (!P.tiles[i].used) { P.sel = i; return; } } };
+        if (left) { step(-1); sfx('tick'); }
+        if (right) { step(1); sfx('tick'); }
+        if (ok) {
+          const tile = P.tiles[P.sel];
+          if (tile.used) return true;
+          if (tile.ch === P.data.letters[P.placed]) {
+            tile.used = true; P.placed++; sfx('match');
+            if (P.placed === P.data.letters.length) { P.medal = P.mistakes === 0 ? 'gold' : P.mistakes < 3 ? 'silver' : 'bronze'; sfx('fanfare'); Voice.announce('readOk', [], 2); }
+            else step(1);
+          } else { sfx('wrong'); P.mistakes++; P.shake = 0.4; Voice.announce('readTry', [], 2); }
+        }
+        if (esc) close(null);
+        return true;
+      }
+      case 'fishing': {
+        if (P.medal) { if (ok) close(P.medal); return true; }
+        if (left && P.hook > 0) { P.hook--; sfx('tick'); }
+        if (right && P.hook < FISH_LANES - 1) { P.hook++; sfx('tick'); }
+        if (ok && P.drop <= 0) { P.drop = 0.35; sfx('swoosh'); }
+        if (esc) close(null);
+        return true;
+      }
       case 'pause':
         if (ok || esc) close(true);
         return true;
@@ -5705,10 +6857,80 @@ const Popups = (function () {
     return true;
   }
 
+  // ===== Echo altar: listen to the bells, then play them back with the arrows (up, right, down, left) =====
+  const NOTE_ON = 0.5, NOTE_GAP = 0.18;
+  function ring(i) { P.lit = i; P.litT = 0.35; playNote(i); }
+  function sequenceKey(code, left, right, up, down, ok, esc) {
+    if (P.medal) { if (ok) close(P.medal); return true; }
+    if (esc) { close(null); return true; }
+    if (code === 'KeyR' && P.phase === 'play') { P.phase = 'wait'; P.timer = 0.5; return true; }
+    const bellIdx = up ? 0 : right ? 1 : down ? 2 : left ? 3 : -1;
+    if (bellIdx < 0 || P.phase !== 'play') return true;
+    ring(bellIdx);
+    if (bellIdx !== P.data.notes[P.input]) {
+      sfx('wrong'); P.shake = 0.4; P.mistakes++;
+      if (P.mistakes >= Rules.SEQ_TRIES) { P.medal = Rules.sequenceMedal(P.mistakes); sfx('fanfare'); return true; }
+      Voice.announce('readTry', [], 2);
+      P.phase = 'wait'; P.timer = 1.1;
+      return true;
+    }
+    P.input++;
+    if (P.input >= P.len) {
+      if (P.len >= P.data.target) { P.medal = Rules.sequenceMedal(P.mistakes); sfx('fanfare'); return true; }
+      sfx('match');
+      P.len++; P.phase = 'wait'; P.timer = 1.0;
+    }
+    return true;
+  }
+  function sequenceUpdate(dt) {
+    if (P.litT > 0 && (P.litT -= dt) <= 0) P.lit = -1;
+    if (P.medal) return;
+    if (P.phase === 'wait' && (P.timer -= dt) <= 0) { P.phase = 'listen'; P.step = 0; P.timer = 0; }
+    if (P.phase === 'listen' && (P.timer -= dt) <= 0) {
+      if (P.step < P.len) { ring(P.data.notes[P.step]); P.litT = NOTE_ON; P.step++; P.timer = NOTE_ON + NOTE_GAP; }
+      else { P.phase = 'play'; P.input = 0; }
+    }
+  }
+
+  // ===== Fishing pond: the hook moves between lanes; fish carry pictures; catch the one that matches the word =====
+  const FISH_LANES = 5, POND_X = 300, POND_W = 440, FISH_Y = 360;
+  const laneX = i => POND_X + (i + 0.5) * POND_W / FISH_LANES;
+  function fishingUpdate(dt) {
+    if (P.medal) return;
+    const round = P.data.rounds[P.round];
+    P.spawn -= dt;
+    if (P.spawn <= 0) {
+      // the right picture comes often enough, the others are look-alikes
+      const pic = Math.random() < 0.45 ? round.picture : round.pool[Math.floor(Math.random() * round.pool.length)];
+      const fromLeft = Math.random() < 0.5;
+      P.fish.push({ pic, x: fromLeft ? POND_X - 30 : POND_X + POND_W + 30, v: (fromLeft ? 1 : -1) * P.data.speed * (0.85 + Math.random() * 0.3), y: FISH_Y + (Math.random() - 0.5) * 30 });
+      P.spawn = 1.1 + Math.random() * 0.6;
+    }
+    P.fish.forEach(f => { f.x += f.v * dt; });
+    P.fish = P.fish.filter(f => f.x > POND_X - 60 && f.x < POND_X + POND_W + 60 && !f.gone);
+    if (P.caught && (P.caught.t -= dt) <= 0) P.caught = null;
+    if (P.drop > 0) {
+      P.drop -= dt;
+      if (P.drop <= 0) {
+        const hx = laneX(P.hook), fish = P.fish.find(f => Math.abs(f.x - hx) < POND_W / FISH_LANES * 0.55);
+        if (!fish) return;
+        fish.gone = true;
+        if (fish.pic === round.picture) {
+          sfx('match'); Voice.announce('readOk', [], 2);
+          P.caught = { pic: fish.pic, ok: true, t: 0.8 };
+          P.round++; P.fish = [];
+          if (P.round >= P.data.rounds.length) { P.medal = P.mistakes === 0 ? 'gold' : P.mistakes < 3 ? 'silver' : 'bronze'; sfx('fanfare'); }
+        } else { sfx('wrong'); P.mistakes++; P.shake = 0.3; P.caught = { pic: fish.pic, ok: false, t: 0.8 }; Voice.announce('readTry', [], 2); }
+      }
+    }
+  }
+
   function update(dt) {
     if (!P) return;
     P.t += dt;
     P.shake = Math.max(0, P.shake - dt);
+    if (P.kind === 'fishing') fishingUpdate(dt);
+    if (P.kind === 'sequence') sequenceUpdate(dt);
     if (P.kind === 'memory' && P.wait > 0) {
       P.wait -= dt;
       if (P.wait <= 0) { P.open.forEach(i => { P.cards[i].up = false; }); P.open = []; }
@@ -5753,6 +6975,10 @@ const Popups = (function () {
       case 'clue': drawClue(c); break;
       case 'confirm': drawConfirm(c); break;
       case 'memory': drawMemory(c); break;
+      case 'sequence': drawSequence(c); break;
+      case 'count': drawCount(c); break;
+      case 'spell': drawSpell(c); break;
+      case 'fishing': drawFishing(c); break;
       case 'pause': drawPause(c); break;
     }
     c.restore();
@@ -5836,6 +7062,97 @@ const Popups = (function () {
       text(c, { gold: '🥇', silver: '🥈', bronze: '🥉' }[P.medal], 520, 315, 80, '#000');
       keyHint(c, L().k.keySpace + ' ✓', 385);
     } else keyHint(c, '⬅ ⬆ ⬇ ➡   ·   ' + L().k.keySpace + ' 🃏   ·   Esc ✗', y0 + h + 36);
+  }
+  function drawSequence(c) {
+    panel(c, 270, 70, 500, 500);
+    // progress: one dot per note of the full tune, the current round's notes lit
+    const n = P.data.target, x0 = 520 - (n - 1) * 16;
+    for (let k = 0; k < n; k++) Art.circle(c, x0 + k * 32, 108, 9, k < P.len ? (P.phase === 'play' && k < P.input ? '#6fe38a' : '#ffd23f') : '#4d3f66', Art.OUT, 2);
+    for (let k = 0; k < Rules.SEQ_TRIES - P.mistakes; k++) text(c, '❤️', 300 + k * 26, 108, 18, '#fff', 'center');
+    // the four bells in a cross, like the arrow keys
+    const pos = [[520, 200], [640, 310], [520, 420], [400, 310]];
+    pos.forEach(([x, y], i) => {
+      const lit = P.lit === i;
+      Art.circle(c, x, y, 52, lit ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.25)', lit ? Art.EL_COLOR[Art.BELL_ELEMENTS[i]] : Art.OUT, lit ? 5 : 3);
+      Art.bell(c, x, y - 4, 2.1, Art.BELL_ELEMENTS[i], lit);
+      text(c, ['⬆', '➡', '⬇', '⬅'][i], x, y + 42, 18, 'rgba(255,247,194,0.7)');
+    });
+    text(c, P.phase === 'play' ? '🎵' : '👂', 520, 310, 46, '#fff');
+    if (P.medal) {
+      Art.rr(c, 360, 250, 320, 160, 26, 'rgba(30,18,48,0.95)', '#ffd23f', 4);
+      text(c, { gold: '🥇', silver: '🥈', bronze: '🥉' }[P.medal], 520, 315, 80, '#000');
+      keyHint(c, L().k.keySpace + ' ✓', 385);
+    } else keyHint(c, (P.phase === 'play' ? '⬆ ➡ ⬇ ⬅' : '👂 …') + '   ·   R 🔁   ·   Esc ✗', 540);
+  }
+  function medalBox(c) {
+    Art.rr(c, 360, 250, 320, 160, 26, 'rgba(30,18,48,0.95)', '#ffd23f', 4);
+    text(c, { gold: '🥇', silver: '🥈', bronze: '🥉' }[P.medal], 520, 315, 80, '#000');
+    keyHint(c, L().k.keySpace + ' ✓', 385);
+  }
+  // dots under each number, in rows of five, to help counting
+  function dots(c, n, x, y, col) {
+    for (let k = 0; k < n; k++) Art.circle(c, x + (k % 5) * 16 - 32, y + Math.floor(k / 5) * 16, 6, col, Art.OUT, 1.5);
+  }
+  function drawCount(c) {
+    const q = P.data;
+    panel(c, 200, 70, 640, 500);
+    c.save(); c.translate(520, 120); Art.feature(c, 'counting', P.t, {}); c.restore();
+    text(c, q.a + '  ' + (q.op === '+' ? '+' : '−') + '  ' + q.b + '  =  ?', 520, 210, 56);
+    dots(c, q.a, 400, 260, '#ffd23f');
+    dots(c, q.b, 640, 260, q.op === '+' ? '#8fe3ff' : '#ff8fb1');
+    const n = q.choices.length, w = 110, gap = 26, x0 = 520 - (n * w + (n - 1) * gap) / 2;
+    q.choices.forEach((v, i) => {
+      const wrong = P.wrong.includes(i);
+      button(c, x0 + i * (w + gap), 380, w, 100, (x, y) => {
+        c.save(); if (wrong) c.globalAlpha = 0.3; text(c, String(v), x, y, 44, P.sel === i && !wrong ? '#2c1f45' : '#fff7c2'); c.restore();
+        if (P.good && i === q.correct) text(c, '✓', x + 38, y - 36, 30, '#3fbf6a');
+      }, P.sel === i, wrong);
+    });
+    keyHint(c, '⬅ ➡   ·   ' + L().k.keySpace + ' ✓', 535);
+  }
+  function drawSpell(c) {
+    const d = P.data, n = d.letters.length;
+    panel(c, 180, 70, 680, 500);
+    text(c, d.picture, 520, 150, 90, '#000');
+    // the slots of the word
+    const sw = 64, sx = 520 - (n * sw + (n - 1) * 10) / 2;
+    d.letters.forEach((ch, k) => {
+      Art.rr(c, sx + k * (sw + 10), 230, sw, 74, 10, k < P.placed ? '#fff3d6' : 'rgba(0,0,0,0.3)', k === P.placed ? '#ffd23f' : Art.OUT, k === P.placed ? 4 : 2);
+      if (k < P.placed) text(c, ch, sx + k * (sw + 10) + sw / 2, 268, 42, Art.OUT);
+    });
+    // the letters found in the room, to put in order
+    const tw = 70, tx0 = 520 - (P.tiles.length * tw + (P.tiles.length - 1) * 12) / 2;
+    P.tiles.forEach((tile, i) => {
+      button(c, tx0 + i * (tw + 12), 360, tw, 84, (x, y) => text(c, tile.ch, x, y, 40, P.sel === i && !tile.used ? '#2c1f45' : '#fff7c2'), P.sel === i && !tile.used, tile.used);
+    });
+    if (P.medal) medalBox(c);
+    else keyHint(c, '⬅ ➡   ·   ' + L().k.keySpace + ' ✓   ·   Esc ✗', 520);
+  }
+  function drawFishing(c) {
+    panel(c, 250, 70, 540, 500);
+    const round = P.data.rounds[Math.min(P.round, P.data.rounds.length - 1)];
+    // the word to fish
+    Art.rr(c, 360, 96, 320, 80, 18, '#bdb6cf', Art.OUT, 3);
+    text(c, P.medal ? '🎣' : round.word, 520, 137, round.word.length > 8 ? 34 : 44, '#3b2f55', 'center', '900');
+    for (let k = 0; k < P.data.rounds.length; k++) Art.circle(c, 490 + k * 30, 196, 9, k < P.round ? '#6fe38a' : '#4d3f66', Art.OUT, 2);
+    // the pond
+    Art.rr(c, POND_X - 10, 300, POND_W + 20, 130, 30, '#3fa9ff', Art.OUT, 3);
+    for (let k = 0; k < 4; k++) Art.ellipse(c, POND_X + 60 + k * 110, 320 + (k % 2) * 80, 30, 5, 'rgba(255,255,255,0.25)');
+    P.fish.forEach(f => {
+      c.save(); c.translate(f.x, f.y);
+      Art.ellipse(c, 0, 0, 34, 24, 'rgba(255,255,255,0.85)', Art.OUT, 2);
+      Art.poly(c, f.v > 0 ? [-30, 0, -46, -12, -46, 12] : [30, 0, 46, -12, 46, 12], '#ffd23f', Art.OUT, 2);
+      text(c, f.pic, 0, 2, 30, '#000');
+      c.restore();
+    });
+    // the hook, above its lane
+    const hx = laneX(P.hook), drop = P.drop > 0 ? 1 - P.drop / 0.35 : 0;
+    c.lineWidth = 2; c.strokeStyle = '#fff'; c.beginPath(); c.moveTo(hx, 220); c.lineTo(hx, 250 + drop * 110); c.stroke();
+    c.lineWidth = 3; c.strokeStyle = '#c9c3d6'; c.beginPath(); c.arc(hx, 258 + drop * 110, 8, 0, Math.PI); c.stroke();
+    for (let i = 0; i < FISH_LANES; i++) Art.circle(c, laneX(i), 450, 5, i === P.hook ? '#ffd23f' : 'rgba(255,255,255,0.3)');
+    if (P.caught) text(c, (P.caught.ok ? '✓ ' : '✗ ') + P.caught.pic, 520, 250, 36, P.caught.ok ? '#6fe38a' : '#ff8f8f');
+    if (P.medal) medalBox(c);
+    else keyHint(c, '⬅ ➡ 🎣   ·   ' + L().k.keySpace + ' ⬇   ·   Esc ✗', 530);
   }
   function drawPause(c) {
     panel(c, 230, 100, 580, 440);
@@ -6022,7 +7339,20 @@ const Camp = (function () {
     const K = o.K, run = K.run, T = L().camp;
     $('campGold').textContent = '🪙 ' + hero.gold;
     $('campPotions').textContent = '🍯 ' + hero.potions + ' / ' + R.stats(hero).potionMax;
-    $('campStatus').textContent = K.connected ? '🦉 ' + T.owlHere : '📡 ' + T.owlAway + ' · ' + (L().status[K.status] || K.status) + ' · ' + K.code;
+    $('campStatus').textContent = K.solo ? '🦊 ' + T.solo : K.connected ? '🦉 ' + T.owlHere : '📡 ' + T.owlAway + ' · ' + (L().status[K.status] || K.status) + ' · ' + K.code;
+    // Before the first floor of a run: choose the dungeon (the Crystal Mine opens once the Mushroom King is calmed)
+    const pick = $('campDungeons');
+    pick.textContent = '';
+    if (run.floorNo === 1 && !run.plan) {
+      R.DUNGEON_ORDER.forEach(id => {
+        const open = R.dungeonOpen(hero, id);
+        const b = el('button', 'dungeon-pick' + (run.dungeon === id ? ' on' : ''), (open ? '' : '🔒 ') + L().dungeons[id]);
+        b.disabled = !open;
+        b.title = open ? '' : T.dungeonLocked;
+        b.addEventListener('click', () => { run.dungeon = id; sfx('tick'); changed(); });
+        pick.append(b);
+      });
+    }
     const go = $('campGo');
     go.hidden = false;
     go.textContent = '⬇ ' + T.goDown + ' ' + run.floorNo + (run.fails ? '  🦉×' + run.fails : '') + '  ⏎';
@@ -6132,6 +7462,25 @@ const Camp = (function () {
         hero.gold -= price; sfx('treasure'); changed();
       });
       box.append(mystery);
+      // The Owl's pouch: the child can buy her things too
+      const owlShop = el('div', 'owl-shop');
+      owlShop.append(el('h4', '', '🦉 ' + T.owlShop));
+      R.OWL_ITEMS.forEach(k => {
+        const have = (hero.owlBag && hero.owlBag[k]) || 0, cost = R.OWL_ITEM_PRICE[k];
+        const b = el('button', 'shop-btn owl-item');
+        const cv = el('canvas'); cv.width = 44; cv.height = 44;
+        const c2 = cv.getContext('2d'); c2.translate(22, 22); Art.owlItem(c2, k, 1.1, 0);
+        const label = el('span', 'owl-item-text');
+        label.append(el('b', '', L().owlItems[k] + '  ' + have + '/' + R.OWL_ITEM_MAX), el('small', '', L().owlItemHints[k]));
+        b.append(cv, label, el('span', 'owl-item-price', cost + ' 🪙'));
+        b.disabled = hero.gold < cost || have >= R.OWL_ITEM_MAX;
+        b.addEventListener('click', () => {
+          hero.owlBag = hero.owlBag || {};
+          hero.gold -= cost; hero.owlBag[k] = have + 1; sfx('feather'); changed();
+        });
+        owlShop.append(b);
+      });
+      box.append(owlShop);
       const sell = el('div', 'sell-zone', heldItem ? '🪙 ' + R.itemPrice(heldItem) + '  ⬅' : T.sellHere);
       sell.classList.toggle('ready', !!heldItem);
       sell.addEventListener('click', () => {
@@ -6141,17 +7490,18 @@ const Camp = (function () {
       box.append(sell);
     } else {
       const grid = el('div', 'bestiary');
-      R.CREATURE_ORDER.concat(['king']).forEach(type => {
+      R.CREATURE_ORDER.concat(['king', 'dragon']).forEach(type => {
         const b = hero.bestiary[type];
         const card = el('div', 'beast' + (b ? '' : ' unknown'));
         const cv = el('canvas'); cv.width = 96; cv.height = 84;
         const c = cv.getContext('2d'); c.translate(48, 48);
-        if (b) Art.creature(c, type, 0, { calm: b.calmed > 0, scale: type === 'king' ? 0.75 : 1.2 });
+        const boss = type === 'king' || type === 'dragon';
+        if (b) Art.creature(c, type, 0, { calm: b.calmed > 0, scale: boss ? 0.75 : 1.2, color: b.calmed > 0 || boss ? null : Art.EL_COLOR[R.CREATURES[type].weak] });
         else { c.font = '40px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#7a6d8f'; c.fillText('?', 0, 0); }
         card.append(cv);
         if (b) {
           card.append(el('b', '', L().creatures[type]));
-          const weak = type === 'king' ? '🌈' : b.weak ? STAT_ICON[R.CREATURES[type].weak] : '❓';
+          const weak = boss ? '🌈' : b.weak ? STAT_ICON[R.CREATURES[type].weak] : '❓';
           card.append(el('span', 'weak', '💥 ' + weak + '   💖 ' + (b.calmed || 0)));
         }
         grid.append(card);
@@ -6168,7 +7518,7 @@ const Camp = (function () {
     const c = cv.getContext('2d');
     c.translate(80, 80);
     if (why === 'faint') { c.scale(1.5, 1.5); Art.owl(c, 0, { fly: true }); c.translate(0, 30); Art.hero(c, 0, { hurt: true }); }
-    else if (why === 'end') { c.scale(1.1, 1.1); Art.creature(c, 'king', 0, { calm: true }); }
+    else if (why === 'end') { c.scale(1.1, 1.1); Art.creature(c, o.K.lastBoss || 'king', 0, { calm: true }); }
     else { c.scale(1.6, 1.6); Art.feature(c, 'stairs', 0, {}); }
     card.append(cv);
     if (why === 'faint') {
@@ -6245,7 +7595,7 @@ const Camp = (function () {
 const Kid = (function () {
   const HERO_KEY = 'lanternOwl.hero', RUN_KEY = 'lanternOwl.run';
   const $ = id => document.getElementById(id);
-  const K = { hero: null, run: null, screen: 'camp', link: null, connected: false, status: 'starting', route: '', code: '', turbo: 1, manual: false };
+  const K = { hero: null, run: null, screen: 'camp', link: null, connected: false, status: 'starting', route: '', code: '', turbo: 1, manual: false, solo: false };
   const held = {}, pressed = {};
   let canvas, ctx, last = 0, stateDirty = true, stateT = 0, popSnapT = 0;
 
@@ -6254,9 +7604,9 @@ const Kid = (function () {
     try { const h = JSON.parse(localStorage.getItem(HERO_KEY)); if (h && h.v === 1) return Object.assign(Rules.newHero(), h); } catch (error) { /* new hero */ }
     return Rules.newHero();
   }
-  function newRun() { return { v: 2, floorNo: 1, plan: null, prog: null, fails: 0 }; }
+  function newRun(dungeon) { return { v: 2, dungeon: dungeon || 'caves', floorNo: 1, plan: null, prog: null, fails: 0 }; }
   function loadRun() {
-    try { const r = JSON.parse(localStorage.getItem(RUN_KEY)); if (r && r.v === 2) return r; } catch (error) { /* new run */ }
+    try { const r = JSON.parse(localStorage.getItem(RUN_KEY)); if (r && r.v === 2) return Object.assign({ dungeon: 'caves' }, r); } catch (error) { /* new run */ }
     return newRun();
   }
   function freshProgress(seed) { return { seed, calmed: {}, used: {}, opened: {}, visited: {}, bags: [], clues: [], waypoint: null, floorGold: 0, bossDone: false, hoots: 2, wrongChest: -1 }; }
@@ -6272,7 +7622,10 @@ const Kid = (function () {
   function sendState() {
     stateDirty = false;
     const run = K.run;
-    send({ t: 'state', s: { screen: K.screen, floorNo: run.floorNo, fails: run.fails, plan: run.plan, prog: run.prog, hero: Rules.summary(K.hero) } });
+    const h = K.hero;
+    // gear and backpack go to the Owl too, so she can compare items and give advice
+    const gear = { equip: h.equip, bag: h.bag, gold: h.gold, owlBag: h.owlBag };
+    send({ t: 'state', s: { screen: K.screen, dungeon: run.dungeon, floorNo: run.floorNo, fails: run.fails, plan: run.plan, prog: run.prog, hero: Rules.summary(h), gear } });
   }
   function onStatus(status, route) {
     const was = K.connected;
@@ -6289,33 +7642,54 @@ const Kid = (function () {
 
   // ===== Spoken announcements =====
   const elName = el => (L().voice.elements || {})[el] || el, elAcc = el => (L().voice.elementsAcc || {})[el] || elName(el);
+  // Things on the map: the first time he meets each kind, a full explanation of what it does; then a short line
+  function explain(what, state) {
+    const tips = K.hero.tips || (K.hero.tips = {});
+    // Alone, some things say it differently (no Owl to help): use the "…Solo" line when there is one
+    const key = name => (K.solo && Voice.line('things.' + what + '.' + name + 'Solo', []) ? 'things.' + what + '.' + name + 'Solo' : 'things.' + what + '.' + name);
+    if (state === 'use') {
+      if (!tips[what] && Voice.on && !sound.muted) { tips[what] = 1; Voice.announce(key('tip'), [], 2); }
+      else Voice.announce(key('use'), [], what === 'crack' || what === 'gate' ? 0 : 1);
+    } else if (state === 'seen') {
+      // seen when entering the room: the full tip the first time, then an optional short reminder
+      if (!tips[what] && Voice.on && !sound.muted) { tips[what] = 1; Voice.announce(key('tip'), [], 2); }
+      else if (Voice.line(key('seen'), [])) Voice.announce(key('seen'), [], 0);
+    } else Voice.announce(key(state), [], 1);
+  }
   function speakEvent(e, d) {
     const say = Voice.announce;
     switch (e) {
+      case 'touch': explain(d.what, d.state); break;
+      case 'owlItem': explain(d.type, 'use'); break;
+      case 'owlUse': say((K.solo ? 'soloUse.' : 'owlUse.') + d.type, [], 2); break;
+      case 'gateOpen': say('gateOpen', [], 2); break;
+      case 'song': say('medal', [d.medal], 1); break;
       case 'roomCalm': say('roomCalm', [], 0); break;
-      case 'bossAppears': say('bossAppears', [], 2); break;
+      case 'bossAppears': say(d.boss === 'dragon' ? 'dragonAppears' : 'bossAppears', [], 2); break;
       case 'bossPhase': say('bossPhase', [elAcc(d.el)], 2); break;
-      case 'boss': say('bossCalm', [], 2); break;
+      case 'boss': say(d.boss === 'dragon' ? 'dragonCalm' : 'bossCalm', [], 2); break;
       case 'secret': say(d.ok ? 'chestWon' : 'chestLost', [], 2); break;
-      case 'ask': say(d.icon === 'chest' ? 'askChest' : d.icon === 'portal' ? 'askPortal' : 'askStairs', [], 1); break;
       case 'crack': say('secretDoor', [], 1); break;
-      case 'fountain': say('fountain', [], 1); break;
-      case 'shrine': say(d.type, [], 1); break;
-      case 'feather': say('feather', [], 1); break;
-      case 'waypoint': say('waypoint', [], 1); break;
       case 'level': say('level', [d.level], 2); if (d.newEl) say('newElement', [elName(d.newEl)], 2); break;
       case 'weak': say('weak', [], 0); break;
       case 'item': if (d.rarity === 'rare' || d.rarity === 'unique') say(d.rarity === 'rare' ? 'itemRare' : 'itemUnique', [], 1); break;
       case 'memory': say('medal', [d.medal], 1); break;
-      case 'clue': say('clue', [], 0); break;
       case 'bag': say('bagBack', [], 1); break;
       case 'hoot': say('hoot', [], 1); break;
       case 'potion': if (d.result === 'empty') say('noHoney', [], 1); else say(d.byOwl ? 'honeyOwl' : 'honey', [], d.byOwl ? 1 : 0); break;
       case 'element': if (d.byOwl) say('owlElement', [elAcc(d.el)], 1); else say('element', [elName(d.el)], 0); break;
       case 'lowHp': say(d.potions > 0 ? 'lowHp' : 'lowHpNoHoney', [], 2); break;
       case 'bagFull': say('bagFull', [], 1); break;
-      case 'altarSleeps': say('altarSleeps', [], 1); break;
       case 'fainting': say('faint', [], 2); break;
+      case 'mirrors': say('mirrorsSolved', [], 2); break;
+      case 'wordDoor': say('wordDoorOpen', [d.word], 2); break;
+      case 'keyPicked': say('keyPicked', [], 2); break;
+      case 'keyGiven': say('keyGiven', [], 2); break;
+      case 'bridge': say('bridgeDown', [], 2); break;
+      case 'fall': say(K.solo ? 'fallSolo' : 'fall', [], 1); break;
+      case 'counting': say(d.ok ? 'countOk' : 'countTry', [], 1); break;
+      case 'fishing': say('medal', [d.medal], 1); break;
+      case 'letter': if (d.got === d.total) say('lettersAll', [], 1); break;
     }
   }
 
@@ -6324,7 +7698,7 @@ const Kid = (function () {
     if (K.screen === 'dungeon' || !Camp.canLeave()) return;
     const run = K.run;
     if (!run.plan) {
-      run.plan = Rules.generateFloor(Rules.newSeed(), run.floorNo, K.hero.level, 0);
+      run.plan = Rules.generateFloor(Rules.newSeed(), run.floorNo, K.hero.level, 0, { dungeon: run.dungeon, solo: K.solo });
       run.prog = freshProgress(run.plan.seed);
       run.fails = 0;
     }
@@ -6343,15 +7717,29 @@ const Kid = (function () {
       onDone: () => {
         const floorNo = run.floorNo;
         send({ t: 'ev', e: 'done', d: { floorNo } });
-        if (floorNo >= Rules.FLOORS) { K.hero.runs = (K.hero.runs || 0) + 1; K.run = newRun(); leaveDungeon('end'); }
+        if (floorNo >= Rules.FLOORS) {
+          const first = !(K.hero.beaten && K.hero.beaten[run.dungeon]);
+          K.lastBoss = Rules.DUNGEONS[run.dungeon].boss;
+          K.hero.beaten = Object.assign({}, K.hero.beaten, { [run.dungeon]: true });
+          K.hero.runs = (K.hero.runs || 0) + 1;
+          // after a first win, the next run starts in the next dungeon
+          const next = Rules.DUNGEON_ORDER[Rules.DUNGEON_ORDER.indexOf(run.dungeon) + 1];
+          K.run = newRun(first && next ? next : run.dungeon);
+          leaveDungeon('end');
+          if (first && next) Voice.announce('unlocked.' + next, [], 2);
+        }
         else { run.floorNo++; run.plan = null; run.prog = null; run.fails = 0; leaveDungeon('done'); }
       },
       popup: (kind, data, done) => Popups.open(kind, data, done),
-      save
+      save,
+      duo: () => !K.solo && K.connected,
+      solo: () => K.solo
     });
     sfx('stairs');
     send({ t: 'ev', e: 'enter', d: {} });
-    Voice.announce(run.plan.floorNo >= Rules.FLOORS ? 'bossFloor' : 'floorStart', [run.plan.floorNo], 2);
+    if (run.plan.floorNo === 1 && !run.prog.entered) Voice.announce('dungeonStart.' + run.dungeon, [], 2);
+    run.prog.entered = true;
+    Voice.announce(run.plan.floorNo >= Rules.FLOORS ? (run.dungeon === 'mine' ? 'dragonFloor' : 'bossFloor') : 'floorStart', [run.plan.floorNo], 2);
     if (run.prog.bags.some(b => b.gold > 0)) Voice.announce('goldWaiting', [], 1);
     save();
   }
@@ -6369,7 +7757,9 @@ const Kid = (function () {
 
   // ===== Keyboard =====
   const MOVE = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd' };
-  const FIRE = ['Space', 'KeyJ'], SWITCH = ['KeyC', 'KeyE', 'KeyK'], POTION = ['KeyV', 'Digit1', 'KeyH'], PAUSE = ['Escape', 'KeyP'];
+  const FIRE = ['Space', 'KeyJ'], SWITCH = ['KeyC', 'KeyE', 'KeyK'], POTION = ['KeyV', 'KeyH'], PAUSE = ['Escape', 'KeyP'];
+  // Alone, the child uses the Owl's pouch himself
+  const POUCH = { Digit1: 0, Digit2: 1, Digit3: 2, Digit4: 3, Numpad1: 0, Numpad2: 1, Numpad3: 2, Numpad4: 3 };
   function keyDown(e) {
     if (K.screen !== 'dungeon') { if ((e.code === 'Enter' || e.code === 'NumpadEnter') && Camp.canLeave()) { e.preventDefault(); goDown(); } return; }
     e.preventDefault();
@@ -6386,14 +7776,15 @@ const Kid = (function () {
       if (d === 'l') mx = -1; if (d === 'r') mx = 1; if (d === 'u') my = -1; if (d === 'd') my = 1;
     });
     const anyPressed = list => list.some(k => pressed[k]);
-    const out = { mx, my, fire: FIRE.some(k => held[k]), switchEl: anyPressed(SWITCH), potion: anyPressed(POTION) };
+    const pouchKey = Object.keys(POUCH).find(k => pressed[k]);
+    const out = { mx, my, fire: FIRE.some(k => held[k]), switchEl: anyPressed(SWITCH), potion: anyPressed(POTION), pouch: pouchKey ? POUCH[pouchKey] : -1 };
     Object.keys(pressed).forEach(k => { pressed[k] = false; });
     return out;
   }
 
   // ===== Loop =====
   function step(dt) {
-    if (stateDirty && (stateT -= dt) <= 0) { stateT = 0.25; if (K.connected) sendState(); }
+    if (stateDirty && (stateT -= dt) <= 0) { stateT = 0.25; if (K.connected) sendState(); else stateDirty = false; }
     if (K.screen !== 'dungeon') return;
     if (Popups.active) {
       Popups.update(dt);
@@ -6403,6 +7794,7 @@ const Kid = (function () {
       return;
     }
     const inp = input();
+    if (K.solo && inp.pouch >= 0) Dungeon.command(Rules.OWL_ITEMS[inp.pouch]);
     // &turbo=N in the address runs N steps per frame
     for (let k = 0; k < K.turbo && K.screen === 'dungeon' && !Popups.active; k++) Dungeon.update(dt, k ? Object.assign({}, inp, { switchEl: false, potion: false }) : inp);
   }
@@ -6412,7 +7804,7 @@ const Kid = (function () {
     if (!K.manual) step(dt);
     if (K.screen === 'dungeon' && Dungeon.state) {
       ctx.fillStyle = '#1b1328'; ctx.fillRect(0, 0, 1040, 640);
-      Dungeon.render(ctx, Dungeon.state, Object.assign({}, Dungeon.KID_VIEW, { offline: !K.connected }));
+      Dungeon.render(ctx, Dungeon.state, Object.assign({}, Dungeon.KID_VIEW, { offline: !K.solo && !K.connected }));
       Popups.draw(ctx);
     }
     requestAnimationFrame(loop);
@@ -6424,8 +7816,10 @@ const Kid = (function () {
     canvas.style.height = Math.floor(640 * scale) + 'px';
   }
 
+  // netFactory null = playing alone (no code, no Owl)
   function start(netFactory, code) {
-    K.code = code;
+    K.code = code || '';
+    K.solo = !netFactory;
     K.turbo = Math.max(1, Math.min(8, +new URLSearchParams(location.hash.slice(1)).get('turbo') || 1));
     K.hero = loadHero();
     K.run = loadRun();
@@ -6438,7 +7832,7 @@ const Kid = (function () {
     document.addEventListener('keyup', keyUp);
     window.addEventListener('blur', () => Object.keys(held).forEach(k => { held[k] = false; }));
     Camp.start({ hero: K.hero, K, goDown, save, resetHero });
-    K.link = netFactory({ onMessage, onStatus }).link;
+    if (netFactory) K.link = netFactory({ onMessage, onStatus }).link;
     requestAnimationFrame(loop);
   }
 
@@ -6490,7 +7884,8 @@ const Owl = (function () {
         if (!O.M || O.M.plan.seed !== s.plan.seed || !before || before.screen !== 'dungeon') { O.M = Dungeon.mirror(s.plan, s.prog, s.hero); O.rc = -1; }
         else Dungeon.setMirrorPlan(O.M, s.plan, s.prog, s.hero);
       } else O.M = null;
-      panel();
+      const key = JSON.stringify([s.hero, s.gear, s.floorNo, s.screen, s.dungeon, s.fails, s.plan && s.plan.seed]);
+      if (key !== O.panelKey) { O.panelKey = key; panel(); }
     } else if (msg.t === 'snap') {
       if (!O.M) return;
       Dungeon.decode(O.M, msg.s);
@@ -6504,9 +7899,11 @@ const Owl = (function () {
   }
   function onEvent(e, d) {
     if (e === 'room' && !d.first) return;
-    if (e === 'feather') sfx('feather');
+    if (e === 'feather' || e === 'owlItem') sfx('feather');
     if (e === 'faint') sfx('owlSad');
     if (e === 'done') sfx('fanfare');
+    if (e === 'keyPicked' || e === 'keyGiven' || e === 'bridge' || e === 'mirrors' || e === 'wordDoor') sfx('correct');
+    if (e === 'fall') sfx('plouf');
     const fn = L().owl.log[e];
     if (!fn) return;
     O.log.unshift({ e, d, time: Date.now() });
@@ -6547,6 +7944,8 @@ const Owl = (function () {
     if (e.code === 'KeyV') command('potion');
     if (e.code === 'KeyC') command('element');
     if (e.code === 'Space') command('hoot');
+    const slot = { Digit1: 0, Digit2: 1, Digit3: 2, Digit4: 3, Numpad1: 0, Numpad2: 1, Numpad3: 2, Numpad4: 3 }[e.code];
+    if (slot != null) command(Rules.OWL_ITEMS[slot]);
   }
   function keyUp(e) { held[e.code] = false; }
 
@@ -6578,7 +7977,7 @@ const Owl = (function () {
     else if (O.kid) {
       c.fillText('🏕️ ' + T.atCamp, 520, 110);
       c.font = 'bold 24px "Trebuchet MS", sans-serif'; c.fillStyle = '#ffd23f';
-      c.fillText(T.next + ' : ' + L().k.floor + ' ' + O.kid.floorNo + ' / ' + Rules.FLOORS + (O.kid.fails ? '   (🦉 × ' + O.kid.fails + ')' : ''), 520, 160);
+      c.fillText(T.next + ' : ' + (L().dungeons[O.kid.dungeon] || '') + ' · ' + L().k.floor + ' ' + O.kid.floorNo + ' / ' + Rules.FLOORS + (O.kid.fails ? '   (🦉 × ' + O.kid.fails + ')' : ''), 520, 160);
     }
   }
   function resize() {
@@ -6635,6 +8034,49 @@ const Owl = (function () {
     const logBox = el('div', 'log');
     O.log.slice(0, 14).forEach(entry => { const fn = T.log[entry.e]; if (fn) logBox.append(el('div', 'log-line', fn(entry.d))); });
     box.append(logBox);
+    const gear = O.kid && O.kid.gear;
+    if (gear) box.append(gearPanel(gear));
+  }
+
+  // ===== His gear and backpack: each item compared with what he wears, so the Owl can give advice =====
+  const STAT_ICON = { power: '✨', courage: '❤️', speed: '👟', luck: '🍀', light: '☀️', water: '💧', wind: '🌬️', music: '🎵' };
+  function itemName(item) {
+    const T = L();
+    if (item.unique) return T.uniques[item.unique] || item.unique;
+    return T.items[item.slot] + (item.affix ? ' ' + T.affixes[item.affix] : '');
+  }
+  function itemCard(item, worn, isWorn) {
+    const T = L().owl, card = el('div', 'item-card' + (isWorn ? ' worn' : ''));
+    card.append(iconCanvas(c => Art.item(c, item, 34), 44));
+    const body = el('div', 'item-body');
+    const name = el('b', '', itemName(item));
+    name.style.color = Art.RARITY_COLOR[item.rarity];
+    body.append(name);
+    const line = el('div', 'item-stats');
+    const keys = Array.from(new Set(Object.keys(item.stats).concat(worn && !isWorn ? Object.keys(worn.stats) : [])));
+    let up = 0, down = 0;
+    keys.forEach(k => {
+      const v = item.stats[k] || 0, before = worn && !isWorn ? worn.stats[k] || 0 : v, d = v - before;
+      const span = el('span', 'stat' + (d > 0 ? ' up' : d < 0 ? ' down' : ''), STAT_ICON[k] + (v >= 0 ? '+' : '') + v + (['light', 'water', 'wind', 'music'].includes(k) ? '%' : '') + (d > 0 ? '▲' : d < 0 ? '▼' : ''));
+      if (d > 0) up++; if (d < 0) down++;
+      line.append(span);
+    });
+    body.append(line);
+    card.append(body);
+    if (!isWorn) card.append(el('span', 'verdict', !worn ? '🆕 ' + T.emptySlot : up && !down ? '👍 ' + T.better : down && !up ? '👎 ' + T.worse : '↔ ' + T.mixed));
+    return card;
+  }
+  function gearPanel(gear) {
+    const T = L().owl, box = el('details', 'gear');
+    box.open = O.gearOpen !== false;
+    box.addEventListener('toggle', () => { O.gearOpen = box.open; });
+    box.append(el('summary', '', '🎒 ' + T.gearTitle + '   ·   🪙 ' + gear.gold));
+    box.append(el('h4', '', T.worn));
+    Rules.SLOTS.forEach(slot => { if (gear.equip[slot]) box.append(itemCard(gear.equip[slot], null, true)); });
+    box.append(el('h4', '', T.backpack + ' (' + gear.bag.length + ')'));
+    if (!gear.bag.length) box.append(el('p', 'note', '—'));
+    gear.bag.forEach(e => box.append(itemCard(e.item, gear.equip[e.item.slot], false)));
+    return box;
   }
 
   function lobby() {
@@ -6701,8 +8143,8 @@ const Owl = (function () {
     c.fillStyle = g; c.fillRect(0, 0, 1000, 320);
     for (let i = 0; i < 12; i++) { const x = (i * 97 + 40) % 1000, y = 40 + (i * 53) % 120; Art.glow(c, x, y, 16, '#7fe3ff', 0.3 + 0.2 * Math.sin(t * 2 + i)); }
     c.save(); c.translate(300, 230); c.scale(3, 3); Art.hero(c, t, { fx: 1, fy: 0.3, walk: false, el: Rules.ELEMENTS[Math.floor(t / 1.5) % 4] }); c.restore();
-    c.save(); c.translate(500, 222); c.scale(1.8, 1.8); Art.creature(c, 'bunny', t, { calm: Math.sin(t) > 0 }); c.restore();
-    c.save(); c.translate(620, 230); c.scale(1.6, 1.6); Art.creature(c, 'mushroom', t, { calm: Math.sin(t + 1) > 0 }); c.restore();
+    c.save(); c.translate(500, 222); c.scale(1.8, 1.8); Art.creature(c, 'bunny', t, { calm: Math.sin(t) > 0, color: Math.sin(t) > 0 ? null : Art.EL_COLOR.water }); c.restore();
+    c.save(); c.translate(620, 230); c.scale(1.6, 1.6); Art.creature(c, 'mushroom', t, { calm: Math.sin(t + 1) > 0, color: Math.sin(t + 1) > 0 ? null : Art.EL_COLOR.light }); c.restore();
     c.save(); c.translate(820, 120 + Math.sin(t * 2) * 10); c.scale(2.4, 2.4); Art.owl(c, t, { fly: true }); c.restore();
     c.restore();
     ['roleKidArt', 'roleOwlArt'].forEach((id, i) => {
@@ -6782,6 +8224,13 @@ const Owl = (function () {
       if (e.key === 'Backspace') { code = code.slice(0, -1); renderCode(); }
     });
     $('joinBack').addEventListener('click', () => { code = ''; $('join').hidden = true; $('title').hidden = false; requestAnimationFrame(drawTitle); });
+    $('joinSolo').addEventListener('click', startSolo);
+  }
+  // Playing alone: no code, no Owl
+  function startSolo() {
+    audioStart();
+    $('title').hidden = true; $('join').hidden = true;
+    Kid.start(null, '');
   }
 
   function init() {
@@ -6802,6 +8251,12 @@ const Owl = (function () {
       return;
     }
     if (params.has('owl')) { $('title').hidden = true; startOwl(); return; }
+    if (params.has('solo')) {
+      $('title').hidden = true;
+      $('tapStart').hidden = false;
+      $('tapStart').addEventListener('click', () => { $('tapStart').hidden = true; startSolo(); }, { once: true });
+      return;
+    }
     if (params.has('kid')) { showJoin(); return; }
     requestAnimationFrame(drawTitle);
   }
