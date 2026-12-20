@@ -1,13 +1,16 @@
-﻿# Patrouille Nounours / Патруль Мишки
+﻿# Browser Game Collection
 
-A cooperative police-mystery game for a child (phone or tablet) and an adult (computer), connected with WebRTC.
+This repository hosts eight browser games. The root page links to each game, and every game has its own folder and direct URL:
 
-Play: open the [Patrol game](patrol/) on the computer, choose **Commissaire Minou**, then scan the QR code with the phone.
+- [Patrouille Nounours](patrol/): a cooperative police mystery for a child and an adult, connected between phone and computer.
+- [La Lanterne et le Hibou](lantern/): a cooperative or solo dungeon adventure.
+- [Little Pilot](pilot/): fly through weather and land at an airport or on an aircraft carrier.
+- [Paradox Ledger](paradox-ledger/): a trading roguelike set in 1929.
+- [Little Train](little-train/): a side-scrolling train game for young children.
+- [Le petit pont](little-bridge/): a bridge-building puzzle game.
+- [Sous la mer](under-the-sea/): an underwater exploration game.
+- [Lili et le pétrole](lili-oil/): a child-friendly oil exploration game.
 
-`patrol/index.html` is the single-file build of `game7_police` (`build.ps1`). It includes PeerJS 1.5.4 and qrcode-generator 1.4.4 (both MIT).
+Most game pages are self-contained HTML files. Paradox Ledger loads its local `css/` and `js/` folders alongside `index.html`.
 
-## Little Pilot / Маленький пилот / Petit Pilote
-
-A plane game for kids (English, Russian, French): take off, fly through storms and fog, and land on a runway or an aircraft carrier. Play it at `pilot/` on the GitHub Pages address of this repository.
-
-`pilot/index.html` is the single-file build of `game` (`build.ps1`).
+The Patrol game can be started on a computer by choosing **Commissaire Minou**, then joined from a phone by scanning the QR code.

@@ -1,0 +1,3601 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#a6e07f">
+  <title>Lili et le pétrole</title>
+  <style>
+:root {
+  --ink: #1d2f45;
+  --cream: #fff8e8;
+  --sun: #ffd34d;
+  --orange: #ff8a3d;
+  --green: #4cc552;
+  --red: #ff4d4d;
+  font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #a6e07f; color: var(--ink); }
+body { user-select: none; -webkit-user-select: none; touch-action: none; }
+button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+button:focus-visible { outline: 4px solid var(--sun); outline-offset: 2px; }
+#scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; }
+
+/* ===== Top HUD ===== */
+.hud-top { position: fixed; top: 0; left: 0; right: 0; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 12px 14px 0; pointer-events: none; z-index: 5; }
+.hud-top > * { pointer-events: auto; }
+.pill { display: flex; align-items: center; gap: 8px; height: 50px; padding: 0 18px 0 10px; background: var(--cream); border: 3px solid var(--ink); border-radius: 25px; box-shadow: 0 4px 0 rgba(29,47,69,0.35); font-size: 26px; }
+.pill strong { font-variant-numeric: tabular-nums; min-width: 1.5ch; }
+.coin { display: inline-block; width: 28px; height: 28px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff3a8 0 20%, #ffd34d 21% 60%, #e2a52b 61%); border: 2.5px solid var(--ink); flex: none; }
+.wallet.pulse { animation: pulse 0.6s ease; }
+@keyframes pulse { 40% { transform: scale(1.2); background: #fff2a8; } }
+.goal { display: flex; align-items: center; gap: 6px; height: 56px; padding: 0 20px 0 6px; background: #fffbe0; border: 3px solid var(--ink); border-radius: 28px; box-shadow: 0 4px 0 rgba(29,47,69,0.35); font-size: 20px; font-weight: bold; max-width: 46vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.goal canvas { width: 56px; height: 44px; flex: none; }
+.goal.new { animation: pop 0.6s ease; }
+@keyframes pop { 30% { transform: scale(1.15); background: #fff2a8; } }
+.tools { display: flex; gap: 8px; }
+.round { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; border: 3px solid var(--ink); background: var(--cream); box-shadow: 0 4px 0 rgba(29,47,69,0.35); padding: 0; font-size: 20px; }
+.round:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(29,47,69,0.35); }
+.round svg { width: 24px; height: 24px; fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.round .cross { display: none; }
+.round.muted .wave { display: none; }
+.round.muted .cross { display: inline; }
+.round.lang b { font-size: 15px; }
+.speed .second { display: none; }
+.speed.fast { background: var(--sun); }
+.speed.fast .second { display: inline; }
+.exit { position: fixed; top: 76px; left: 14px; z-index: 6; width: 58px; height: 58px; font-size: 26px; font-weight: bold; }
+
+/* ===== Action cards ===== */
+.cards { position: fixed; left: 50%; bottom: 12px; transform: translateX(-50%); display: flex; gap: 14px; z-index: 5; }
+.card { position: relative; width: 132px; height: 128px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 6px 6px 8px; border: 4px solid var(--ink); border-radius: 22px; background: #fff; box-shadow: 0 6px 0 rgba(29,47,69,0.35); animation: rise 0.25s ease; }
+.card:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(29,47,69,0.35); }
+.card canvas { width: 96px; height: 64px; }
+.card .label { font-weight: bold; font-size: 16px; }
+.card .key { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); padding: 1px 8px; border-radius: 8px; border: 2.5px solid var(--ink); background: var(--cream); font-size: 12px; font-weight: bold; white-space: nowrap; }
+.card .price { position: absolute; top: 8px; right: 8px; display: flex; align-items: center; gap: 3px; font-weight: bold; font-size: 18px; }
+.card .price .coin { width: 20px; height: 20px; }
+.card.ready { background: #e3f9da; border-color: #2f8a3a; }
+.card.ready:first-child { animation: rise 0.25s ease, glow 1.4s ease-in-out infinite; }
+.card.poor { background: #ffe3e3; }
+.card.poor .price { color: #c92a2a; }
+.card.off { background: #eceae4; }
+.card.off canvas, .card.off .label { opacity: 0.45; }
+.card.shake { animation: shake 0.4s ease; }
+@keyframes rise { from { transform: translateY(30px); opacity: 0; } }
+@keyframes glow { 50% { box-shadow: 0 6px 0 rgba(29,47,69,0.35), 0 0 0 6px rgba(76,197,82,0.45); } }
+@keyframes shake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+body.mini .cards, body.mini .goal { display: none; }
+.card.sell .price.refund { color: #2f8a3a; }
+.card.sell.ready { background: #fff4e0; border-color: #c25e14; }
+.card.armed { background: #ffd8a8 !important; border-color: #e8590c !important; animation: wobble 0.5s ease-in-out infinite !important; }
+.card .from-bench { position: absolute; top: 8px; left: 8px; padding: 0 6px; border-radius: 8px; background: #d0ebff; border: 2px solid var(--ink); font-size: 11px; font-weight: bold; }
+@keyframes wobble { 25% { transform: rotate(-3deg); } 75% { transform: rotate(3deg); } }
+
+/* ===== Bench, travel, region banner ===== */
+.pills { display: flex; gap: 10px; align-items: center; }
+.bench { gap: 2px; padding: 0 12px 0 6px; font-size: 18px; }
+.bench canvas { width: 30px; height: 36px; }
+.bench b { margin-right: 6px; }
+.travel { background: #d0ebff; }
+.region-banner { position: fixed; left: 50%; top: 24%; transform: translate(-50%, -10px); font: bold clamp(28px, 5vw, 46px) Georgia, serif; color: #fff; text-shadow: 0 3px 0 var(--ink), 0 0 18px rgba(0,30,60,0.5); opacity: 0; pointer-events: none; transition: opacity 0.6s, transform 0.6s; white-space: nowrap; z-index: 4; }
+.region-banner.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ===== Picker ===== */
+.picker { position: fixed; inset: 0; z-index: 12; display: grid; place-items: center; background: rgba(30,60,40,0.45); }
+.picker-card { max-width: calc(100% - 24px); background: var(--cream); border: 4px solid var(--ink); border-radius: 26px; padding: 14px 20px 24px; box-shadow: 0 8px 0 rgba(29,47,69,0.4); text-align: center; }
+.picker-card h2 { margin: 0 0 18px; font: bold 26px Georgia, serif; color: #c25e14; }
+.picker-items { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+.picker-items .card.selected { outline: 5px solid var(--sun); outline-offset: 3px; transform: translateY(-4px); }
+
+/* ===== Dialogue ===== */
+.dialogue { position: fixed; left: 50%; bottom: 160px; transform: translateX(-50%); width: min(720px, calc(100% - 24px)); display: flex; align-items: center; gap: 14px; padding: 10px 22px 10px 10px; background: var(--cream); border: 3px solid var(--ink); border-radius: 22px; box-shadow: 0 6px 0 rgba(29,47,69,0.35); z-index: 6; animation: fadeUp 0.25s ease; cursor: pointer; }
+body.mini .dialogue { bottom: auto; top: 76px; left: 84px; transform: none; width: min(420px, 36vw); animation: none; }
+@keyframes fadeUp { from { transform: translate(-50%, 30px); opacity: 0; } }
+.dialogue canvas { width: 84px; height: 84px; flex: none; background: radial-gradient(circle at 50% 70%, #fff2c2, #ffd98a); border: 3px solid var(--ink); border-radius: 50%; }
+.dialogue strong { display: block; font-size: 15px; color: #c25e14; margin-bottom: 4px; }
+.dialogue p { margin: 0; font-size: clamp(16px, 2.2vw, 21px); line-height: 1.35; }
+
+/* ===== Overlays ===== */
+.title-screen { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; background: rgba(60,110,50,0.45); padding: 16px; }
+.title-card { width: min(560px, 100%); text-align: center; background: var(--cream); border: 4px solid var(--ink); border-radius: 28px; padding: 18px 24px 22px; box-shadow: 0 8px 0 rgba(29,47,69,0.4); }
+.title-card canvas { width: 100%; height: auto; display: block; border-radius: 18px; border: 3px solid var(--ink); }
+.title-card h1 { font: bold clamp(34px, 7vw, 54px) Georgia, serif; margin: 14px 0 4px; color: #c25e14; text-shadow: 0 3px 0 #ffe3b8; }
+.title-card p { margin: 0 0 16px; font-size: 18px; }
+.big-button { font-size: 26px; font-weight: bold; padding: 14px 54px; border-radius: 34px; border: 4px solid var(--ink); background: var(--orange); color: #fff; text-shadow: 0 2px 0 var(--ink); box-shadow: 0 6px 0 rgba(29,47,69,0.4); }
+.big-button:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(29,47,69,0.4); }
+.title-row { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 18px; }
+.controls { font-size: 14px; opacity: 0.75; }
+.paused { position: fixed; inset: 0; z-index: 15; display: grid; place-items: center; background: rgba(30,60,40,0.5); }
+
+@media (max-width: 760px), (max-height: 560px) {
+  .pill { height: 42px; font-size: 20px; }
+  .goal { height: 46px; font-size: 16px; }
+  .goal canvas { width: 44px; height: 35px; }
+  .round { width: 40px; height: 40px; }
+  .round svg { width: 20px; height: 20px; }
+  .tools { gap: 5px; }
+  .card { width: 104px; height: 108px; }
+  .card canvas { width: 78px; height: 52px; }
+  .dialogue canvas { width: 64px; height: 64px; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+</style>
+</head>
+<body>
+  <canvas id="scene" tabindex="0"></canvas>
+
+  <header class="hud-top">
+    <div class="pills">
+      <div class="pill wallet" id="wallet" data-i18n-label="coins"><span class="coin" aria-hidden="true"></span><strong id="coins">0</strong></div>
+      <div class="pill bench" id="bench" data-i18n-label="bench" hidden></div>
+    </div>
+    <div id="goal" class="goal" aria-live="polite" hidden><canvas id="goalIcon" width="112" height="88" aria-hidden="true"></canvas><span id="goalText"></span></div>
+    <nav class="tools">
+      <button id="travelButton" class="round travel" data-i18n-label="travel" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h18 M3 14h18 M6 10v4 M12 10v4 M18 10v4"/><path d="M7 6l-4 4 4 4 M17 10l4 4-4 4"/></svg></button>
+      <button id="speedButton" class="round speed" data-i18n-label="speed"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l8 7-8 7z"/><path class="second" d="M13 5l8 7-8 7z"/></svg></button>
+      <button id="soundButton" class="round" data-i18n-label="sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="wave" d="M16 8c1.5 1.2 1.5 6.8 0 8 M19 5c3 2.5 3 11.5 0 14"/><path class="cross" d="M16 9l5 6 M21 9l-5 6"/></svg></button>
+      <button id="langButton" class="round lang" data-i18n-label="language"><b>FR</b></button>
+      <button id="pauseButton" class="round" data-i18n-label="pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14 M16 5v14"/></svg></button>
+    </nav>
+  </header>
+
+  <button id="exitButton" class="round exit" data-i18n-label="back" hidden>✕</button>
+
+  <div id="cards" class="cards"></div>
+
+  <div id="regionBanner" class="region-banner" aria-live="polite"></div>
+
+  <div id="picker" class="picker" hidden>
+    <div class="picker-card"><h2 id="pickerTitle"></h2><div id="pickerItems" class="picker-items"></div></div>
+  </div>
+
+  <div id="dialogue" class="dialogue" hidden>
+    <canvas id="portrait" width="150" height="150" aria-hidden="true"></canvas>
+    <div class="dialogue-body"><strong id="speakerName"></strong><p id="speakerText"></p></div>
+  </div>
+
+  <div id="title" class="title-screen">
+    <div class="title-card">
+      <canvas id="titleArt" width="520" height="220" aria-hidden="true"></canvas>
+      <h1 data-i18n="title"></h1>
+      <p data-i18n="subtitle"></p>
+      <button id="playButton" class="big-button" data-i18n="play"></button>
+      <div class="title-row"><button id="titleLang" class="round lang"><b>FR</b></button><span class="controls" data-i18n="controls"></span></div>
+    </div>
+  </div>
+
+  <div id="paused" class="paused" hidden><button id="resumeButton" class="big-button" data-i18n="resume"></button></div>
+
+  <script>
+'use strict';
+
+// Every visible text and voice line lives in js/i18n/<code>.js under a fixed key.
+const LANGUAGES = {
+  fr: { name: 'FR', speech: 'fr-FR' },
+  ru: { name: 'RU', speech: 'ru-RU' }
+};
+const STRINGS = {};
+const LANG_STORAGE_KEY = 'oilKid.lang';
+
+function detectLanguage() {
+  try {
+    const saved = localStorage.getItem(LANG_STORAGE_KEY);
+    if (LANGUAGES[saved]) return saved;
+  } catch (error) {
+    // Storage can be blocked for local files
+  }
+  return (navigator.language || '').toLowerCase().startsWith('ru') ? 'ru' : 'fr';
+}
+
+let lang = detectLanguage();
+
+function t(key, ...args) {
+  const value = (STRINGS[lang] || STRINGS.fr)[key] ?? STRINGS.fr[key];
+  if (value === undefined) return key;
+  return typeof value === 'function' ? value(...args) : value;
+}
+
+function applyStaticTexts() {
+  document.documentElement.lang = lang;
+  document.title = t('docTitle');
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-label]').forEach(el => {
+    el.setAttribute('aria-label', t(el.dataset.i18nLabel));
+    el.title = t(el.dataset.i18nLabel);
+  });
+}
+
+function setLanguage(code) {
+  if (!LANGUAGES[code]) return;
+  lang = code;
+  try { localStorage.setItem(LANG_STORAGE_KEY, code); } catch (error) { /* not remembered */ }
+  applyStaticTexts();
+}
+
+</script>
+  <script>
+'use strict';
+
+STRINGS.fr = {
+  docTitle: 'Lili et le pétrole',
+  title: 'Lili et le pétrole',
+  subtitle: 'Trouve du pétrole, fais de l’essence et remplis les voitures !',
+  play: 'Jouer',
+  controls: 'Flèches pour marcher · Espace pour agir · Échap pour la pause',
+  coins: 'Pièces',
+  speed: 'Vitesse',
+  sound: 'Son',
+  language: 'Langue',
+  pause: 'Pause',
+  resume: 'Continuer',
+  back: 'Retour',
+  spaceKey: 'ESPACE',
+  sure: 'Sûr ?',
+  bench: 'Banc',
+  travel: 'Traverser le pont',
+  pick: { build: 'Que construire ?', decor: 'Quelle décoration ?' },
+  regions: { meadow: 'La prairie', desert: 'Le désert' },
+  names: { lili: 'Lili', minou: 'Madame Minou' },
+  cards: {
+    buy: 'Acheter', drill: 'Creuser', refinery: 'Raffinerie', station: 'Station', pump: 'Pomper',
+    sendCrude: 'Camion', sendFuel: 'Camion', helper: 'Aide', driver: 'Chauffeur',
+    rig: 'Plateforme', deepen: 'Creuser plus', build: 'Construire', decor: 'Décorer', refine: 'Trier',
+    robot: 'Robot', fix: 'Réparer', shop: 'Boutique', sell: 'Vendre', bridge: 'Pont',
+    storage: 'Réservoir', factory: 'Usine à robots',
+    flowers: 'Fleurs', tree: 'Arbre', playground: 'Jeux', fountain: 'Fontaine', statue: 'Statue de Pif'
+  },
+  goals: {
+    drill: 'Creuse ici !', findOil: 'Cherche du pétrole', pump: 'Pompe le pétrole', buyPlot: 'Achète un terrain',
+    refinery: 'Construis la raffinerie', sendCrude: 'Envoie le camion', buyTown: 'Achète en ville', station: 'Construis la station',
+    sendFuel: 'Envoie l’essence', customer: 'Attends les voitures', helper: 'Embauche un aide', driver: 'Embauche un chauffeur',
+    fix: 'Répare le robot', refine: 'Trie les couleurs', deepen: 'Réveille le puits', sellWell: 'Vends le vieux puits',
+    factory: 'Construis l’usine à robots', decorate: 'Décore la ville', bridge: 'Répare le pont', newLand: 'Achète dans le désert',
+    explore: 'Agrandis ton domaine !'
+  },
+  lines: {
+    intro: 'Bonjour ! Je suis Lili, et voici mon chien Pif. Pif sent le pétrole sous la terre !',
+    goal: {
+      drill: 'Il y a du pétrole ici ! Appuie sur Espace pour creuser.',
+      findOil: 'Promène-toi avec les flèches. Pif va chercher du pétrole !',
+      pump: 'Bravo ! Maintenant, pompe le pétrole. Appuie sur Espace.',
+      buyPlot: 'Pour faire de l’essence, il faut une raffinerie. Achète le terrain avec la flèche !',
+      refinery: 'Construis la raffinerie sur ton nouveau terrain.',
+      sendCrude: 'Va au puits et envoie le camion à la raffinerie !',
+      buyTown: 'Les voitures habitent en ville. Achète un terrain en ville !',
+      station: 'Construis une station-service !',
+      sendFuel: 'Va à la raffinerie et envoie l’essence à la station !',
+      customer: 'Regarde ! Les voitures arrivent à ta station.',
+      helper: 'Embauche un aide : il pompera à ta place !',
+      driver: 'Embauche un chauffeur : le camion partira tout seul !',
+      fix: 'Oh non, un robot est en panne ! Va le réparer.',
+      refine: 'Va à la raffinerie et trie les couleurs : le bleu à gauche, le rose à droite !',
+      deepen: 'Ce puits dort. Creuse plus profond pour le réveiller !',
+      sellWell: 'Ce puits est vide pour toujours. Tu peux le vendre et construire autre chose.',
+      factory: 'Tu as plein de pièces ! Construis une usine à robots.',
+      decorate: 'La ville grandit ! Fais-la belle avec des fleurs et des jeux.',
+      bridge: 'De l’autre côté de la rivière, il y a un désert plein de pétrole. Répare le pont !',
+      newLand: 'Bienvenue dans le désert ! Pif va chercher du pétrole ici aussi.',
+      explore: 'Super ! Trouve encore du pétrole et construis plein de choses !'
+    },
+    drillStart: 'Guide la foreuse avec les flèches. Évite les cailloux !',
+    drillDone: 'Hourra ! Du pétrole !',
+    fossil: 'Un os de dinosaure !',
+    pumpStart: 'Appuie sur Espace quand le rond devient vert !',
+    overheat: 'Doucement ! La pompe est trop chaude.',
+    tankFull: 'Le réservoir est plein ! Envoie le camion.',
+    asleep: 'Ce puits est vide, il fait dodo. Cherchons un autre puits !',
+    firstSale: 'Une pièce ! Merci !',
+    pifCoin: 'Pif a trouvé une pièce !',
+    lotsOfOil: 'Waouh ! Pif a trouvé plein de pétrole !',
+    refineStart: 'Flèche gauche pour le bleu, flèche droite pour le rose !',
+    gunk: 'Beurk ! Appuie sur Espace pour jeter la boue.',
+    refineDone: 'Bravo, tout est bien trié !',
+    sold: 'Vendu ! Voilà des pièces.',
+    bench: 'Vendu ! Ton équipe attend sur le banc pour un autre travail.',
+    broken: 'Oh non, un robot est en panne !',
+    fixed: 'Réparé ! Bip bip !',
+    woke: 'Le puits est réveillé !',
+    townUp: 'La ville grandit ! Plus de voitures vont venir.',
+    bridgeFixed: 'Le pont est réparé ! En route pour le désert !',
+    why: {
+      poor: 'Il faut plus de pièces.',
+      tankFull: 'Le réservoir est plein.',
+      asleep: 'Ce puits fait dodo.',
+      truckAway: 'Le camion est sur la route.',
+      tankEmpty: 'Il n’y a pas encore de pétrole. Pompe d’abord !',
+      needRefinery: 'Il faut d’abord une raffinerie.',
+      refineryFull: 'La raffinerie est pleine.',
+      noFuel: 'Pas encore d’essence. Attends un peu !',
+      needStation: 'Il faut d’abord une station-service.',
+      stationFull: 'La station est pleine.',
+      busy: 'Attends que le camion revienne.',
+      refineEmpty: 'Il n’y a pas de pétrole à trier.',
+      refineFull: 'Les réservoirs sont pleins.',
+      bridgeClosed: 'Le pont est cassé. Il faut le réparer.'
+    },
+    hired: { helper: 'Voici ton aide !', driver: 'Voici ton chauffeur !', robot: 'Voici ton robot ! Bip bip !' },
+    rival: {
+      well: 'Miaou ! Je suis Madame Minou. Moi aussi, j’aime le pétrole !',
+      refinery: 'Miaou ! Regarde ma jolie raffinerie violette.',
+      station: 'Miaou ! Ma station est ouverte. Que la meilleure gagne !',
+      more: 'Miaou ! Encore un puits pour moi.'
+    }
+  }
+};
+
+</script>
+  <script>
+'use strict';
+
+STRINGS.ru = {
+  docTitle: 'Лили и нефть',
+  title: 'Лили и нефть',
+  subtitle: 'Найди нефть, сделай бензин и заправь машины!',
+  play: 'Играть',
+  controls: 'Стрелки — идти · Пробел — действие · Esc — пауза',
+  coins: 'Монеты',
+  speed: 'Скорость',
+  sound: 'Звук',
+  language: 'Язык',
+  pause: 'Пауза',
+  resume: 'Продолжить',
+  back: 'Назад',
+  spaceKey: 'ПРОБЕЛ',
+  sure: 'Точно?',
+  bench: 'Скамейка',
+  travel: 'Перейти мост',
+  pick: { build: 'Что построить?', decor: 'Какое украшение?' },
+  regions: { meadow: 'Луг', desert: 'Пустыня' },
+  names: { lili: 'Лили', minou: 'Мадам Мурка' },
+  cards: {
+    buy: 'Купить', drill: 'Бурить', refinery: 'Завод', station: 'Заправка', pump: 'Качать',
+    sendCrude: 'Грузовик', sendFuel: 'Грузовик', helper: 'Помощник', driver: 'Водитель',
+    rig: 'Платформа', deepen: 'Глубже', build: 'Строить', decor: 'Украсить', refine: 'Сортировать',
+    robot: 'Робот', fix: 'Починить', shop: 'Магазин', sell: 'Продать', bridge: 'Мост',
+    storage: 'Хранилище', factory: 'Завод роботов',
+    flowers: 'Цветы', tree: 'Дерево', playground: 'Площадка', fountain: 'Фонтан', statue: 'Статуя Пифа'
+  },
+  goals: {
+    drill: 'Бури здесь!', findOil: 'Ищи нефть', pump: 'Качай нефть', buyPlot: 'Купи участок',
+    refinery: 'Построй завод', sendCrude: 'Отправь грузовик', buyTown: 'Купи в городе', station: 'Построй заправку',
+    sendFuel: 'Отправь бензин', customer: 'Жди машины', helper: 'Найми помощника', driver: 'Найми водителя',
+    fix: 'Почини робота', refine: 'Рассортируй цвета', deepen: 'Разбуди скважину', sellWell: 'Продай старую скважину',
+    factory: 'Построй завод роботов', decorate: 'Укрась город', bridge: 'Почини мост', newLand: 'Купи землю в пустыне',
+    explore: 'Расширяй своё дело!'
+  },
+  lines: {
+    intro: 'Привет! Я Лили, а это мой пёс Пиф. Пиф чует нефть под землёй!',
+    goal: {
+      drill: 'Здесь есть нефть! Нажми пробел, чтобы бурить.',
+      findOil: 'Гуляй со стрелками. Пиф будет искать нефть!',
+      pump: 'Молодец! Теперь качай нефть. Нажимай пробел.',
+      buyPlot: 'Чтобы сделать бензин, нужен завод. Купи участок со стрелкой!',
+      refinery: 'Построй завод на новом участке.',
+      sendCrude: 'Иди к скважине и отправь грузовик на завод!',
+      buyTown: 'Машины живут в городе. Купи участок в городе!',
+      station: 'Построй заправку!',
+      sendFuel: 'Иди к заводу и отправь бензин на заправку!',
+      customer: 'Смотри! Машины едут на твою заправку.',
+      helper: 'Найми помощника: он будет качать за тебя!',
+      driver: 'Найми водителя: грузовик будет ездить сам!',
+      fix: 'Ой, робот сломался! Иди почини его.',
+      refine: 'Иди на завод и рассортируй цвета: синий влево, розовый вправо!',
+      deepen: 'Скважина спит. Бури глубже, чтобы её разбудить!',
+      sellWell: 'Эта скважина пустая навсегда. Продай её и построй что-нибудь другое.',
+      factory: 'У тебя много монет! Построй завод роботов.',
+      decorate: 'Город растёт! Укрась его цветами и площадками.',
+      bridge: 'За рекой есть пустыня, полная нефти. Почини мост!',
+      newLand: 'Добро пожаловать в пустыню! Пиф будет искать нефть и здесь.',
+      explore: 'Здорово! Найди ещё нефть и построй много всего!'
+    },
+    drillStart: 'Веди бур стрелками. Объезжай камни!',
+    drillDone: 'Ура! Нефть!',
+    fossil: 'Кость динозавра!',
+    pumpStart: 'Нажимай пробел, когда круг зелёный!',
+    overheat: 'Тише! Насос перегрелся.',
+    tankFull: 'Бак полный! Отправь грузовик.',
+    asleep: 'Эта скважина пустая, она спит. Найдём другую!',
+    firstSale: 'Монетка! Спасибо!',
+    pifCoin: 'Пиф нашёл монетку!',
+    lotsOfOil: 'Ого! Пиф нашёл много нефти!',
+    refineStart: 'Стрелка влево — синий, стрелка вправо — розовый!',
+    gunk: 'Фу! Нажми пробел, чтобы выбросить грязь.',
+    refineDone: 'Молодец, всё рассортировано!',
+    sold: 'Продано! Вот монетки.',
+    bench: 'Продано! Твоя команда ждёт на скамейке новую работу.',
+    broken: 'Ой, робот сломался!',
+    fixed: 'Починено! Бип-бип!',
+    woke: 'Скважина проснулась!',
+    townUp: 'Город растёт! Приедет больше машин.',
+    bridgeFixed: 'Мост починен! Вперёд, в пустыню!',
+    why: {
+      poor: 'Нужно больше монет.',
+      tankFull: 'Бак полный.',
+      asleep: 'Скважина спит.',
+      truckAway: 'Грузовик в пути.',
+      tankEmpty: 'Нефти ещё нет. Сначала покачай!',
+      needRefinery: 'Сначала нужен завод.',
+      refineryFull: 'Завод полный.',
+      noFuel: 'Бензина ещё нет. Подожди немного!',
+      needStation: 'Сначала нужна заправка.',
+      stationFull: 'Заправка полная.',
+      busy: 'Подожди, пока вернётся грузовик.',
+      refineEmpty: 'Нет нефти для сортировки.',
+      refineFull: 'Баки полные.',
+      bridgeClosed: 'Мост сломан. Его нужно починить.'
+    },
+    hired: { helper: 'Вот твой помощник!', driver: 'Вот твой водитель!', robot: 'Вот твой робот! Бип-бип!' },
+    rival: {
+      well: 'Мяу! Я мадам Мурка. Я тоже люблю нефть!',
+      refinery: 'Мяу! Посмотри на мой красивый фиолетовый завод.',
+      station: 'Мяу! Моя заправка открыта. Посоревнуемся!',
+      more: 'Мяу! Ещё одна скважина для меня.'
+    }
+  }
+};
+
+</script>
+  <script>
+'use strict';
+
+// Map layout, plot rules and path finding (pure, testable).
+// Two regions of 8x5 plots joined by a bridge; a plot index is global: region * SIZE + row * COLS + col.
+const OilWorld = (function () {
+  const COLS = 8, ROWS = 5, SIZE = COLS * ROWS;
+  // g grass/scrub, s sand, f forest, p palms, l lake/oasis, t town
+  const REGIONS = [
+    {
+      name: 'meadow', highway: 'right', bridge: { col: 0, row: 2, dir: -1 },
+      terrain: ['gffgssgg', 'gggllstt', 'ggglggtt', 'fggggstt', 'ffgsssgg'],
+      oil: ['10203200', '00123000', '02021000', '20010300', '01020101']
+    },
+    {
+      name: 'desert', highway: 'left', bridge: { col: COLS - 1, row: 2, dir: 1 },
+      terrain: ['gsspssgs', 'ttsslpss', 'ttsllsss', 'ttgspssg', 'gssssgps'],
+      oil: ['03020130', '00103020', '00232010', '00030302', '20301030']
+    }
+  ];
+  const PRICE = { g: 3, s: 3, f: 4, p: 4, t: 5, l: 6 };
+  // Barrels a well gives before it falls asleep, per oil drop count
+  const RESERVE = [0, 20, 40, 70];
+  const ENTRY_ROW = 2;
+  const COUNT = SIZE * REGIONS.length;
+
+  const index = (c, r, reg) => (reg || 0) * SIZE + r * COLS + c;
+  const region = i => Math.floor(i / SIZE);
+  const col = i => (i % SIZE) % COLS;
+  const row = i => Math.floor((i % SIZE) / COLS);
+  const inside = (c, r) => c >= 0 && r >= 0 && c < COLS && r < ROWS;
+  const terrain = i => REGIONS[region(i)].terrain[row(i)][col(i)];
+  const oil = i => +REGIONS[region(i)].oil[row(i)][col(i)];
+  const isTown = i => terrain(i) === 't';
+  const isLake = i => terrain(i) === 'l';
+  const valid = i => i >= 0 && i < COUNT;
+  // Lili walks everywhere (in a little boat on lakes); trucks stay on land, except the boats of lake rigs
+  const drivable = (i, water) => valid(i) && (water || !isLake(i));
+  const price = i => (PRICE[terrain(i)] || 0) + region(i);
+  const center = i => ({ x: col(i) + 0.5, y: row(i) + 0.5 });
+  const highwayX = reg => REGIONS[reg].highway === 'right' ? COLS + 0.4 : -0.4;
+  const riverX = reg => REGIONS[reg].highway === 'right' ? -0.4 : COLS + 0.4;
+  const entry = reg => index(REGIONS[reg].highway === 'right' ? COLS - 1 : 0, ENTRY_ROW, reg);
+  const bridgePlot = reg => index(REGIONS[reg].bridge.col, REGIONS[reg].bridge.row, reg);
+  const HOME = index(1, 2, 0);
+  const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+
+  function step(i, dc, dr) {
+    const c = col(i) + dc, r = row(i) + dr;
+    return inside(c, r) ? index(c, r, region(i)) : -1;
+  }
+
+  // Walking off the edge from the bridge plot leads to the other region
+  function cross(i, dc, dr) {
+    const reg = region(i);
+    if (dr !== 0 || dc !== REGIONS[reg].bridge.dir || i !== bridgePlot(reg)) return -1;
+    return bridgePlot(1 - reg);
+  }
+
+  function neighbors(i, water) {
+    return DIRS.map(([dc, dr]) => step(i, dc, dr)).filter(j => j >= 0 && drivable(j, water));
+  }
+
+  // Shortest list of plot indices from a to b (both included) inside one region, or null
+  function path(a, b, water) {
+    if (!drivable(a, water) || !drivable(b, water) || region(a) !== region(b)) return null;
+    const prev = new Map([[a, -1]]);
+    const queue = [a];
+    while (queue.length) {
+      const i = queue.shift();
+      if (i === b) break;
+      for (const j of neighbors(i, water)) if (!prev.has(j)) { prev.set(j, i); queue.push(j); }
+    }
+    if (!prev.has(b)) return null;
+    const out = [];
+    for (let i = b; i !== -1; i = prev.get(i)) out.unshift(i);
+    return out;
+  }
+
+  return {
+    COLS, ROWS, SIZE, COUNT, REGIONS, HOME, ENTRY_ROW, RESERVE,
+    index, region, col, row, terrain, oil, isTown, isLake, valid, drivable, price, center,
+    highwayX, riverX, entry, bridgePlot, step, cross, neighbors, path
+  };
+})();
+
+</script>
+  <script>
+'use strict';
+
+// Game state and rules: plots, buildings, trucks, customers, robots, town growth, the bridge and the rival.
+// Emits events for the UI (pure, testable).
+const OilEngine = (function () {
+  const W = OilWorld;
+  const ME = 'me', CAT = 'cat';
+  const COST = { drill: 4, rig: 10, deepen: 4, refinery: 8, station: 6, storage: 7, factory: 20, helper: 6, driver: 5, robot: 8, shop: 8, bridge: 40 };
+  // Decorations: [cost, town joy]
+  const DECOR = { flowers: [2, 1], tree: [3, 1], playground: [8, 3], fountain: [10, 4], statue: [15, 6] };
+  const WORKERS = ['helper', 'driver', 'robot'];
+  const WELL_TANK = 6, TRUCK_CRUDE = 4, REF_CRUDE = 8, REF_OUT = 10, STATION_CAP = 10, FUEL_LOAD = 4, STORAGE_CAP = 20;
+  const HELPER_TIME = 8, ROBOT_TIME = 4, RIVAL_SLOWER = 1.4, REFINE_TIME = 3, ROBOT_REFINE = 1.5;
+  const ROBOT_BREAK = 100, ROBOT_BREAK_SPREAD = 80;
+  const TRUCK_SPEED = 1.5, CAR_SPEED = 2.2;
+  const SNIFF_TIME = 1.1;
+  const START_COINS = 26;
+  // Town joy needed for each town level (one joy per happy customer, more for decorations)
+  const TOWN_STEPS = [10, 25, 45, 70, 100, 140, 190, 250];
+  // Pif digs up a coin now and then when money is short and nothing sells: no dead end
+  const PIF_TIME = 12, PIF_LIMIT = 11, PIF_AFTER_SALE = 40;
+  const RIVAL_FIRST = 90, RIVAL_EVERY = 70, RIVAL_MAX = 7, RIVAL_KEEP_FREE = 8;
+  const WAIT_TIME = 5, FILL_TIME = 1, MAX_CUSTOMERS = 3;
+  // Spent money of buildings from saves made before it was tracked
+  const DEFAULT_SPENT = { well: 4, refinery: 8, station: 6, storage: 7, factory: 20 };
+
+  function random(state) {
+    state.seed = (state.seed + 0x6D2B79F5) >>> 0;
+    let r = Math.imul(state.seed ^ (state.seed >>> 15), 1 | state.seed);
+    r ^= r + Math.imul(r ^ (r >>> 7), 61 | r);
+    return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+  }
+
+  const blankPlot = () => ({ owner: null, known: false, building: null });
+
+  function create(saved) {
+    const state = {
+      version: 2, time: 0, coins: START_COINS, seed: 20261117, nextId: 1, at: W.HOME,
+      plots: Array.from({ length: W.COUNT }, blankPlot),
+      trucks: [], customers: [], roads: {}, flags: {}, fossils: 0, lastSale: 0, pif: 0,
+      bench: { helper: 0, driver: 0, robot: 0 }, joy: 0, town: 0, bridge: false, lastAt: [W.HOME, W.bridgePlot(1)],
+      rival: { timer: RIVAL_FIRST, steps: 0 }, sniff: null, events: []
+    };
+    state.plots[W.HOME].owner = ME;
+    state.plots[W.HOME].known = true;
+    if (saved && (saved.version === 1 || saved.version === 2)) {
+      Object.assign(state, saved, { version: 2, events: [], sniff: null });
+      while (state.plots.length < W.COUNT) state.plots.push(blankPlot());
+      state.plots.forEach(p => { if (p.building && p.building.spent === undefined) p.building.spent = DEFAULT_SPENT[p.building.type] || 0; });
+    }
+    return state;
+  }
+
+  function snapshot(state) {
+    return JSON.parse(JSON.stringify(Object.assign({}, state, { events: [], sniff: null })));
+  }
+
+  const emit = (state, type, data) => state.events.push(Object.assign({ type }, data));
+  const building = (state, i) => state.plots[i].building;
+  const manhattan = (a, b) => Math.abs(W.col(a) - W.col(b)) + Math.abs(W.row(a) - W.row(b));
+
+  function plotsOf(state, owner, type) {
+    const out = [];
+    state.plots.forEach((p, i) => { if (p.owner === owner && (!type || (p.building && p.building.type === type))) out.push(i); });
+    return out;
+  }
+
+  function freePlots(state, region) {
+    return state.plots.map((p, i) => i).filter(i => !state.plots[i].owner && (region === undefined || W.region(i) === region));
+  }
+
+  function pathLength(a, b, water) {
+    const cells = W.path(a, b, water);
+    return cells ? cells.length : Infinity;
+  }
+
+  function nearest(from, list, water) {
+    let best = null, bestLen = Infinity;
+    list.forEach(i => { const len = pathLength(from, i, water); if (len < bestLen) { best = i; bestLen = len; } });
+    return best;
+  }
+
+  // ===== Paths in plot units =====
+  const points = cells => cells.map(i => W.center(i));
+  function measure(pts) {
+    let len = 0;
+    for (let k = 1; k < pts.length; k++) len += Math.hypot(pts[k].x - pts[k - 1].x, pts[k].y - pts[k - 1].y);
+    return len;
+  }
+  function along(pts, d) {
+    for (let k = 1; k < pts.length; k++) {
+      const a = pts[k - 1], b = pts[k], seg = Math.hypot(b.x - a.x, b.y - a.y);
+      if (d <= seg || k === pts.length - 1) {
+        const f = seg ? Math.min(1, Math.max(0, d / seg)) : 1;
+        return { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, dx: b.x - a.x, dy: b.y - a.y, seg: k };
+      }
+      d -= seg;
+    }
+    return { x: pts[0].x, y: pts[0].y, dx: 0, dy: 0, seg: 1 };
+  }
+
+  function addRoad(state, cells) {
+    if (!cells) return;
+    for (let k = 1; k < cells.length; k++) {
+      const a = Math.min(cells[k - 1], cells[k]), b = Math.max(cells[k - 1], cells[k]);
+      state.roads[a + '-' + b] = 1;
+    }
+  }
+
+  function connect(state, owner) {
+    const refineries = plotsOf(state, owner, 'refinery'), storages = plotsOf(state, owner, 'storage');
+    plotsOf(state, owner, 'well').forEach(i => {
+      const water = W.isLake(i), to = nearest(i, refineries.length ? refineries : storages, water);
+      if (to !== null) addRoad(state, W.path(i, to, water));
+    });
+    storages.forEach(i => { const to = nearest(i, refineries); if (to !== null) addRoad(state, W.path(i, to)); });
+    refineries.forEach(i => { const to = nearest(i, plotsOf(state, owner, 'station')); if (to !== null) addRoad(state, W.path(i, to)); });
+    plotsOf(state, owner, 'station').forEach(i => addRoad(state, W.path(W.entry(W.region(i)), i)));
+  }
+
+  // ===== Moving the mascot (Pif sniffs every new plot) =====
+  function moveTo(state, i) {
+    if (!W.valid(i) || i === state.at) return false;
+    if (W.region(i) !== W.region(state.at) && !state.bridge) return false;
+    state.at = i;
+    state.lastAt[W.region(i)] = i;
+    state.sniff = state.plots[i].known ? null : { plot: i, t: SNIFF_TIME };
+    return true;
+  }
+
+  function move(state, dc, dr) {
+    let j = W.step(state.at, dc, dr);
+    if (j < 0) {
+      j = W.cross(state.at, dc, dr);
+      if (j >= 0 && !state.bridge) { emit(state, 'bridgeClosed', { plot: state.at }); return false; }
+    }
+    return j >= 0 && moveTo(state, j);
+  }
+
+  // Jump to the other region (once the bridge is repaired)
+  function travel(state) {
+    return state.bridge && moveTo(state, state.lastAt[1 - W.region(state.at)]);
+  }
+
+  // ===== Buildings =====
+  function build(state, i, type, spent, extra) {
+    const p = state.plots[i];
+    const b = Object.assign({ type, spent: spent || 0 }, extra);
+    if (type === 'well') Object.assign(b, { left: W.RESERVE[W.oil(i)], max: W.RESERVE[W.oil(i)], tank: 0, fill: 0, helper: false, driver: false, robot: false, broken: false, breakIn: 0, deep: false, truck: 'home' });
+    if (type === 'refinery') Object.assign(b, { crude: 0, incoming: 0, gas: 0, diesel: 0, work: 0, driver: false, robot: false, broken: false, breakIn: 0, truck: 'home' });
+    if (type === 'storage') Object.assign(b, { crude: 0, incoming: 0, truck: 'home' });
+    if (type === 'station') Object.assign(b, { gas: 0, diesel: 0, inGas: 0, inDiesel: 0, next: 3, shop: false });
+    p.building = b;
+    connect(state, p.owner);
+    emit(state, 'build', { plot: i, building: type, owner: p.owner, kind: b.kind });
+  }
+
+  const crudeRoom = b => (b.type === 'storage' ? STORAGE_CAP : REF_CRUDE) - b.crude - b.incoming;
+
+  // Wells ship to the nearest refinery with room, or to a storage tank when every refinery is full
+  function crudeTarget(state, from) {
+    const owner = state.plots[from].owner, water = W.isLake(from);
+    const roomy = type => plotsOf(state, owner, type).filter(i => crudeRoom(building(state, i)) > 0);
+    const refinery = nearest(from, roomy('refinery'), water);
+    if (refinery !== null || building(state, from).type === 'storage') return refinery;
+    return nearest(from, roomy('storage'), water);
+  }
+
+  const fuelRoom = s => ({ gas: STATION_CAP - s.gas - s.inGas, diesel: STATION_CAP - s.diesel - s.inDiesel });
+  function fuelTarget(state, from) {
+    const b = building(state, from), owner = state.plots[from].owner;
+    return nearest(from, plotsOf(state, owner, 'station').filter(i => {
+      const room = fuelRoom(building(state, i));
+      return (b.gas > 0 && room.gas > 0) || (b.diesel > 0 && room.diesel > 0);
+    }));
+  }
+
+  const hasFactory = state => plotsOf(state, ME, 'factory').length > 0;
+  const busy = (state, i) => state.trucks.some(t => t.from === i || t.to === i);
+
+  function refund(state, i) {
+    const b = building(state, i);
+    return Math.floor((b.spent || 0) / 2) + (b.type === 'well' ? b.tank : 0);
+  }
+
+  function hireCard(state, who) {
+    return state.bench[who] > 0 ? { id: who, cost: 0, bench: true } : { id: who, cost: COST[who] };
+  }
+
+  function buildOptions(state) {
+    const list = [{ id: 'refinery', cost: COST.refinery }, { id: 'storage', cost: COST.storage }];
+    if (!hasFactory(state)) list.push({ id: 'factory', cost: COST.factory });
+    return list;
+  }
+
+  const decorOptions = () => Object.keys(DECOR).map(id => ({ id, cost: DECOR[id][0] }));
+
+  function actions(state, i) {
+    const p = state.plots[i], b = p.building, list = [];
+    if (!p.owner) list.push({ id: 'buy', cost: W.price(i) });
+    else if (p.owner === ME && !b) {
+      if (W.isLake(i)) { if (p.known && W.oil(i) > 0) list.push({ id: 'rig', cost: COST.rig }); }
+      else if (W.isTown(i)) list.push({ id: 'station', cost: COST.station }, { id: 'decor', options: decorOptions() });
+      else {
+        if (p.known && W.oil(i) > 0) list.push({ id: 'drill', cost: COST.drill });
+        list.push({ id: 'build', options: buildOptions(state) }, { id: 'decor', options: decorOptions() });
+      }
+    } else if (p.owner === ME) {
+      if (b.broken) list.push({ id: 'fix' });
+      if (b.type === 'well') {
+        if (b.left <= 0) { if (!b.deep) list.push({ id: 'deepen', cost: COST.deepen }); }
+        else {
+          list.push({ id: 'pump', ok: b.tank < WELL_TANK });
+          list.push({ id: 'sendCrude', ok: b.truck === 'home' && b.tank >= 1 && crudeTarget(state, i) !== null });
+          if (!b.helper && !b.robot) list.push(hireCard(state, 'helper'));
+          if (!b.robot && hasFactory(state)) list.push(hireCard(state, 'robot'));
+          if (!b.driver) list.push(hireCard(state, 'driver'));
+        }
+      } else if (b.type === 'refinery') {
+        list.push({ id: 'refine', ok: b.crude > 0 && b.gas < REF_OUT && b.diesel < REF_OUT });
+        list.push({ id: 'sendFuel', ok: b.truck === 'home' && (b.gas > 0 || b.diesel > 0) && fuelTarget(state, i) !== null });
+        if (!b.robot && hasFactory(state)) list.push(hireCard(state, 'robot'));
+        if (!b.driver) list.push(hireCard(state, 'driver'));
+      } else if (b.type === 'station' && !b.shop) list.push({ id: 'shop', cost: COST.shop });
+      list.push({ id: 'sell', refund: refund(state, i), ok: !busy(state, i) });
+    }
+    if (i === W.bridgePlot(0) && !state.bridge) list.push({ id: 'bridge', cost: COST.bridge });
+    list.forEach(a => {
+      a.cost = a.cost || 0;
+      if (a.ok === undefined) a.ok = true;
+      a.afford = state.coins >= a.cost;
+      if (a.options) a.options.forEach(o => { o.afford = state.coins >= o.cost; });
+    });
+    return list;
+  }
+
+  function whyNot(state, i, id) {
+    const b = building(state, i);
+    if (id === 'pump') return 'tankFull';
+    if (id === 'sell') return 'busy';
+    if (id === 'refine') return b.crude > 0 ? 'refineFull' : 'refineEmpty';
+    if (b.truck !== 'home') return 'truckAway';
+    if (id === 'sendCrude') {
+      if (b.tank < 1) return 'tankEmpty';
+      return plotsOf(state, ME, 'refinery').length ? 'refineryFull' : 'needRefinery';
+    }
+    if (b.gas <= 0 && b.diesel <= 0) return 'noFuel';
+    return plotsOf(state, ME, 'station').length ? 'stationFull' : 'needStation';
+  }
+
+  function addJoy(state, amount) {
+    state.joy += amount;
+    const level = TOWN_STEPS.filter(step => state.joy >= step).length;
+    if (level > state.town) { state.town = level; emit(state, 'townUp', { level }); }
+  }
+
+  const breakDelay = state => ROBOT_BREAK + random(state) * ROBOT_BREAK_SPREAD;
+
+  function hire(state, i, who, card) {
+    const b = building(state, i);
+    if (card.bench) state.bench[who]--;
+    else state.coins -= card.cost;
+    if (who === 'robot') {
+      // The robot takes over: the helper goes to the bench
+      if (b.helper) { b.helper = false; state.bench.helper++; }
+      b.robot = true; b.broken = false; b.breakIn = breakDelay(state);
+    } else b[who] = true;
+    emit(state, 'hire', { plot: i, who, bench: !!card.bench });
+  }
+
+  function sell(state, i) {
+    const b = building(state, i), coins = refund(state, i);
+    WORKERS.forEach(w => { if (b[w]) state.bench[w]++; });
+    state.coins += coins;
+    state.plots[i].building = null;
+    if (b.type === 'station') state.customers.forEach(c => { if (c.station === i && c.phase !== 'leave') leave(state, c); });
+    if (b.type === 'well' && b.left <= 0) state.flags.soldWell = true;
+    emit(state, 'sold', { plot: i, coins, building: b.type, workers: WORKERS.filter(w => b[w]) });
+  }
+
+  // Returns { ok, why }, { ok, pick: options } for build/decor, or { ok, minigame, variant } (the UI runs the mini-game)
+  function act(state, i, id, option) {
+    const a = actions(state, i).find(x => x.id === id);
+    if (!a) return { ok: false };
+    if (!a.afford) return { ok: false, why: 'poor' };
+    if (!a.ok) return { ok: false, why: whyNot(state, i, id) };
+    const p = state.plots[i], b = p.building;
+    switch (id) {
+      case 'buy': state.coins -= a.cost; p.owner = ME; emit(state, 'buy', { plot: i }); break;
+      case 'station': state.coins -= a.cost; build(state, i, 'station', a.cost); break;
+      case 'build': case 'decor': {
+        if (option === undefined) return { ok: true, pick: a.options };
+        const o = a.options.find(x => x.id === option);
+        if (!o) return { ok: false };
+        if (!o.afford) return { ok: false, why: 'poor' };
+        state.coins -= o.cost;
+        if (id === 'build') build(state, i, option, o.cost);
+        else { build(state, i, 'decor', o.cost, { kind: option }); state.flags.decor = true; addJoy(state, DECOR[option][1]); }
+        break;
+      }
+      case 'helper': case 'driver': case 'robot': hire(state, i, id, a); break;
+      case 'shop': state.coins -= a.cost; b.shop = true; b.spent += a.cost; emit(state, 'shop', { plot: i }); break;
+      case 'fix': b.broken = false; b.breakIn = breakDelay(state); emit(state, 'fixed', { plot: i }); break;
+      case 'sell': sell(state, i); break;
+      case 'bridge': state.coins -= a.cost; state.bridge = true; emit(state, 'bridge', { plot: i }); break;
+      case 'sendCrude': sendCrude(state, i); break;
+      case 'sendFuel': sendFuel(state, i); break;
+      case 'drill': case 'rig': case 'deepen': return { ok: true, minigame: 'drill', variant: id };
+      case 'pump': return { ok: true, minigame: 'pump' };
+      case 'refine': return { ok: true, minigame: 'refine' };
+    }
+    return { ok: true };
+  }
+
+  // End of the drilling mini-game: new well, lake rig, or a sleeping well woken up. Paid only when finished.
+  function drillDone(state, i, coins, fossils, variant) {
+    const p = state.plots[i], b = p.building;
+    const cost = variant === 'deepen' ? COST.deepen : variant === 'rig' ? COST.rig : COST.drill;
+    state.coins += coins || 0;
+    state.fossils += fossils || 0;
+    if (state.coins < cost || p.owner !== ME) return false;
+    if (variant === 'deepen') {
+      if (!b || b.type !== 'well' || b.left > 0 || b.deep) return false;
+      state.coins -= cost;
+      b.spent += cost;
+      b.deep = true;
+      b.left = Math.max(5, Math.floor((b.max || 40) / 2));
+      emit(state, 'woke', { plot: i });
+      return true;
+    }
+    if (b || W.oil(i) <= 0) return false;
+    state.coins -= cost;
+    build(state, i, 'well', cost);
+    return true;
+  }
+
+  function addBarrel(state, i) {
+    const b = building(state, i);
+    if (!b || b.type !== 'well' || b.tank >= WELL_TANK || b.left <= 0) return false;
+    b.tank++;
+    b.left--;
+    if (b.left <= 0) emit(state, 'asleep', { plot: i, owner: state.plots[i].owner });
+    return true;
+  }
+
+  // Manual pumping (the mini-game)
+  function pumpBarrel(state, i) {
+    if (!addBarrel(state, i)) return false;
+    state.flags.pumped = true;
+    return true;
+  }
+
+  // Refinery mini-game: one crude barrel becomes four sorted drops
+  function takeCrude(state, i) {
+    const b = building(state, i);
+    if (!b || b.type !== 'refinery' || b.crude <= 0 || (b.gas >= REF_OUT && b.diesel >= REF_OUT)) return false;
+    b.crude--;
+    return true;
+  }
+
+  function addFuel(state, i, kind) {
+    const b = building(state, i);
+    if (!b || b.type !== 'refinery' || b[kind] >= REF_OUT) return false;
+    b[kind]++;
+    state.flags.sorted = true;
+    return true;
+  }
+
+  // ===== Trucks (boats on the water for lake rigs) =====
+  function addTruck(state, kind, from, to, load) {
+    const water = W.isLake(from);
+    const cells = W.path(from, to, water), pts = points(cells), owner = state.plots[from].owner;
+    state.trucks.push({ id: state.nextId++, owner, kind, from, to, pts, len: measure(pts), d: 0, back: false, load });
+    building(state, from).truck = 'away';
+    addRoad(state, cells);
+    emit(state, 'send', { plot: from, owner, kind });
+  }
+
+  function sendCrude(state, i) {
+    const b = building(state, i), to = crudeTarget(state, i);
+    const stock = b.type === 'storage' ? b.crude : b.tank;
+    if (to === null || b.truck !== 'home' || stock < 1) return false;
+    const r = building(state, to);
+    const load = Math.min(stock, TRUCK_CRUDE, crudeRoom(r));
+    if (b.type === 'storage') b.crude -= load; else b.tank -= load;
+    r.incoming += load;
+    addTruck(state, 'crude', i, to, { crude: load });
+    if (state.plots[i].owner === ME) state.flags.sentCrude = true;
+    return true;
+  }
+
+  function sendFuel(state, i) {
+    const b = building(state, i), to = fuelTarget(state, i);
+    if (to === null || b.truck !== 'home') return false;
+    const s = building(state, to), room = fuelRoom(s);
+    const gas = Math.max(0, Math.min(b.gas, FUEL_LOAD, room.gas));
+    const diesel = Math.max(0, Math.min(b.diesel, FUEL_LOAD, room.diesel));
+    b.gas -= gas; b.diesel -= diesel;
+    s.inGas += gas; s.inDiesel += diesel;
+    addTruck(state, 'fuel', i, to, { gas, diesel });
+    if (state.plots[i].owner === ME) state.flags.sentFuel = true;
+    return true;
+  }
+
+  function updateTrucks(state, dt) {
+    state.trucks = state.trucks.filter(t => {
+      t.d += TRUCK_SPEED * dt;
+      if (t.d < t.len) return true;
+      if (!t.back) {
+        const b = building(state, t.to);
+        if (t.kind === 'crude') { b.crude += t.load.crude; b.incoming -= t.load.crude; }
+        else { b.gas += t.load.gas; b.diesel += t.load.diesel; b.inGas -= t.load.gas; b.inDiesel -= t.load.diesel; }
+        emit(state, 'deliver', { plot: t.to, owner: t.owner, kind: t.kind });
+        t.back = true; t.d = 0; t.pts = t.pts.slice().reverse(); t.load = null;
+        return true;
+      }
+      building(state, t.from).truck = 'home';
+      return false;
+    });
+  }
+
+  // ===== Customers =====
+  const highwayEnd = (state, reg) => ({ x: W.highwayX(reg), y: random(state) < 0.5 ? -0.8 : W.ROWS + 0.8 });
+
+  function arrivePath(state, station) {
+    const reg = W.region(station);
+    return [highwayEnd(state, reg), { x: W.highwayX(reg), y: W.ENTRY_ROW + 0.5 }].concat(points(W.path(W.entry(reg), station)));
+  }
+
+  // Drive back the way they came (from wherever they are) and off along the highway
+  function leave(state, c) {
+    const pos = along(c.pts, c.d);
+    const back = [{ x: pos.x, y: pos.y }].concat(c.pts.slice(1, pos.seg).reverse());
+    back.push(highwayEnd(state, W.region(c.station)));
+    c.pts = back; c.len = measure(back); c.d = 0; c.phase = 'leave';
+  }
+
+  function spawnCustomer(state, station) {
+    const want = random(state) < 0.6 ? 'gas' : 'diesel';
+    const pts = arrivePath(state, station);
+    state.customers.push({
+      id: state.nextId++, station, want, kind: want === 'gas' ? 'car' : 'lorry', color: Math.floor(random(state) * 6),
+      lane: (random(state) - 0.5) * 0.16, pts, len: measure(pts), d: 0, phase: 'go', timer: 0, happy: false
+    });
+  }
+
+  function updateCustomers(state, dt) {
+    state.customers = state.customers.filter(c => {
+      const s = building(state, c.station), owner = state.plots[c.station].owner;
+      if (!s && c.phase !== 'leave') leave(state, c);
+      if (c.phase === 'go' || c.phase === 'leave') {
+        c.d += CAR_SPEED * dt;
+        if (c.d < c.len) return true;
+        if (c.phase === 'leave') return false;
+        c.phase = 'wait'; c.timer = 0; c.d = c.len;
+      }
+      if (c.phase === 'wait') {
+        if (s[c.want] > 0) { s[c.want]--; c.phase = 'fill'; c.timer = FILL_TIME; }
+        else if ((c.timer += dt) > WAIT_TIME) { emit(state, 'sad', { plot: c.station, owner }); leave(state, c); }
+        return true;
+      }
+      if (c.phase === 'fill' && (c.timer -= dt) <= 0) {
+        c.happy = true;
+        const pay = s.shop ? 2 : 1;
+        if (owner === ME) { state.coins += pay; state.lastSale = state.time; state.flags.sold = true; addJoy(state, 1); }
+        emit(state, 'sale', { plot: c.station, owner, want: c.want, coins: pay });
+        leave(state, c);
+      }
+      return true;
+    });
+  }
+
+  function robotWear(state, i, b, dt) {
+    if (!b.broken && (b.breakIn -= dt) <= 0) { b.broken = true; emit(state, 'broken', { plot: i }); }
+  }
+
+  function updateBuildings(state, dt) {
+    const rivalStation = plotsOf(state, CAT, 'station').length > 0;
+    state.plots.forEach((p, i) => {
+      const b = p.building;
+      if (!b) return;
+      if (b.type === 'well') {
+        const time = b.robot ? (b.broken ? 0 : ROBOT_TIME) : b.helper ? HELPER_TIME * (p.owner === CAT ? RIVAL_SLOWER : 1) : 0;
+        if (time && b.tank < WELL_TANK && b.left > 0) {
+          b.fill += dt / time;
+          if (b.robot) robotWear(state, i, b, dt);
+          if (b.fill >= 1) { b.fill = 0; addBarrel(state, i); emit(state, 'barrel', { plot: i, owner: p.owner }); }
+        }
+        if (b.driver && b.truck === 'home' && b.tank > 0 && (b.tank >= 3 || b.left <= 0)) sendCrude(state, i);
+      } else if (b.type === 'refinery') {
+        if (b.crude > 0 && b.gas < REF_OUT && b.diesel < REF_OUT && !b.broken) {
+          b.work += dt / (b.robot ? ROBOT_REFINE : REFINE_TIME);
+          if (b.robot) robotWear(state, i, b, dt);
+          if (b.work >= 1) { b.work = 0; b.crude--; b.gas++; b.diesel++; emit(state, 'refined', { plot: i, owner: p.owner }); }
+        }
+        if (b.driver && b.truck === 'home' && (b.gas >= 2 || b.diesel >= 2)) sendFuel(state, i);
+      } else if (b.type === 'storage') {
+        if (b.truck === 'home' && b.crude > 0) sendCrude(state, i);
+      } else if (b.type === 'station') {
+        b.next -= dt;
+        if (b.next <= 0) {
+          b.next = (p.owner === ME ? 5.5 * (rivalStation ? 1.15 : 1) / (1 + 0.12 * state.town) : 8.5) + random(state) * 2;
+          if (state.customers.filter(c => c.station === i).length < MAX_CUSTOMERS) spawnCustomer(state, i);
+        }
+      }
+    });
+  }
+
+  // ===== Madame Minou, the gentle rival: only in the meadow, slow, never takes the player's land =====
+  function rivalStep(state) {
+    const own = plotsOf(state, CAT), mine = plotsOf(state, ME).filter(i => W.region(i) === 0);
+    if (own.length >= RIVAL_MAX) return;
+    const free = freePlots(state, 0).filter(i => i !== state.at && !W.isLake(i));
+    const land = free.filter(i => !W.isTown(i));
+    const far = i => mine.length ? Math.min(...mine.map(m => manhattan(i, m))) : 5;
+    const pick = (list, score) => list.sort((a, b) => score(b) - score(a))[0];
+    const wells = plotsOf(state, CAT, 'well'), refineries = plotsOf(state, CAT, 'refinery');
+    let target, type;
+    if (!wells.length) {
+      type = 'well'; target = pick(land.filter(i => W.oil(i) > 0), i => W.oil(i) * 3 + far(i));
+    } else if (!refineries.length) {
+      type = 'refinery'; target = pick(land.filter(i => W.oil(i) === 0), i => far(i) * 0.1 - pathLength(wells[0], i));
+    } else if (!plotsOf(state, CAT, 'station').length) {
+      const town = free.filter(W.isTown);
+      if (town.length >= 2) { type = 'station'; target = pick(town, i => far(i) - pathLength(refineries[0], i) * 0.1); }
+    } else if (land.length > RIVAL_KEEP_FREE) {
+      type = 'well'; target = pick(land.filter(i => W.oil(i) > 0), i => W.oil(i) + far(i));
+    }
+    if (target === undefined) return;
+    state.plots[target].owner = CAT;
+    build(state, target, type);
+    const b = building(state, target);
+    if (type === 'well') { b.helper = true; b.driver = true; }
+    if (type === 'refinery') b.driver = true;
+    state.rival.steps++;
+    emit(state, 'rival', { plot: target, building: type, step: state.rival.steps });
+  }
+
+  // ===== Goal: what to do next and where =====
+  function goal(state) {
+    const wells = plotsOf(state, ME, 'well'), refineries = plotsOf(state, ME, 'refinery'), stations = plotsOf(state, ME, 'station');
+    const mine = plotsOf(state, ME), free = freePlots(state);
+    const empty = i => !building(state, i);
+    if (!wells.length) {
+      const oilPlot = mine.find(i => empty(i) && W.oil(i) > 0 && state.plots[i].known && !W.isLake(i));
+      return oilPlot !== undefined ? { key: 'drill', plot: oilPlot } : { key: 'findOil', plot: null };
+    }
+    if (!state.flags.pumped) return { key: 'pump', plot: wells[0] };
+    if (!refineries.length) {
+      const spot = mine.find(i => empty(i) && !W.isTown(i) && !W.isLake(i));
+      if (spot !== undefined) return { key: 'refinery', plot: spot };
+      const land = free.filter(i => !W.isTown(i) && !W.isLake(i) && W.region(i) === W.region(wells[0]));
+      const dry = land.filter(i => W.oil(i) === 0);
+      return { key: 'buyPlot', plot: nearest(wells[0], dry.length ? dry : land) };
+    }
+    if (!state.flags.sentCrude) return { key: 'sendCrude', plot: wells[0] };
+    if (!stations.length) {
+      const town = mine.find(i => empty(i) && W.isTown(i));
+      if (town !== undefined) return { key: 'station', plot: town };
+      return { key: 'buyTown', plot: nearest(refineries[0], free.filter(W.isTown)) };
+    }
+    if (!state.flags.sentFuel) return { key: 'sendFuel', plot: refineries[0] };
+    if (!state.flags.sold) return { key: 'customer', plot: stations[0] };
+    if (!wells.some(i => building(state, i).helper || building(state, i).robot)) return { key: 'helper', plot: wells[0] };
+    if (!wells.concat(refineries).some(i => building(state, i).driver)) return { key: 'driver', plot: wells[0] };
+    const broken = mine.find(i => building(state, i) && building(state, i).broken);
+    if (broken !== undefined) return { key: 'fix', plot: broken };
+    if (!state.flags.sorted) return { key: 'refine', plot: refineries[0] };
+    const sleepy = wells.find(i => building(state, i).left <= 0 && (!building(state, i).deep || !state.flags.soldWell));
+    if (sleepy !== undefined) return { key: building(state, sleepy).deep ? 'sellWell' : 'deepen', plot: sleepy };
+    if (!hasFactory(state) && state.coins >= COST.factory) {
+      const spot = mine.find(i => empty(i) && !W.isTown(i) && !W.isLake(i));
+      return { key: 'factory', plot: spot === undefined ? null : spot };
+    }
+    if (state.town >= 1 && !state.flags.decor) {
+      const spot = mine.find(i => empty(i) && !W.isLake(i));
+      return { key: 'decorate', plot: spot === undefined ? null : spot };
+    }
+    const freeLand = free.filter(i => W.region(i) === 0 && !W.isTown(i)).length;
+    if (!state.bridge && (freeLand <= 10 || state.coins >= COST.bridge)) return { key: 'bridge', plot: W.bridgePlot(0) };
+    if (state.bridge && !mine.some(i => W.region(i) === 1)) return { key: 'newLand', plot: W.bridgePlot(1) };
+    return { key: 'explore', plot: null };
+  }
+
+  function update(state, dt) {
+    state.time += dt;
+    if (state.sniff && (state.sniff.t -= dt) <= 0) {
+      const i = state.sniff.plot;
+      state.plots[i].known = true;
+      state.sniff = null;
+      emit(state, 'sniffed', { plot: i, oil: W.oil(i) });
+    }
+    updateBuildings(state, dt);
+    updateTrucks(state, dt);
+    updateCustomers(state, dt);
+    if ((state.rival.timer -= dt) <= 0) {
+      state.rival.timer = RIVAL_EVERY + random(state) * 20;
+      rivalStep(state);
+    }
+    if (state.coins < PIF_LIMIT && state.time - state.lastSale > PIF_AFTER_SALE) {
+      if ((state.pif += dt) >= PIF_TIME) { state.pif = 0; state.coins++; emit(state, 'pifCoin', {}); }
+    } else state.pif = 0;
+  }
+
+  return {
+    ME, CAT, COST, DECOR, TOWN_STEPS, WELL_TANK, REF_CRUDE, REF_OUT, STATION_CAP, STORAGE_CAP, SNIFF_TIME,
+    create, snapshot, update, actions, act, move, moveTo, travel, drillDone, pumpBarrel, takeCrude, addFuel,
+    goal, along, plotsOf, building, rivalStep
+  };
+})();
+
+</script>
+  <script>
+'use strict';
+
+// Generated Web Audio effects and speech (same approach as game5_under_the_sea)
+const sound = { ctx: null, master: null, muted: false };
+try { sound.muted = localStorage.getItem('oilKid.muted') === '1'; } catch (error) { /* default on */ }
+
+function audioStart() {
+  if (sound.ctx) { if (sound.ctx.state === 'suspended') sound.ctx.resume(); return; }
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  sound.ctx = new AC();
+  sound.master = sound.ctx.createGain();
+  sound.master.gain.value = sound.muted ? 0 : 0.7;
+  sound.master.connect(sound.ctx.destination);
+}
+
+function setMuted(muted) {
+  sound.muted = muted;
+  try { localStorage.setItem('oilKid.muted', muted ? '1' : '0'); } catch (error) { /* not remembered */ }
+  if (sound.master) sound.master.gain.value = muted ? 0 : 0.7;
+  if (muted && speech) speech.cancel();
+}
+
+function tone(freq, duration, type, volume, delay, slideTo) {
+  if (!sound.ctx) return;
+  const ctx = sound.ctx, start = ctx.currentTime + (delay || 0);
+  const osc = ctx.createOscillator(), gain = ctx.createGain();
+  osc.type = type || 'sine';
+  osc.frequency.setValueAtTime(freq, start);
+  if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, start + duration);
+  gain.gain.setValueAtTime(0.0001, start);
+  gain.gain.exponentialRampToValueAtTime(volume || 0.1, start + 0.012);
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+  osc.connect(gain); gain.connect(sound.master);
+  osc.start(start); osc.stop(start + duration + 0.05);
+}
+
+let noiseCache = null;
+function noiseBurst(duration, freq, volume, delay, type) {
+  if (!sound.ctx) return;
+  const ctx = sound.ctx, start = ctx.currentTime + (delay || 0);
+  if (!noiseCache) {
+    noiseCache = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+    const data = noiseCache.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  }
+  const src = ctx.createBufferSource(), filter = ctx.createBiquadFilter(), gain = ctx.createGain();
+  src.buffer = noiseCache;
+  filter.type = type || 'bandpass'; filter.frequency.value = freq; filter.Q.value = 0.8;
+  gain.gain.setValueAtTime(volume, start);
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+  src.connect(filter); filter.connect(gain); gain.connect(sound.master);
+  src.start(start, Math.random()); src.stop(start + duration + 0.05);
+}
+
+const SFX = {
+  step: () => tone(300, 0.06, 'triangle', 0.04, 0, 220),
+  sniff: () => [0, 0.16, 0.32].forEach(d => noiseBurst(0.09, 2400, 0.12, d)),
+  found: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.22, 'triangle', 0.08, i * 0.08)),
+  nothing: () => { tone(392, 0.16, 'sine', 0.07); tone(330, 0.24, 'sine', 0.07, 0.15); },
+  buy: () => [659, 784, 988, 1319].forEach((f, i) => tone(f, 0.2, 'triangle', 0.08, i * 0.07)),
+  build: () => { [0, 0.14, 0.28].forEach(d => { noiseBurst(0.08, 900, 0.25, d); tone(180, 0.08, 'square', 0.05, d); }); [784, 1047, 1319].forEach((f, i) => tone(f, 0.3, 'sine', 0.08, 0.45 + i * 0.08)); },
+  denied: () => { tone(330, 0.15, 'triangle', 0.08); tone(262, 0.25, 'triangle', 0.08, 0.13); },
+  drill: () => { noiseBurst(0.25, 160, 0.12, 0, 'lowpass'); tone(70 + Math.random() * 20, 0.22, 'sawtooth', 0.03); },
+  bonk: () => { tone(160, 0.25, 'sine', 0.22, 0, 70); noiseBurst(0.15, 600, 0.2); },
+  squeak: () => { tone(1400, 0.08, 'sine', 0.07, 0, 1900); tone(1500, 0.1, 'sine', 0.07, 0.1, 2100); },
+  treasure: () => { tone(1320, 0.12, 'sine', 0.09); tone(1760, 0.18, 'sine', 0.08, 0.07); },
+  fossil: () => [523, 659, 784].forEach((f, i) => tone(f, 0.3, 'triangle', 0.08, i * 0.09)),
+  gush: () => { noiseBurst(1.6, 300, 0.35, 0, 'lowpass'); tone(110, 1.2, 'sawtooth', 0.05, 0, 330); [784, 988, 1175, 1568].forEach((f, i) => tone(f, 0.45, 'triangle', 0.08, 0.6 + i * 0.12)); },
+  pumpGood: () => { tone(420, 0.18, 'sine', 0.14, 0, 180); tone(900, 0.07, 'sine', 0.05, 0.1, 1300); },
+  pumpWeak: () => tone(200, 0.12, 'triangle', 0.08, 0, 150),
+  steam: () => noiseBurst(0.8, 3000, 0.14, 0, 'highpass'),
+  barrel: () => [0, 0.12, 0.24, 0.36].forEach((d, i) => tone(130 - i * 8, 0.1, 'triangle', 0.12, d)),
+  honk: () => { tone(330, 0.16, 'square', 0.05); tone(392, 0.16, 'square', 0.04); tone(330, 0.22, 'square', 0.05, 0.22); tone(392, 0.22, 'square', 0.04, 0.22); },
+  deliver: () => { tone(880, 0.12, 'sine', 0.07); tone(1175, 0.18, 'sine', 0.07, 0.1); },
+  coin: () => [988, 1319].forEach((f, i) => tone(f, 0.15, 'square', 0.04, i * 0.09)),
+  sad: () => { tone(440, 0.2, 'sine', 0.06, 0, 330); tone(330, 0.3, 'sine', 0.06, 0.2, 247); },
+  meow: () => { tone(520, 0.35, 'triangle', 0.08, 0, 880); tone(880, 0.3, 'triangle', 0.07, 0.3, 500); },
+  refine: () => noiseBurst(0.3, 500, 0.05),
+  hire: () => [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.25, 'triangle', 0.07, i * 0.06)),
+  click: () => tone(660, 0.05, 'sine', 0.05)
+};
+
+function sfx(name) {
+  if (!sound.ctx || sound.muted || !SFX[name]) return;
+  SFX[name]();
+}
+
+// ===== Voice (Web Speech API): only the important lines =====
+const speech = 'speechSynthesis' in window ? window.speechSynthesis : null;
+let voices = [];
+if (speech) {
+  voices = speech.getVoices();
+  speech.onvoiceschanged = () => { voices = speech.getVoices(); };
+}
+const SPEAKERS = {
+  lili: { pitch: 1.45, rate: 0.98 },
+  minou: { pitch: 1.2, rate: 0.88 }
+};
+const FEMALE_HINTS = ['hortense', 'julie', 'irina', 'amelie', 'audrey', 'marie', 'denise', 'svetlana', 'milena', 'katya', 'female', 'femme', 'женск'];
+
+function voiceFor() {
+  const code = LANGUAGES[lang].speech.toLowerCase();
+  const own = voices.filter(v => (v.lang || '').toLowerCase().replace('_', '-').startsWith(code.slice(0, 2)));
+  if (!own.length) return null;
+  return own.find(v => FEMALE_HINTS.some(h => v.name.toLowerCase().includes(h))) || own.find(v => v.lang.toLowerCase().replace('_', '-') === code) || own[0];
+}
+
+// Calls onEnd when the line is finished (or after a reading delay if speech is unavailable)
+function say(text, speaker, onEnd) {
+  if (!speech || sound.muted) { if (onEnd) setTimeout(onEnd, 2000 + text.length * 45); return; }
+  speech.cancel();
+  const utterance = new SpeechSynthesisUtterance(text);
+  const profile = SPEAKERS[speaker] || SPEAKERS.lili;
+  utterance.lang = LANGUAGES[lang].speech;
+  const voice = voiceFor();
+  if (voice) utterance.voice = voice;
+  utterance.pitch = profile.pitch;
+  utterance.rate = profile.rate;
+  let done = false;
+  const finish = () => { if (!done) { done = true; if (onEnd) onEnd(); } };
+  utterance.onend = finish;
+  utterance.onerror = finish;
+  setTimeout(finish, 4000 + text.length * 90);
+  speech.speak(utterance);
+}
+
+function cancelSpeech() {
+  if (speech) speech.cancel();
+}
+
+</script>
+  <script>
+'use strict';
+
+// Characters, buildings, vehicles and props. Each function draws at the local origin (ground contact point); callers translate/scale.
+const Art = (function () {
+  const OUT = '#1d2f45';
+  const SKIN = '#f7c6a1';
+  const SKIN_SHADE = '#e3a07c';
+  const COLORS = {
+    me: '#ff8a3d', cat: '#9b5de5', gas: '#3fa7f5', diesel: '#ff6fb5', crude: '#2e2522',
+    green: '#4cc552', yellow: '#ffd23f', red: '#ff4d4d', gold: '#ffd34d'
+  };
+  const CAR_COLORS = ['#ff6b6b', '#4dabf7', '#51cf66', '#fcc419', '#20c997', '#ff922b'];
+
+  function shape(ctx, fill, stroke, width) {
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 3; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke(); }
+  }
+  function ell(ctx, x, y, rx, ry, fill, stroke, width, rot) {
+    ctx.beginPath(); ctx.ellipse(x, y, Math.abs(rx), Math.abs(ry), rot || 0, 0, Math.PI * 2); shape(ctx, fill, stroke, width);
+  }
+  function rr(ctx, x, y, w, h, r, fill, stroke, width) {
+    ctx.beginPath(); ctx.roundRect(x, y, w, h, r); shape(ctx, fill, stroke, width);
+  }
+  function poly(ctx, pts, fill, stroke, width, open) {
+    ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
+    if (!open) ctx.closePath();
+    shape(ctx, fill, stroke, width);
+  }
+  function line(ctx, pts, stroke, width) { poly(ctx, pts, null, stroke, width, true); }
+  function curve(ctx, x0, y0, cx, cy, x1, y1, stroke, width) {
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo(cx, cy, x1, y1); shape(ctx, null, stroke, width);
+  }
+  function seeded(seed) {
+    let s = seed >>> 0;
+    return () => { s = (s + 0x6D2B79F5) >>> 0; let r = Math.imul(s ^ (s >>> 15), 1 | s); r ^= r + Math.imul(r ^ (r >>> 7), 61 | r); return ((r ^ (r >>> 14)) >>> 0) / 4294967296; };
+  }
+  const blinking = (time, offset) => ((time + offset) % 4.2) < 0.13;
+  function eye(ctx, x, y, r, time, offset, look) {
+    if (blinking(time, offset || 0)) { line(ctx, [[x - r, y], [x + r, y]], OUT, 2); return; }
+    ell(ctx, x, y, r, r * 1.15, '#fff', OUT, 1.5);
+    ell(ctx, x + (look ?? 0.3) * r, y + 0.1 * r, r * 0.6, r * 0.7, OUT);
+    ell(ctx, x + (look ?? 0.3) * r + r * 0.25, y - r * 0.25, r * 0.2, r * 0.2, '#fff');
+  }
+  function sparkle(ctx, x, y, size, color) {
+    ctx.save(); ctx.translate(x, y);
+    poly(ctx, [[0, -size], [size * 0.22, -size * 0.22], [size, 0], [size * 0.22, size * 0.22], [0, size], [-size * 0.22, size * 0.22], [-size, 0], [-size * 0.22, -size * 0.22]], color || '#fffbe0');
+    ctx.restore();
+  }
+
+  // ===== Lili, the mascot =====
+  function liliHead(ctx, x, y, time, happy) {
+    ell(ctx, x - 15, y + 5, 5, 8, '#8a4b24', OUT, 2, 0.5);
+    ell(ctx, x + 15, y + 5, 5, 8, '#8a4b24', OUT, 2, -0.5);
+    ell(ctx, x - 15, y - 1, 3, 2.4, '#ff5d8f', OUT, 1.5);
+    ell(ctx, x + 15, y - 1, 3, 2.4, '#ff5d8f', OUT, 1.5);
+    ell(ctx, x, y - 1, 15, 14, '#8a4b24', OUT, 2.5);
+    ell(ctx, x, y + 2, 12.5, 11.5, SKIN);
+    eye(ctx, x - 5, y + 1, 2.8, time, 0.3, 0.1);
+    eye(ctx, x + 5, y + 1, 2.8, time, 0.3, 0.1);
+    ell(ctx, x - 9, y + 7, 3, 2, 'rgba(240,110,110,0.5)');
+    ell(ctx, x + 9, y + 7, 3, 2, 'rgba(240,110,110,0.5)');
+    if (happy) { ctx.beginPath(); ctx.arc(x, y + 7, 4, 0, Math.PI); ctx.closePath(); shape(ctx, '#b33a3a', OUT, 1.6); }
+    else curve(ctx, x - 3.5, y + 7.5, x, y + 10.5, x + 3.5, y + 7.5, OUT, 2);
+    // Hard hat
+    ctx.beginPath(); ctx.ellipse(x, y - 7, 15, 12, 0, Math.PI, 0); ctx.closePath(); shape(ctx, '#ffd23f', OUT, 2.5);
+    rr(ctx, x - 18, y - 9, 36, 5, 2.5, '#ffd23f', OUT, 2.2);
+    line(ctx, [[x, y - 18], [x, y - 10]], '#e0a800', 2.5);
+    rr(ctx, x - 4, y - 16, 8, 6, 2, '#fff7c2', OUT, 1.5);
+  }
+
+  function lili(ctx, time, moving, happy) {
+    const step = moving ? Math.sin(time * 12) : 0;
+    const bob = moving ? Math.abs(Math.sin(time * 12)) * 2 : Math.sin(time * 2.2) * 0.8;
+    ctx.save(); ctx.translate(0, -bob);
+    const leg = (x, a, shade) => {
+      ctx.save(); ctx.translate(x, -20); ctx.rotate(a);
+      rr(ctx, -4, 0, 8, 17, 3, shade ? '#2f5fa8' : '#3b74c9', OUT, 2.2);
+      rr(ctx, -5, 14, 12, 6, 3, '#7a4a2a', OUT, 2);
+      ctx.restore();
+    };
+    leg(-4, step * 0.4, true);
+    ctx.save(); ctx.translate(-9, -37); ctx.rotate(-step * 0.5 + 0.25);
+    rr(ctx, -3, 0, 6, 14, 3, '#c43c3c', OUT, 2); ell(ctx, 0, 15, 3.5, 3.5, SKIN_SHADE, OUT, 1.6); ctx.restore();
+    rr(ctx, -11, -41, 22, 22, 7, '#e04848', OUT, 2.5);
+    rr(ctx, -9, -33, 18, 15, 5, '#3b74c9', OUT, 2.2);
+    ell(ctx, -5, -30, 1.8, 1.8, '#ffd23f'); ell(ctx, 5, -30, 1.8, 1.8, '#ffd23f');
+    leg(4, -step * 0.4, false);
+    ctx.save(); ctx.translate(9, -37); ctx.rotate(happy ? -2.6 + Math.sin(time * 10) * 0.3 : step * 0.5 - 0.25);
+    rr(ctx, -3, 0, 6, 14, 3, '#e04848', OUT, 2); ell(ctx, 0, 15, 3.5, 3.5, SKIN, OUT, 1.6); ctx.restore();
+    liliHead(ctx, 0, -53, time, happy);
+    ctx.restore();
+  }
+
+  // ===== Pif, the oil-sniffing dog =====
+  function pif(ctx, time, moving, sniffing) {
+    const step = moving ? Math.sin(time * 14) : 0;
+    const wag = Math.sin(time * (sniffing || moving ? 20 : 8)) * 0.5;
+    ctx.save(); ctx.translate(-14, -16); ctx.rotate(-0.8 + wag);
+    rr(ctx, -2, -12, 4, 13, 2, '#fff', OUT, 2); ctx.restore();
+    [-10, -4, 7, 12].forEach((x, k) => {
+      ctx.save(); ctx.translate(x, -10); ctx.rotate((k % 2 ? 1 : -1) * step * 0.45);
+      rr(ctx, -2.5, 0, 5, 10, 2, k % 2 ? '#fff' : '#e6dfd3', OUT, 1.8); ctx.restore();
+    });
+    ell(ctx, 0, -15, 16, 8, '#fff', OUT, 2.2);
+    ell(ctx, -5, -17, 6, 4, '#b5733f');
+    const hx = 15, hy = sniffing ? -9 + Math.sin(time * 22) * 1.2 : -23;
+    ell(ctx, hx, hy, 9, 8, '#fff', OUT, 2.2);
+    ell(ctx, hx + 8, hy + 3, 5.5, 3.8, '#fff', OUT, 2);
+    ell(ctx, hx + 12.5, hy + 2, 2.4, 2, OUT);
+    eye(ctx, hx + 3, hy - 2, 2.1, time, 1.3, 0.4);
+    ell(ctx, hx - 4, hy, 3.5, 7.5, '#b5733f', OUT, 2, 0.35);
+    if (sniffing) {
+      const p = (time * 3) % 1;
+      ell(ctx, hx + 18 + p * 6, hy - 2 - p * 8, 2 + p * 2, 2 + p * 2, `rgba(255,255,255,${0.8 - p * 0.8})`);
+    }
+  }
+
+  // ===== Madame Minou, the purple cat boss =====
+  function minouHead(ctx, x, y, time) {
+    poly(ctx, [[x - 17, y - 6], [x - 14, y - 26], [x - 3, y - 14]], '#9b5de5', OUT, 2.5);
+    poly(ctx, [[x + 17, y - 6], [x + 14, y - 26], [x + 3, y - 14]], '#9b5de5', OUT, 2.5);
+    poly(ctx, [[x - 14, y - 10], [x - 13, y - 21], [x - 7, y - 14]], '#f7a8d0');
+    poly(ctx, [[x + 14, y - 10], [x + 13, y - 21], [x + 7, y - 14]], '#f7a8d0');
+    ell(ctx, x, y, 19, 16, '#9b5de5', OUT, 2.5);
+    ell(ctx, x, y + 6, 10, 7, '#f3e9ff');
+    eye(ctx, x - 7, y - 2, 3.4, time, 2.1, 0);
+    eye(ctx, x + 7, y - 2, 3.4, time, 2.1, 0);
+    poly(ctx, [[x - 2.5, y + 3], [x + 2.5, y + 3], [x, y + 6]], '#ff6fb5', OUT, 1.2);
+    curve(ctx, x - 4, y + 8, x - 2, y + 10, x, y + 7, OUT, 1.6);
+    curve(ctx, x, y + 7, x + 2, y + 10, x + 4, y + 8, OUT, 1.6);
+    [[-1, 0], [1, 0], [-1, 4], [1, 4]].forEach(([s, dy]) => line(ctx, [[x + s * 9, y + 5 + dy * 0.5], [x + s * 24, y + 2 + dy]], OUT, 1.2));
+    // Tiny purple hard hat with a flower
+    ctx.beginPath(); ctx.ellipse(x, y - 13, 11, 8, 0, Math.PI, 0); ctx.closePath(); shape(ctx, '#c9a0ff', OUT, 2);
+    rr(ctx, x - 13, y - 14, 26, 4, 2, '#c9a0ff', OUT, 1.8);
+    [0, 1, 2, 3, 4].forEach(k => ell(ctx, x + 8 + Math.cos(k * 1.26) * 3, y - 18 + Math.sin(k * 1.26) * 3, 2.2, 2.2, '#ff6fb5'));
+    ell(ctx, x + 8, y - 18, 1.6, 1.6, '#ffd23f');
+  }
+
+  function minou(ctx, time) {
+    rr(ctx, -16, -30, 32, 30, 12, '#9b5de5', OUT, 2.5);
+    for (let k = 0; k < 7; k++) ell(ctx, -12 + k * 4, -26 + Math.sin(k / 6 * Math.PI) * 5, 2.2, 2.2, '#fff', OUT, 1);
+    minouHead(ctx, 0, -46, time);
+  }
+
+  function portrait(ctx, speaker, time) {
+    ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+    ctx.save();
+    ctx.translate(ctx.canvas.width / 2, ctx.canvas.height);
+    ctx.scale(ctx.canvas.width / 70, ctx.canvas.width / 70);
+    if (speaker === 'minou') { ctx.translate(0, 4); minou(ctx, time); }
+    else {
+      rr(ctx, -16, -22, 32, 24, 9, '#e04848', OUT, 2.5);
+      rr(ctx, -10, -14, 20, 16, 5, '#3b74c9', OUT, 2.2);
+      liliHead(ctx, 0, -36, time, true);
+    }
+    ctx.restore();
+  }
+
+  // ===== Workers =====
+  function worker(ctx, time, kind) {
+    const wave = Math.sin(time * 3);
+    rr(ctx, -6, -14, 5, 14, 2, '#3d4a5c', OUT, 1.8);
+    rr(ctx, 1, -14, 5, 14, 2, '#3d4a5c', OUT, 1.8);
+    rr(ctx, -8, -30, 16, 18, 5, kind === 'driver' ? '#2f6fd0' : '#ff9f1c', OUT, 2.2);
+    if (kind !== 'driver') { line(ctx, [[-7, -24], [7, -24]], '#fff27a', 2.5); }
+    ctx.save(); ctx.translate(7, -28); ctx.rotate(-0.4 + wave * 0.25);
+    rr(ctx, -2.5, 0, 5, 11, 2.5, kind === 'driver' ? '#2f6fd0' : '#ff9f1c', OUT, 1.6);
+    if (kind === 'driver') ell(ctx, 0, 13, 3, 3, '#ffd34d', OUT, 1.4);
+    else { line(ctx, [[0, 11], [0, 19]], '#8a95a5', 2.5); ell(ctx, 0, 20, 3, 2.5, null, '#8a95a5', 2); }
+    ctx.restore();
+    ell(ctx, 0, -38, 8, 8, SKIN, OUT, 2);
+    eye(ctx, -3, -38, 1.7, time, 1.7, 0.2);
+    eye(ctx, 3, -38, 1.7, time, 1.7, 0.2);
+    curve(ctx, -2.5, -34, 0, -32, 2.5, -34, OUT, 1.4);
+    if (kind === 'driver') {
+      ctx.beginPath(); ctx.ellipse(0, -42, 8.5, 6, 0, Math.PI, 0); ctx.closePath(); shape(ctx, '#2f6fd0', OUT, 2);
+      rr(ctx, 0, -43, 12, 3.5, 1.5, '#2f6fd0', OUT, 1.6);
+    } else {
+      ctx.beginPath(); ctx.ellipse(0, -42, 9, 7.5, 0, Math.PI, 0); ctx.closePath(); shape(ctx, '#ffd23f', OUT, 2);
+      rr(ctx, -11, -43, 22, 3.5, 1.5, '#ffd23f', OUT, 1.6);
+    }
+  }
+
+  // ===== Buildings =====
+  // phase 0..1 drives the nodding head; headDown is at phase 0.5
+  function pumpJack(ctx, phase, color, sleeping) {
+    const down = (1 - Math.cos(phase * Math.PI * 2)) / 2;
+    const a = sleeping ? 0.22 : 0.3 - 0.6 * down;
+    const ca = phase * Math.PI * 2 - Math.PI * 1.5;
+    const px = 0, py = -56;
+    const rot = (x, y) => ({ x: px + x * Math.cos(a) - y * Math.sin(a), y: py + x * Math.sin(a) + y * Math.cos(a) });
+    rr(ctx, -48, -8, 96, 8, 3, '#8d8f99', OUT, 2.2);
+    rr(ctx, -46, -20, 9, 12, 2, '#6b6f7a', OUT, 2);
+    const head = rot(-41, 14);
+    line(ctx, [[head.x, head.y], [-41.5, -20]], '#c9ced6', 2.5);
+    rr(ctx, 18, -28, 22, 20, 4, '#6b6f7a', OUT, 2.2);
+    const tip = { x: 29 + Math.cos(ca) * 13, y: -20 + Math.sin(ca) * 13 };
+    line(ctx, [[29, -20], [tip.x, tip.y]], OUT, 6);
+    line(ctx, [[29, -20], [tip.x, tip.y]], color, 3.5);
+    ell(ctx, tip.x, tip.y, 7, 7, '#5a5d66', OUT, 2);
+    line(ctx, [[-14, -8], [0, -56], [14, -8]], '#4a4f5c', 4.5);
+    line(ctx, [[-8, -30], [8, -30]], '#4a4f5c', 3);
+    const end = rot(30, 0);
+    line(ctx, [[end.x, end.y], [tip.x, tip.y]], '#4a4f5c', 3);
+    ctx.save(); ctx.translate(px, py); ctx.rotate(a);
+    rr(ctx, -36, -4, 68, 8, 3, color, OUT, 2.2);
+    ctx.beginPath(); ctx.moveTo(-34, -8); ctx.quadraticCurveTo(-50, -7, -47, 14); ctx.lineTo(-37, 14); ctx.quadraticCurveTo(-38, 2, -30, -3); ctx.closePath();
+    shape(ctx, color, OUT, 2.2);
+    ctx.restore();
+    ell(ctx, px, py, 3.5, 3.5, '#fff', OUT, 1.8);
+  }
+
+  function refinery(ctx, time, color, working) {
+    rr(ctx, -50, -8, 100, 8, 3, '#8d8f99', OUT, 2.2);
+    // Chimney with a little flame
+    rr(ctx, -46, -86, 7, 80, 2, '#c9ced6', OUT, 2);
+    rr(ctx, -46, -76, 7, 5, 1, color);
+    if (working) {
+      const f = 1 + Math.sin(time * 18) * 0.15;
+      ctx.save(); ctx.translate(-42.5, -86); ctx.scale(f, f);
+      ctx.beginPath(); ctx.moveTo(0, -14); ctx.quadraticCurveTo(7, -4, 4, 0); ctx.lineTo(-4, 0); ctx.quadraticCurveTo(-7, -4, 0, -14);
+      shape(ctx, '#ffb02e', OUT, 1.5); ell(ctx, 0, -3, 2, 3.5, '#fff1a8');
+      ctx.restore();
+    }
+    // Towers
+    const tower = (x, w, h) => {
+      rr(ctx, x - w / 2, -8 - h, w, h, w / 2.4, '#eef1f4', OUT, 2.5);
+      [0.25, 0.55].forEach(k => rr(ctx, x - w / 2 + 1.5, -8 - h * (1 - k), w - 3, 4, 1.5, color));
+      line(ctx, [[x + w / 2 - 3, -10], [x + w / 2 - 3, -6 - h]], '#9aa3ad', 1.5);
+    };
+    tower(-26, 18, 72);
+    tower(-4, 15, 56);
+    line(ctx, [[-17, -40], [-12, -40]], '#9aa3ad', 3);
+    line(ctx, [[4, -30], [14, -30]], '#9aa3ad', 3);
+    // Round tank
+    rr(ctx, 16, -14, 4, 8, 1, '#9aa3ad', OUT, 1.5);
+    rr(ctx, 36, -14, 4, 8, 1, '#9aa3ad', OUT, 1.5);
+    ell(ctx, 28, -30, 19, 18, '#eef1f4');
+    ctx.save(); ctx.beginPath(); ctx.ellipse(28, -30, 19, 18, 0, 0, Math.PI * 2); ctx.clip();
+    ctx.fillStyle = color; ctx.fillRect(8, -34, 40, 8); ctx.restore();
+    ell(ctx, 28, -30, 19, 18, null, OUT, 2.5);
+    ell(ctx, 22, -38, 5, 3, 'rgba(255,255,255,0.8)');
+    if (working) for (let k = 0; k < 3; k++) {
+      const p = (time * 0.5 + k / 3) % 1;
+      ell(ctx, -26 + p * 10, -84 - p * 30, 4 + p * 6, 4 + p * 6, `rgba(255,255,255,${0.7 * (1 - p)})`);
+    }
+  }
+
+  function station(ctx, time, color, shop) {
+    rr(ctx, -52, -8, 104, 8, 3, '#8d8f99', OUT, 2.2);
+    rr(ctx, 8, -48, 40, 40, 4, '#fff6e0', OUT, 2.2);
+    rr(ctx, 4, -54, 48, 9, 3, color, OUT, 2);
+    rr(ctx, 13, -40, 14, 12, 2, '#9fd8f5', OUT, 1.8);
+    rr(ctx, 31, -36, 11, 28, 2, '#c48a52', OUT, 1.8);
+    rr(ctx, -42, -60, 5, 52, 2, '#d8dde3', OUT, 1.6);
+    rr(ctx, -8, -60, 5, 52, 2, '#d8dde3', OUT, 1.6);
+    const pump = (x, c) => {
+      rr(ctx, x - 6, -32, 12, 24, 3, c, OUT, 2);
+      rr(ctx, x - 4, -29, 8, 6, 1.5, '#fff', OUT, 1.2);
+      curve(ctx, x + 6, -20, x + 10, -14, x + 7, -10, OUT, 1.8);
+    };
+    pump(-30, COLORS.gas);
+    pump(-16, COLORS.diesel);
+    rr(ctx, -52, -72, 60, 13, 4, '#fff', OUT, 2.5);
+    rr(ctx, -52, -66, 60, 4, 0, color);
+    ell(ctx, -22, -66, 7, 7, '#fff', OUT, 2);
+    drop(ctx, 3.2, COLORS.crude, -22, -65);
+    if (shop) {
+      line(ctx, [[28, -54], [28, -66]], '#6b6f7a', 2);
+      iceCream(ctx, time, 28, -66, 1);
+    }
+  }
+
+  function iceCream(ctx, time, x, y, s) {
+    ctx.save(); ctx.translate(x, y + Math.sin(time * 3) * 1.2); ctx.scale(s, s);
+    poly(ctx, [[-6, -6], [6, -6], [0, 10]], '#e0a45a', OUT, 1.8);
+    ell(ctx, -3, -9, 5, 5, '#ff9ec7', OUT, 1.8);
+    ell(ctx, 3, -10, 5, 5, '#fff3c4', OUT, 1.8);
+    ell(ctx, 0, -15, 4.5, 4.5, '#8fd3f4', OUT, 1.8);
+    ell(ctx, 1, -20, 1.6, 1.6, COLORS.red);
+    ctx.restore();
+  }
+
+  function barrelRow(ctx, count, cap, size) {
+    const s = size || 8;
+    for (let k = 0; k < cap; k++) {
+      const x = (k - (cap - 1) / 2) * (s + 2);
+      if (k < count) { rr(ctx, x - s / 2, -s * 1.3, s, s * 1.3, 2, '#3a2f2a', OUT, 1.5); line(ctx, [[x - s / 2, -s * 0.65], [x + s / 2, -s * 0.65]], '#c98b4a', 1.5); }
+      else rr(ctx, x - s / 2, -s * 1.3, s, s * 1.3, 2, 'rgba(255,255,255,0.55)', 'rgba(29,47,69,0.45)', 1.2);
+    }
+  }
+
+  function gauge(ctx, value01, color, w, h) {
+    rr(ctx, -w / 2, -h, w, h, w / 2.5, 'rgba(255,255,255,0.85)', OUT, 1.6);
+    const v = Math.max(0, Math.min(1, value01));
+    if (v > 0) {
+      ctx.save(); ctx.beginPath(); ctx.roundRect(-w / 2, -h, w, h, w / 2.5); ctx.clip();
+      ctx.fillStyle = color; ctx.fillRect(-w / 2, -h * v, w, h * v); ctx.restore();
+      rr(ctx, -w / 2, -h, w, h, w / 2.5, null, OUT, 1.6);
+    }
+  }
+
+  // Traffic light status: 'green', 'yellow' or 'red'
+  function lamp(ctx, status, time, r) {
+    const size = r || 6;
+    const pulse = status === 'red' ? 0.6 + Math.sin(time * 8) * 0.4 : 1;
+    line(ctx, [[0, 0], [0, -size * 2]], '#6b6f7a', 2);
+    ctx.save(); ctx.globalAlpha = 0.35 * pulse;
+    ell(ctx, 0, -size * 2.6, size * 2, size * 2, COLORS[status]);
+    ctx.restore();
+    ell(ctx, 0, -size * 2.6, size, size, COLORS[status], OUT, 1.8);
+    ell(ctx, -size * 0.3, -size * 2.9, size * 0.3, size * 0.3, 'rgba(255,255,255,0.8)');
+  }
+
+  // ===== Vehicles (facing right) =====
+  function wheel(ctx, x, r, spin) {
+    ell(ctx, x, -r, r, r, '#2c2f36', OUT, 2);
+    ell(ctx, x, -r, r * 0.45, r * 0.45, '#c9ced6');
+    line(ctx, [[x + Math.cos(spin) * r * 0.45, -r + Math.sin(spin) * r * 0.45], [x - Math.cos(spin) * r * 0.45, -r - Math.sin(spin) * r * 0.45]], OUT, 1.4);
+  }
+
+  function truck(ctx, kind, color, time, moving, loaded) {
+    const spin = moving ? time * 12 : 0;
+    const bump = moving ? Math.abs(Math.sin(time * 14)) * 0.8 : 0;
+    ctx.save(); ctx.translate(0, -bump);
+    rr(ctx, -32, -14, 62, 6, 2, '#4a4f5c', OUT, 2);
+    if (kind === 'crude') {
+      rr(ctx, -32, -33, 40, 20, 10, '#3a2f2a', OUT, 2.5);
+      ell(ctx, -22, -28, 6, 2.5, 'rgba(255,255,255,0.25)');
+      drop(ctx, 4, loaded ? '#ffd34d' : '#8a7f78', -12, -22);
+    } else {
+      rr(ctx, -32, -33, 40, 20, 10, '#f4f6f8', OUT, 2.5);
+      rr(ctx, -27, -27, 13, 8, 3, loaded ? COLORS.gas : '#cfe7fb', OUT, 1.4);
+      rr(ctx, -11, -27, 13, 8, 3, loaded ? COLORS.diesel : '#ffd8ec', OUT, 1.4);
+    }
+    poly(ctx, [[10, -12], [10, -36], [22, -36], [31, -24], [31, -12]], color, OUT, 2.5);
+    poly(ctx, [[13, -32], [21, -32], [27, -24], [13, -24]], '#bfe6fa', OUT, 1.6);
+    ell(ctx, 17, -27, 3.2, 3.2, SKIN, OUT, 1.2);
+    ell(ctx, 30, -17, 2, 2, '#fff27a', OUT, 1);
+    ctx.restore();
+    wheel(ctx, -22, 6, spin); wheel(ctx, -8, 6, spin); wheel(ctx, 21, 6, spin);
+  }
+
+  function face(ctx, x, y, time, mood, offset) {
+    eye(ctx, x - 3.5, y, 2.4, time, offset, 0.4);
+    eye(ctx, x + 3.5, y, 2.4, time, offset, 0.4);
+    if (mood === 'sad') curve(ctx, x - 3, y + 7, x, y + 4, x + 3, y + 7, OUT, 1.6);
+    else if (mood === 'happy') { ctx.beginPath(); ctx.arc(x, y + 4.5, 3, 0, Math.PI); ctx.closePath(); shape(ctx, '#b33a3a', OUT, 1.2); }
+    else curve(ctx, x - 3, y + 5, x, y + 7, x + 3, y + 5, OUT, 1.6);
+  }
+
+  function car(ctx, colorIndex, time, moving, mood) {
+    const color = CAR_COLORS[colorIndex % CAR_COLORS.length];
+    const spin = moving ? time * 14 : 0;
+    const bump = moving ? Math.abs(Math.sin(time * 16)) * 0.7 : 0;
+    ctx.save(); ctx.translate(0, -bump);
+    ctx.beginPath(); ctx.moveTo(-13, -16); ctx.quadraticCurveTo(-9, -30, 3, -30); ctx.quadraticCurveTo(13, -30, 15, -16); ctx.closePath();
+    shape(ctx, color, OUT, 2.5);
+    ctx.beginPath(); ctx.moveTo(-9, -17); ctx.quadraticCurveTo(-6, -26, 3, -26); ctx.quadraticCurveTo(11, -26, 12, -17); ctx.closePath();
+    shape(ctx, '#e6f6ff', OUT, 1.5);
+    face(ctx, 3, -22, time, mood, colorIndex * 0.7);
+    rr(ctx, -22, -18, 44, 11, 5, color, OUT, 2.5);
+    ell(ctx, 20, -13, 2, 2, '#fff27a', OUT, 1);
+    ctx.restore();
+    wheel(ctx, -12, 5.5, spin); wheel(ctx, 12, 5.5, spin);
+  }
+
+  function lorry(ctx, colorIndex, time, moving, mood) {
+    const color = CAR_COLORS[colorIndex % CAR_COLORS.length];
+    const spin = moving ? time * 12 : 0;
+    const bump = moving ? Math.abs(Math.sin(time * 13)) * 0.8 : 0;
+    ctx.save(); ctx.translate(0, -bump);
+    rr(ctx, -30, -40, 38, 30, 4, '#f1ece0', OUT, 2.5);
+    rr(ctx, -30, -40, 38, 7, 3, color, OUT, 2);
+    rr(ctx, 8, -32, 20, 22, 5, color, OUT, 2.5);
+    rr(ctx, 12, -29, 13, 10, 3, '#e6f6ff', OUT, 1.5);
+    face(ctx, 18.5, -25, time, mood, colorIndex * 0.9);
+    ctx.restore();
+    wheel(ctx, -20, 6, spin); wheel(ctx, -6, 6, spin); wheel(ctx, 19, 6, spin);
+  }
+
+  // ===== Small props =====
+  function drop(ctx, r, color, x, y) {
+    ctx.save(); ctx.translate(x || 0, y || 0);
+    ctx.beginPath(); ctx.moveTo(0, -r * 1.6);
+    ctx.bezierCurveTo(r * 0.4, -r * 0.9, r, -r * 0.3, r, r * 0.25);
+    ctx.arc(0, r * 0.25, r, 0, Math.PI);
+    ctx.bezierCurveTo(-r, -r * 0.3, -r * 0.4, -r * 0.9, 0, -r * 1.6);
+    shape(ctx, color || COLORS.crude, OUT, Math.max(1, r * 0.25));
+    ell(ctx, -r * 0.35, -r * 0.05, r * 0.22, r * 0.38, 'rgba(255,255,255,0.7)', null, 0, -0.4);
+    ctx.restore();
+  }
+
+  function coin(ctx, r) {
+    ell(ctx, 0, 0, r, r, '#ffd34d', OUT, Math.max(1.2, r * 0.18));
+    ell(ctx, 0, 0, r * 0.62, r * 0.62, null, '#e2a52b', Math.max(1, r * 0.14));
+    ell(ctx, -r * 0.35, -r * 0.35, r * 0.2, r * 0.2, '#fff7c2');
+  }
+
+  function flag(ctx, color, time) {
+    line(ctx, [[0, 0], [0, -26]], '#6b4a2b', 2.5);
+    const w = Math.sin(time * 5) * 2;
+    ctx.beginPath(); ctx.moveTo(0, -26); ctx.quadraticCurveTo(8, -24 + w, 15, -21); ctx.quadraticCurveTo(8, -18 - w, 0, -15); ctx.closePath();
+    shape(ctx, color, OUT, 1.8);
+  }
+
+  function tree(ctx, size, tint) {
+    const s = size || 1;
+    rr(ctx, -3 * s, -12 * s, 6 * s, 12 * s, 2, '#8a5a35', OUT, 1.8);
+    ell(ctx, 0, -22 * s, 12 * s, 12 * s, tint || '#3fae5a', OUT, 2);
+    ell(ctx, -6 * s, -16 * s, 7 * s, 6 * s, tint || '#3fae5a', OUT, 2);
+    ell(ctx, 6 * s, -17 * s, 7 * s, 6 * s, tint || '#3fae5a', OUT, 2);
+    ell(ctx, -3 * s, -26 * s, 4 * s, 3 * s, 'rgba(255,255,255,0.3)');
+  }
+
+  function house(ctx, wall, roof) {
+    rr(ctx, -12, -18, 24, 18, 2, wall, OUT, 2);
+    poly(ctx, [[-15, -17], [0, -30], [15, -17]], roof, OUT, 2);
+    rr(ctx, -8, -13, 6, 6, 1, '#9fd8f5', OUT, 1.3);
+    rr(ctx, 2, -11, 6, 11, 1, '#c48a52', OUT, 1.3);
+  }
+
+  function cactus(ctx) {
+    rr(ctx, -3.5, -22, 7, 22, 3.5, '#5fb85a', OUT, 2);
+    rr(ctx, -11, -16, 5, 9, 2.5, '#5fb85a', OUT, 1.8);
+    rr(ctx, 6, -19, 5, 9, 2.5, '#5fb85a', OUT, 1.8);
+    line(ctx, [[-6, -9], [-3.5, -9]], OUT, 1.8);
+    line(ctx, [[6, -12], [3.5, -12]], OUT, 1.8);
+  }
+
+  function flower(ctx, color) {
+    line(ctx, [[0, 0], [0, -6]], '#3f8f3f', 1.5);
+    for (let k = 0; k < 5; k++) ell(ctx, Math.cos(k * 1.26) * 2.4, -7 + Math.sin(k * 1.26) * 2.4, 1.8, 1.8, color);
+    ell(ctx, 0, -7, 1.3, 1.3, '#ffd23f');
+  }
+
+  function duck(ctx, time) {
+    const bob = Math.sin(time * 2) * 1;
+    ctx.save(); ctx.translate(0, bob);
+    ell(ctx, 0, -5, 9, 6, '#ffe066', OUT, 1.8);
+    ell(ctx, 6, -12, 5, 5, '#ffe066', OUT, 1.8);
+    poly(ctx, [[10, -12], [15, -11], [10, -9]], '#ff9f1c', OUT, 1.2);
+    ell(ctx, 7, -13, 1.1, 1.1, OUT);
+    ctx.restore();
+  }
+
+  function arrow(ctx, time, color) {
+    const y = -Math.abs(Math.sin(time * 4)) * 10;
+    ctx.save(); ctx.translate(0, y);
+    poly(ctx, [[-9, -34], [9, -34], [9, -18], [17, -18], [0, 0], [-17, -18], [-9, -18]], color || '#ffd23f', OUT, 3);
+    ctx.restore();
+  }
+
+  function bubble(ctx, w, h) {
+    rr(ctx, -w / 2, -h - 8, w, h, h / 2.2, '#fff', OUT, 2);
+    poly(ctx, [[-5, -9], [5, -9], [0, 0]], '#fff', OUT, 2);
+    rr(ctx, -6, -11, 12, 4, 0, '#fff');
+  }
+
+  function zzz(ctx, time) {
+    ctx.save();
+    ctx.font = 'bold 14px Trebuchet MS, sans-serif';
+    ctx.fillStyle = '#fff'; ctx.strokeStyle = OUT; ctx.lineWidth = 3; ctx.lineJoin = 'round';
+    for (let k = 0; k < 3; k++) {
+      const p = (time * 0.5 + k / 3) % 1;
+      ctx.globalAlpha = 1 - p;
+      const x = p * 14, y = -p * 26, s = 0.7 + p * 0.6;
+      ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+      ctx.strokeText('z', 0, 0); ctx.fillText('z', 0, 0); ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  // ===== Drilling mini-game =====
+  function derrick(ctx, time, spinning) {
+    rr(ctx, -34, -8, 68, 8, 3, '#8d8f99', OUT, 2.2);
+    line(ctx, [[-26, -8], [-6, -110]], '#d9534f', 4.5);
+    line(ctx, [[26, -8], [6, -110]], '#d9534f', 4.5);
+    for (let k = 1; k < 6; k++) {
+      const y = -8 - k * 18, half = 26 - k * 3.6;
+      line(ctx, [[-half, y], [half, y]], '#d9534f', 2.5);
+      line(ctx, [[-half - 3.6, y + 18], [half, y]], '#e98580', 1.6);
+    }
+    rr(ctx, -10, -118, 20, 9, 3, '#6b6f7a', OUT, 2);
+    ell(ctx, 0, -113, 4, 4, '#ffd34d', OUT, 1.5);
+    rr(ctx, 14, -26, 14, 18, 3, '#ffd23f', OUT, 2);
+    if (spinning) ell(ctx, 21, -30 - ((time * 2) % 1) * 12, 3, 3, 'rgba(255,255,255,0.7)');
+  }
+
+  function drillBit(ctx, time, stunned) {
+    const t = time * (stunned ? 0 : 14);
+    rr(ctx, -9, -16, 18, 10, 3, '#8a95a5', OUT, 2.2);
+    ctx.beginPath(); ctx.moveTo(-11, -6); ctx.lineTo(11, -6); ctx.lineTo(0, 20); ctx.closePath();
+    shape(ctx, '#c9ced6', OUT, 2.5);
+    ctx.save(); ctx.beginPath(); ctx.moveTo(-11, -6); ctx.lineTo(11, -6); ctx.lineTo(0, 20); ctx.closePath(); ctx.clip();
+    for (let k = -2; k < 5; k++) {
+      const y = -6 + ((k * 7 + t * 3) % 35 + 35) % 35 - 7;
+      line(ctx, [[-12, y], [12, y + 6]], '#8a95a5', 2.5);
+    }
+    ctx.restore();
+    if (stunned) for (let k = 0; k < 3; k++) sparkle(ctx, Math.cos(time * 6 + k * 2.1) * 18, -20 + Math.sin(time * 6 + k * 2.1) * 6, 4, '#ffd23f');
+  }
+
+  function rock(ctx, r, seed, wobble) {
+    const rand = seeded(seed);
+    const pts = [];
+    for (let k = 0; k < 9; k++) {
+      const a = k / 9 * Math.PI * 2, d = r * (0.82 + rand() * 0.22);
+      pts.push([Math.cos(a) * d + (wobble || 0), Math.sin(a) * d * 0.85]);
+    }
+    poly(ctx, pts, '#9aa3ad', OUT, 3);
+    ell(ctx, -r * 0.3 + (wobble || 0), -r * 0.3, r * 0.3, r * 0.18, 'rgba(255,255,255,0.45)', null, 0, -0.4);
+    ell(ctx, r * 0.25, r * 0.2, r * 0.14, r * 0.1, '#7d8792');
+  }
+
+  function mole(ctx, time, awake) {
+    ell(ctx, 0, 0, 22, 14, '#7a5236', OUT, 2.5);
+    ell(ctx, 18, -2, 8, 7, '#7a5236', OUT, 2);
+    ell(ctx, 25, -2, 3.5, 3, '#ff8fab', OUT, 1.5);
+    [-12, 8].forEach(x => ell(ctx, x, 12, 6, 3, '#ffb3c6', OUT, 1.5));
+    if (awake) { eye(ctx, 14, -6, 2.6, time, 0, 0.6); eye(ctx, 20, -6, 2.2, time, 0, 0.6); }
+    else { curve(ctx, 11, -6, 14, -3, 17, -6, OUT, 1.6); }
+  }
+
+  function bone(ctx) {
+    ctx.save(); ctx.rotate(-0.3);
+    rr(ctx, -14, -3.5, 28, 7, 3, '#fbf3df', OUT, 2);
+    [[-14, -4], [-14, 4], [14, -4], [14, 4]].forEach(([x, y]) => ell(ctx, x, y, 5, 5, '#fbf3df', OUT, 2));
+    rr(ctx, -13, -3, 26, 6, 3, '#fbf3df');
+    ctx.restore();
+  }
+
+  // ===== Pumping mini-game =====
+  function barrel(ctx, fill01, time) {
+    rr(ctx, -34, -96, 68, 96, 12, '#c98b4a', OUT, 3.5);
+    ctx.save(); ctx.beginPath(); ctx.roundRect(-34, -96, 68, 96, 12); ctx.clip();
+    const level = -6 - fill01 * 84;
+    ctx.fillStyle = COLORS.crude;
+    ctx.beginPath(); ctx.moveTo(-40, 0);
+    for (let x = -40; x <= 40; x += 8) ctx.lineTo(x, level + Math.sin(x * 0.2 + time * 6) * 2.5 * (fill01 > 0 ? 1 : 0));
+    ctx.lineTo(40, 0); ctx.closePath(); ctx.fill();
+    ctx.restore();
+    rr(ctx, -34, -96, 68, 96, 12, null, OUT, 3.5);
+    [-72, -24].forEach(y => rr(ctx, -36, y, 72, 7, 3, '#8a95a5', OUT, 2));
+    ell(ctx, -20, -86, 5, 3, 'rgba(255,255,255,0.4)');
+  }
+
+  // ===== Robots, new buildings, decorations =====
+  function robot(ctx, time, broken) {
+    const bob = broken ? 0 : Math.sin(time * 4) * 1.2;
+    ctx.save(); ctx.translate(0, -bob);
+    rr(ctx, -7, -11, 5, 11, 2, '#9aa3ad', OUT, 1.6);
+    rr(ctx, 2, -11, 5, 11, 2, '#9aa3ad', OUT, 1.6);
+    const wave = broken ? 0.8 : Math.sin(time * 6) * 0.4;
+    line(ctx, [[-10, -24], [-17, -16 + wave * 6]], OUT, 5); line(ctx, [[-10, -24], [-17, -16 + wave * 6]], '#9aa3ad', 3);
+    line(ctx, [[10, -24], [17, -30 - wave * 6]], OUT, 5); line(ctx, [[10, -24], [17, -30 - wave * 6]], '#9aa3ad', 3);
+    rr(ctx, -10, -29, 20, 19, 5, '#c9ced6', OUT, 2.2);
+    ell(ctx, 0, -20, 3.5, 3.5, broken ? COLORS.red : COLORS.green, OUT, 1.4);
+    rr(ctx, -9, -43, 18, 14, 5, '#e3e7ec', OUT, 2.2);
+    if (broken) {
+      [-4, 4].forEach(x => { line(ctx, [[x - 2, -38], [x + 2, -34]], OUT, 1.6); line(ctx, [[x + 2, -38], [x - 2, -34]], OUT, 1.6); });
+    } else {
+      ell(ctx, -4, -36, 2.2, 2.8, COLORS.gas); ell(ctx, 4, -36, 2.2, 2.8, COLORS.gas);
+      curve(ctx, -3, -32, 0, -30.5, 3, -32, OUT, 1.2);
+    }
+    line(ctx, [[0, -43], [0, -48]], OUT, 1.6);
+    ell(ctx, 0, -49.5, 2.4, 2.4, broken ? COLORS.red : (Math.sin(time * 5) > 0 ? COLORS.yellow : '#fff7c2'), OUT, 1.2);
+    ctx.restore();
+    if (broken) for (let k = 0; k < 3; k++) {
+      const p = (time * 0.7 + k / 3) % 1;
+      ell(ctx, 6 + p * 8, -50 - p * 22, 3 + p * 5, 3 + p * 5, `rgba(90,90,100,${0.6 * (1 - p)})`);
+    }
+  }
+
+  function booboo(ctx, time) {
+    const s = 1 + Math.sin(time * 8) * 0.12;
+    ctx.save(); ctx.scale(s, s);
+    ell(ctx, 0, 0, 11, 11, COLORS.red, OUT, 2.5);
+    rr(ctx, -2, -7, 4, 9, 2, '#fff');
+    ell(ctx, 0, 5, 2, 2, '#fff');
+    ctx.restore();
+  }
+
+  function gear(ctx, x, y, r, angle, color) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(angle);
+    ctx.beginPath();
+    for (let k = 0; k < 16; k++) {
+      const a = k / 16 * Math.PI * 2, d = k % 2 ? r : r * 1.28;
+      ctx.lineTo(Math.cos(a) * d, Math.sin(a) * d);
+    }
+    ctx.closePath(); shape(ctx, color, OUT, 2);
+    ell(ctx, 0, 0, r * 0.4, r * 0.4, '#fff', OUT, 1.6);
+    ctx.restore();
+  }
+
+  function storageTank(ctx, fill01, color) {
+    rr(ctx, -44, -8, 88, 8, 3, '#8d8f99', OUT, 2.2);
+    rr(ctx, -36, -62, 72, 55, 10, '#eef1f4', OUT, 2.5);
+    ell(ctx, 0, -62, 36, 9, '#f8fafc', OUT, 2.5);
+    rr(ctx, -36, -42, 72, 8, 2, color);
+    rr(ctx, -36, -42, 72, 8, 2, null, OUT, 1.5);
+    rr(ctx, -26, -56, 12, 44, 5, '#fff', OUT, 2);
+    const v = Math.max(0, Math.min(1, fill01));
+    if (v > 0) rr(ctx, -24, -14 - 40 * v, 8, 40 * v, 3, COLORS.crude);
+    line(ctx, [[24, -60], [24, -10]], '#9aa3ad', 2); line(ctx, [[31, -60], [31, -10]], '#9aa3ad', 2);
+    for (let y = -54; y < -10; y += 8) line(ctx, [[24, y], [31, y]], '#9aa3ad', 1.5);
+    drop(ctx, 6, COLORS.crude, 4, -22);
+  }
+
+  function factory(ctx, time, color) {
+    rr(ctx, -50, -8, 100, 8, 3, '#8d8f99', OUT, 2.2);
+    rr(ctx, 30, -84, 10, 50, 2, '#c9ced6', OUT, 2);
+    rr(ctx, 30, -76, 10, 5, 1, color);
+    for (let k = 0; k < 3; k++) {
+      const p = (time * 0.5 + k / 3) % 1;
+      ell(ctx, 35 + p * 8, -88 - p * 22, 4 + p * 5, 4 + p * 5, `rgba(255,255,255,${0.7 * (1 - p)})`);
+    }
+    rr(ctx, -44, -46, 88, 40, 3, '#f1ece0', OUT, 2.5);
+    poly(ctx, [[-46, -46], [-46, -62], [-22, -46], [-22, -62], [2, -46], [2, -62], [26, -46], [46, -46]], color, OUT, 2.5);
+    rr(ctx, -36, -36, 22, 16, 3, '#bfe6fa', OUT, 2);
+    ctx.save(); ctx.translate(-25, -22); ctx.scale(0.45, 0.45); robot(ctx, time, false); ctx.restore();
+    rr(ctx, 4, -32, 16, 24, 2, '#c48a52', OUT, 2);
+    gear(ctx, 32, -26, 8, time * 1.5, COLORS.yellow);
+  }
+
+  function rowboat(ctx, color) {
+    ctx.beginPath(); ctx.moveTo(-22, -10); ctx.lineTo(22, -10); ctx.quadraticCurveTo(18, 2, 0, 3); ctx.quadraticCurveTo(-18, 2, -22, -10);
+    shape(ctx, color || '#c98b4a', OUT, 2.5);
+    line(ctx, [[-18, -7], [18, -7]], 'rgba(255,255,255,0.5)', 2);
+  }
+
+  function boat(ctx, color, time, loaded) {
+    const bob = Math.sin(time * 3) * 1.5;
+    ctx.save(); ctx.translate(0, bob);
+    ell(ctx, 0, 0, 34, 6, 'rgba(255,255,255,0.6)');
+    ctx.beginPath(); ctx.moveTo(-30, -16); ctx.lineTo(32, -16); ctx.quadraticCurveTo(26, 0, 0, 0); ctx.quadraticCurveTo(-26, 0, -30, -16);
+    shape(ctx, '#fff', OUT, 2.5);
+    rr(ctx, -30, -16, 62, 5, 2, color, OUT, 1.5);
+    rr(ctx, 6, -32, 18, 17, 3, color, OUT, 2);
+    rr(ctx, 10, -29, 10, 7, 2, '#bfe6fa', OUT, 1.4);
+    if (loaded) { rr(ctx, -22, -28, 10, 13, 2, COLORS.crude, OUT, 1.6); rr(ctx, -10, -28, 10, 13, 2, COLORS.crude, OUT, 1.6); }
+    ctx.restore();
+  }
+
+  function rig(ctx, phase, color, sleeping, time) {
+    const bob = Math.sin(time * 1.5) * 1.2;
+    ell(ctx, 0, 2, 54, 8, 'rgba(255,255,255,0.45)');
+    ctx.save(); ctx.translate(0, bob);
+    [-36, -12, 12, 36].forEach(x => rr(ctx, x - 3, -6, 6, 12, 2, '#6b6f7a', OUT, 1.5));
+    rr(ctx, -50, -14, 100, 10, 3, '#c98b4a', OUT, 2.5);
+    ell(ctx, 44, -20, 7, 7, null, '#ff4d4d', 4);
+    ctx.translate(-4, -10); ctx.scale(0.85, 0.85);
+    pumpJack(ctx, phase, color, sleeping);
+    ctx.restore();
+  }
+
+  function decor(ctx, kind, time) {
+    if (kind === 'flowers') {
+      ell(ctx, 0, -6, 34, 10, '#9b6a3f', OUT, 2);
+      const colors = ['#ff6fb5', '#ffd23f', '#fff', '#b197fc', '#ff922b'];
+      for (let k = 0; k < 9; k++) { ctx.save(); ctx.translate(-26 + k * 6.5, -6 + (k % 2) * 4); ctx.scale(1.4, 1.4); flower(ctx, colors[k % 5]); ctx.restore(); }
+    } else if (kind === 'tree') {
+      ctx.save(); ctx.scale(1.8, 1.8); tree(ctx, 1, '#3fae5a'); ctx.restore();
+      [[-10, -44], [8, -50], [2, -36], [14, -38]].forEach(([x, y]) => ell(ctx, x, y, 3, 3, COLORS.red, OUT, 1.2));
+    } else if (kind === 'playground') {
+      line(ctx, [[-36, 0], [-30, -44], [-24, 0]], '#d9534f', 3.5);
+      line(ctx, [[-4, 0], [2, -44], [8, 0]], '#d9534f', 3.5);
+      line(ctx, [[-30, -44], [2, -44]], '#d9534f', 4);
+      const swing = Math.sin(time * 2.4) * 0.5;
+      ctx.save(); ctx.translate(-14, -44); ctx.rotate(swing);
+      line(ctx, [[-4, 0], [-4, 30]], OUT, 1.5); line(ctx, [[4, 0], [4, 30]], OUT, 1.5);
+      rr(ctx, -7, 29, 14, 4, 2, COLORS.yellow, OUT, 1.5);
+      ctx.restore();
+      line(ctx, [[22, 0], [22, -36]], '#4dabf7', 3); line(ctx, [[30, 0], [30, -36]], '#4dabf7', 3);
+      for (let y = -30; y < 0; y += 7) line(ctx, [[22, y], [30, y]], '#4dabf7', 2);
+      ctx.beginPath(); ctx.moveTo(30, -36); ctx.quadraticCurveTo(44, -30, 50, 0); shape(ctx, null, OUT, 7);
+      ctx.beginPath(); ctx.moveTo(30, -36); ctx.quadraticCurveTo(44, -30, 50, 0); shape(ctx, null, COLORS.yellow, 4);
+    } else if (kind === 'fountain') {
+      ell(ctx, 0, -8, 40, 12, '#c9ced6', OUT, 2.5);
+      ell(ctx, 0, -10, 32, 8, '#79cdf0');
+      rr(ctx, -5, -38, 10, 30, 3, '#e3e7ec', OUT, 2);
+      ell(ctx, 0, -38, 14, 5, '#e3e7ec', OUT, 2);
+      [-1, 1].forEach(s => {
+        ctx.beginPath(); ctx.moveTo(0, -42); ctx.quadraticCurveTo(s * 18, -62, s * 24, -14);
+        shape(ctx, null, 'rgba(121,205,240,0.9)', 3);
+      });
+      for (let k = 0; k < 6; k++) {
+        const p = (time * 1.2 + k / 6) % 1, s = k % 2 ? 1 : -1;
+        ell(ctx, s * (6 + p * 20), -50 + p * 38 - Math.sin(p * Math.PI) * 10, 2, 2.6, '#bfe9ff');
+      }
+    } else if (kind === 'statue') {
+      rr(ctx, -22, -24, 44, 24, 3, '#e3e7ec', OUT, 2.5);
+      rr(ctx, -26, -28, 52, 6, 2, '#c9ced6', OUT, 2);
+      ctx.save(); ctx.translate(0, -28);
+      const gold = '#ffd34d';
+      ctx.save(); ctx.translate(-14, -16); ctx.rotate(-0.8); rr(ctx, -2, -12, 4, 13, 2, gold, OUT, 2); ctx.restore();
+      [-10, -4, 7, 12].forEach(x => rr(ctx, x - 2.5, -10, 5, 10, 2, gold, OUT, 1.8));
+      ell(ctx, 0, -15, 16, 8, gold, OUT, 2.2);
+      ell(ctx, 15, -23, 9, 8, gold, OUT, 2.2);
+      ell(ctx, 23, -20, 5.5, 3.8, gold, OUT, 2);
+      ell(ctx, 11, -23, 3.5, 7.5, '#e2a52b', OUT, 2, 0.35);
+      ell(ctx, 17, -25, 1.4, 1.4, OUT);
+      ctx.restore();
+      sparkle(ctx, 20, -60, 4 + Math.sin(time * 5) * 2, '#fffbe0');
+    }
+  }
+
+  // A bridge across a river, len units long; broken ones miss their middle planks
+  function bridge(ctx, len, fixed, time) {
+    for (let x = 0; x <= len; x += 9) {
+      const middle = x > len * 0.3 && x < len * 0.7;
+      if (!fixed && middle) continue;
+      rr(ctx, x - 4, -12, 8, 24, 2, '#c98b4a', OUT, 1.8);
+    }
+    if (fixed) {
+      line(ctx, [[0, -14], [len, -14]], '#8a5a35', 3); line(ctx, [[0, 14], [len, 14]], '#8a5a35', 3);
+      ctx.save(); ctx.translate(len / 2, -14); flag(ctx, COLORS.me, time); ctx.restore();
+    } else {
+      ctx.save(); ctx.translate(len * 0.18, -16);
+      line(ctx, [[0, 0], [0, 20]], '#6b6f7a', 2.5);
+      rr(ctx, -12, -14, 24, 14, 3, '#fff', OUT, 2);
+      rr(ctx, -12, -10, 24, 4, 0, COLORS.red);
+      ctx.restore();
+    }
+  }
+
+  function apartment(ctx, wall, roof) {
+    rr(ctx, -13, -42, 26, 42, 2, wall, OUT, 2);
+    rr(ctx, -15, -46, 30, 6, 2, roof, OUT, 2);
+    for (let y = -36; y < -6; y += 10) [-7, 3].forEach(x => rr(ctx, x, y, 5, 6, 1, '#9fd8f5', OUT, 1.2));
+    rr(ctx, -3, -8, 6, 8, 1, '#c48a52', OUT, 1.2);
+  }
+
+  function balloons(ctx, time) {
+    ['#ff6fb5', '#ffd23f', '#4dabf7'].forEach((c, k) => {
+      const x = (k - 1) * 7 + Math.sin(time * 2 + k) * 1.5, y = -26 - (k % 2) * 5;
+      curve(ctx, 0, 0, x * 0.5, y * 0.5, x, y, OUT, 1);
+      ell(ctx, x, y - 5, 5, 6, c, OUT, 1.5);
+    });
+  }
+
+  // Town sign: one star per town level
+  function townSign(ctx, level, time) {
+    line(ctx, [[-14, 0], [-14, -30]], '#8a5a35', 3); line(ctx, [[14, 0], [14, -30]], '#8a5a35', 3);
+    rr(ctx, -28, -56, 56, 30, 6, '#fff8e8', OUT, 2.5);
+    ctx.save(); ctx.translate(0, -66); ctx.scale(0.8, 0.8); house(ctx, '#fff1d6', COLORS.red); ctx.restore();
+    const n = Math.max(1, level), per = Math.min(n, 4);
+    for (let k = 0; k < n; k++) {
+      const rowK = Math.floor(k / 4), colK = k % 4, cols = rowK < Math.floor((n - 1) / 4) ? 4 : n - rowK * 4;
+      const x = (colK - (Math.min(cols, per) - 1) / 2) * 12, y = -46 + rowK * 11;
+      ctx.save(); ctx.translate(x, y); ctx.scale(0.9, 0.9);
+      poly(ctx, Array.from({ length: 10 }, (_, j) => { const a = j / 10 * Math.PI * 2 - Math.PI / 2, d = j % 2 ? 2.4 : 5.5; return [Math.cos(a) * d, Math.sin(a) * d]; }), level ? COLORS.yellow : '#e3e7ec', OUT, 1.2);
+      ctx.restore();
+    }
+    if (level) sparkle(ctx, 26, -58, 3 + Math.sin(time * 4) * 1.5, '#fffbe0');
+  }
+
+  function crane(ctx) {
+    line(ctx, [[-14, 0], [-14, -44]], COLORS.yellow, 4);
+    line(ctx, [[-20, -44], [18, -44]], COLORS.yellow, 4);
+    line(ctx, [[-14, -38], [-6, -44]], COLORS.yellow, 2);
+    line(ctx, [[12, -44], [12, -24]], OUT, 1.5);
+    rr(ctx, 5, -24, 14, 12, 2, '#c98b4a', OUT, 2);
+    rr(ctx, -22, -4, 16, 4, 1, '#6b6f7a', OUT, 1.5);
+  }
+
+  function wrench(ctx) {
+    ctx.save(); ctx.rotate(-0.7);
+    rr(ctx, -3, -6, 6, 26, 3, '#9aa3ad', OUT, 2);
+    ctx.beginPath(); ctx.arc(0, -10, 8, 0.6, Math.PI * 2 - 0.6 + Math.PI * 0); shape(ctx, '#9aa3ad', OUT, 2);
+    rr(ctx, -2.5, -20, 5, 8, 1, '#fff');
+    ctx.restore();
+  }
+
+  // ===== Card and goal icons =====
+  function icon(ctx, id, time) {
+    ctx.save();
+    switch (id) {
+      case 'buy': ctx.scale(1.2, 1.2); flag(ctx, COLORS.me, time); ctx.translate(-14, -8); coin(ctx, 8); break;
+      case 'drill': ctx.scale(0.42, 0.42); derrick(ctx, time, true); break;
+      case 'refinery': ctx.scale(0.5, 0.5); refinery(ctx, time, COLORS.me, true); break;
+      case 'station': ctx.scale(0.55, 0.55); station(ctx, time, COLORS.me); break;
+      case 'pump': ctx.scale(0.55, 0.55); pumpJack(ctx, (time * 0.8) % 1, COLORS.me, false); break;
+      case 'sendCrude': ctx.scale(0.8, 0.8); truck(ctx, 'crude', COLORS.me, time, true, true); break;
+      case 'sendFuel': ctx.scale(0.8, 0.8); truck(ctx, 'fuel', COLORS.me, time, true, true); break;
+      case 'helper': worker(ctx, time, 'helper'); break;
+      case 'driver': worker(ctx, time, 'driver'); break;
+      case 'findOil': ctx.scale(1.1, 1.1); pif(ctx, time, false, true); break;
+      case 'customer': ctx.scale(0.9, 0.9); car(ctx, 1, time, true, 'happy'); break;
+      case 'explore': drop(ctx, 10, COLORS.crude, 0, -16); sparkle(ctx, 12, -30, 6, '#ffd23f'); break;
+      case 'rig': ctx.scale(0.5, 0.5); rig(ctx, (time * 0.8) % 1, COLORS.me, false, time); break;
+      case 'deepen': ctx.scale(0.42, 0.42); derrick(ctx, time, true); ctx.restore(); ctx.save(); arrow(ctx, 0, '#4cc552'); ctx.translate(26, -40); zzz(ctx, time); break;
+      case 'build': ctx.scale(1.1, 1.1); crane(ctx); break;
+      case 'decor': case 'decorate': ctx.translate(-14, 0); ctx.scale(0.9, 0.9); tree(ctx, 1); ctx.translate(30, 0); flower(ctx, '#ff6fb5'); ctx.translate(-8, 2); flower(ctx, '#ffd23f'); break;
+      case 'refine': drop(ctx, 9, COLORS.gas, -14, -18); drop(ctx, 9, COLORS.diesel, 14, -18); ctx.translate(0, -6); rr(ctx, -3, -26, 6, 22, 3, COLORS.yellow, OUT, 2); break;
+      case 'robot': robot(ctx, time, false); break;
+      case 'fix': ctx.translate(-10, 0); ctx.scale(0.8, 0.8); robot(ctx, time, true); ctx.restore(); ctx.save(); ctx.translate(16, -22); wrench(ctx); break;
+      case 'shop': ctx.scale(1.6, 1.6); iceCream(ctx, time, 0, -10, 1); break;
+      case 'sell': case 'sellWell': for (let k = 0; k < 3; k++) { ctx.save(); ctx.translate(-12 + k * 12, -12 - Math.abs(Math.sin(time * 4 + k)) * 10 - (k % 2) * 8); coin(ctx, 8); ctx.restore(); } rr(ctx, -20, -10, 40, 10, 2, '#c98b4a', OUT, 2); break;
+      case 'bridge': ctx.translate(-30, -12); bridge(ctx, 60, true, time); break;
+      case 'storage': ctx.scale(0.6, 0.6); storageTank(ctx, 0.6, COLORS.me); break;
+      case 'factory': ctx.scale(0.55, 0.55); factory(ctx, time, COLORS.me); break;
+      case 'flowers': case 'tree': case 'playground': case 'fountain': case 'statue': ctx.scale(0.7, 0.7); decor(ctx, id, time); break;
+      case 'newLand': ctx.translate(-10, 0); cactus(ctx); ell(ctx, 18, -30, 8, 8, '#ffe066', OUT, 2); break;
+    }
+    ctx.restore();
+  }
+
+  return {
+    OUT, COLORS, CAR_COLORS, seeded, ell, rr, poly, line, curve, sparkle,
+    lili, pif, minou, portrait, worker, pumpJack, refinery, station, barrelRow, gauge, lamp,
+    truck, car, lorry, drop, coin, flag, tree, house, cactus, flower, duck, arrow, bubble, zzz,
+    derrick, drillBit, rock, mole, bone, barrel, icon,
+    robot, booboo, storageTank, factory, rowboat, boat, rig, decor, bridge, apartment, balloons, townSign
+  };
+})();
+
+</script>
+  <script>
+'use strict';
+
+// Map scene for the region Lili is in: static board (prerendered), roads, ownership, buildings, vehicles, actors and effects
+const Render = (function () {
+  const W = OilWorld, E = OilEngine, A = Art;
+  const layout = { s: 100, ox: 0, oy: 0, width: 0, height: 0, ratio: 1 };
+  const bases = new Map();
+  const facing = new Map();
+  const fx = [];
+  const THEMES = [
+    { sky: ['#c4eba6', '#8fcc70'], blob: 'rgba(60,140,60,0.10)', fill: { g: '#a6e07f', s: '#f4dc93', f: '#7cc96b', p: '#cfe08a', l: '#79cdf0', t: '#e3e6ea' } },
+    { sky: ['#ffe8b0', '#efc173'], blob: 'rgba(190,120,50,0.10)', fill: { g: '#e6d38f', s: '#f7dc9b', f: '#d6e08a', p: '#d9e48f', l: '#5fc4e8', t: '#ece4d6' } }
+  ];
+  const DECOR_SCALE = { flowers: 1, tree: 1, playground: 0.95, fountain: 1, statue: 1 };
+
+  const px = x => layout.ox + x * layout.s;
+  const py = y => layout.oy + y * layout.s;
+
+  function resize(width, height, ratio, top, bottom) {
+    const cols = W.COLS + 1.3, rows = W.ROWS + 0.35;
+    const s = Math.min((width - 24) / cols, (height - top - bottom) / rows);
+    Object.assign(layout, { s, width, height, ratio, ox: (width - cols * s) / 2 + 0.65 * s, oy: top + (height - top - bottom - W.ROWS * s) / 2 });
+    bases.clear();
+  }
+
+  // Screen point to a plot of the shown region, or -1
+  function plotAt(x, y, region) {
+    const c = Math.floor((x - layout.ox) / layout.s), r = Math.floor((y - layout.oy) / layout.s);
+    if (c < 0 || r < 0 || c >= W.COLS || r >= W.ROWS) return -1;
+    return W.index(c, r, region);
+  }
+
+  // ===== Static board, one per region and town level =====
+  function base(region, town) {
+    const key = region + ':' + Math.min(town, 6);
+    if (bases.has(key)) return bases.get(key);
+    const { width, height, ratio, s } = layout;
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(width * ratio));
+    canvas.height = Math.max(1, Math.round(height * ratio));
+    const g = canvas.getContext('2d');
+    g.setTransform(ratio, 0, 0, ratio, 0, 0);
+    const theme = THEMES[region];
+    const grad = g.createLinearGradient(0, 0, 0, height);
+    grad.addColorStop(0, theme.sky[0]); grad.addColorStop(1, theme.sky[1]);
+    g.fillStyle = grad; g.fillRect(0, 0, width, height);
+    const rand = A.seeded(7 + region);
+    for (let k = 0; k < 160; k++) A.ell(g, rand() * width, rand() * height, 10 + rand() * 30, 5 + rand() * 12, theme.blob);
+    // Highway on one side, river with the bridge on the other
+    const hx = px(W.highwayX(region));
+    g.fillStyle = 'rgba(29,47,69,0.6)'; g.fillRect(hx - s * 0.25, 0, s * 0.5, height);
+    g.fillStyle = '#6d7480'; g.fillRect(hx - s * 0.22, 0, s * 0.44, height);
+    g.strokeStyle = '#ffd23f'; g.lineWidth = Math.max(2, s * 0.025); g.setLineDash([s * 0.12, s * 0.1]);
+    g.beginPath(); g.moveTo(hx, 0); g.lineTo(hx, height); g.stroke(); g.setLineDash([]);
+    const rx = px(W.riverX(region));
+    g.fillStyle = '#4fa9dc';
+    g.beginPath(); g.moveTo(rx - s * 0.24, 0);
+    for (let y = 0; y <= height; y += 12) g.lineTo(rx - s * 0.24 + Math.sin(y * 0.05) * 4, y);
+    for (let y = height; y >= 0; y -= 12) g.lineTo(rx + s * 0.24 + Math.sin(y * 0.05 + 1) * 4, y);
+    g.closePath(); g.fill();
+    for (let y = 10; y < height; y += 40) A.curve(g, rx - 8, y, rx, y - 5, rx + 8, y, 'rgba(255,255,255,0.6)', 2);
+    A.rr(g, layout.ox - s * 0.08, layout.oy - s * 0.06, W.COLS * s + s * 0.16, W.ROWS * s + s * 0.16, s * 0.14, 'rgba(60,110,50,0.3)');
+    for (let k = 0; k < W.SIZE; k++) tile(g, region * W.SIZE + k, theme, town);
+    bases.set(key, canvas);
+    return canvas;
+  }
+
+  function tile(g, i, theme, town) {
+    const s = layout.s, x = px(W.col(i)), y = py(W.row(i)), gap = s * 0.035, t = W.terrain(i), k = s / 100;
+    A.rr(g, x + gap, y + gap, s - gap * 2, s - gap * 2, s * 0.12, theme.fill[t], 'rgba(29,47,69,0.35)', 2);
+    const rand = A.seeded(i * 97 + 13);
+    const put = (fx, fy, scale, draw) => { g.save(); g.translate(x + fx * s, y + fy * s); g.scale(k * scale, k * scale); draw(); g.restore(); };
+    const desert = W.region(i) === 1;
+    if (t === 'g') {
+      for (let n = 0; n < 4; n++) {
+        const color = ['#ff6fb5', '#fff', '#ffd23f', '#b197fc'][Math.floor(rand() * 4)];
+        put(0.12 + rand() * 0.76, 0.15 + rand() * 0.75, 1, () => A.flower(g, color));
+      }
+      const blade = desert ? '#b9a25a' : '#5fae4a';
+      for (let n = 0; n < 5; n++) put(0.1 + rand() * 0.8, 0.12 + rand() * 0.8, 1, () => {
+        A.line(g, [[-3, 0], [-4, -5]], blade, 1.5); A.line(g, [[0, 0], [0, -6]], blade, 1.5); A.line(g, [[3, 0], [4, -5]], blade, 1.5);
+      });
+    } else if (t === 'f') {
+      [[0.2, 0.36], [0.8, 0.32], [0.14, 0.94], [0.88, 0.92]].forEach(([fx, fy], n) => put(fx, fy, 0.85 + rand() * 0.2, () => A.tree(g, 1, n % 2 ? '#3fae5a' : '#4fbf63')));
+    } else if (t === 'p') {
+      [[0.18, 0.4], [0.84, 0.36]].forEach(([fx, fy]) => put(fx, fy, 1, () => {
+        A.curve(g, 0, 0, 3, -18, -2, -34, '#8a5a35', 5);
+        [-1.2, -0.4, 0.4, 1.2].forEach(a => A.ell(g, Math.sin(a) * 12, -36 + Math.abs(a) * 3, 13, 4, '#4fbf63', A.OUT, 1.5, a * 0.6));
+      }));
+    } else if (t === 's') {
+      for (let n = 0; n < 14; n++) A.ell(g, x + s * (0.1 + rand() * 0.8), y + s * (0.1 + rand() * 0.8), 1.5, 1.2, 'rgba(190,140,60,0.45)');
+      put(0.86, 0.36, 0.8, () => A.cactus(g));
+      if (desert && rand() < 0.5) put(0.16, 0.9, 0.7, () => A.cactus(g));
+    } else if (t === 'l') {
+      for (let n = 0; n < 4; n++) {
+        const wx = x + s * (0.2 + rand() * 0.6), wy = y + s * (0.2 + rand() * 0.6);
+        A.curve(g, wx - 8, wy, wx, wy - 4, wx + 8, wy, 'rgba(255,255,255,0.7)', 2);
+      }
+      A.ell(g, x + s * 0.2, y + s * 0.8, s * 0.07, s * 0.045, '#5fbf5a', 'rgba(29,47,69,0.5)', 1.5);
+    } else if (t === 't') {
+      A.rr(g, x + s * 0.1, y + s * 0.1, s * 0.8, s * 0.8, s * 0.08, null, 'rgba(255,255,255,0.8)', 2);
+      const walls = ['#fff1d6', '#e7f5ff', '#ffe3ec'], roofs = ['#e4574b', '#4a7fd0', '#3fae5a'];
+      const left = () => (town >= 3 ? A.apartment : A.house)(g, walls[i % 3], roofs[i % 3]);
+      const right = () => (town >= 5 ? A.apartment : A.house)(g, walls[(i + 1) % 3], roofs[(i + 2) % 3]);
+      put(0.2, 0.36, 0.85, left);
+      put(0.8, 0.34, 0.85, right);
+      if (town >= 1) put(0.5, 0.3, 0.6, () => A.tree(g, 1));
+      if (town >= 2) { put(0.08, 0.6, 1, () => A.flower(g, '#ff6fb5')); put(0.93, 0.58, 1, () => A.flower(g, '#ffd23f')); }
+    }
+  }
+
+  // ===== Live layers =====
+  function drawRoads(ctx, state, region) {
+    const s = layout.s;
+    const land = [], water = [];
+    Object.keys(state.roads).forEach(key => {
+      const [a, b] = key.split('-').map(Number);
+      if (W.region(a) !== region) return;
+      (W.isLake(a) || W.isLake(b) ? water : land).push([W.center(a), W.center(b)]);
+    });
+    const entry = W.center(W.entry(region));
+    land.push([entry, { x: W.highwayX(region), y: entry.y }]);
+    [['rgba(29,47,69,0.5)', 0.2], ['#d8c08e', 0.15]].forEach(([color, width]) => {
+      ctx.strokeStyle = color; ctx.lineWidth = s * width; ctx.lineCap = 'round';
+      ctx.beginPath();
+      land.forEach(([a, b]) => { ctx.moveTo(px(a.x), py(a.y)); ctx.lineTo(px(b.x), py(b.y)); });
+      ctx.stroke();
+    });
+    if (water.length) {
+      ctx.save(); ctx.setLineDash([s * 0.06, s * 0.08]); ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = s * 0.03;
+      ctx.beginPath();
+      water.forEach(([a, b]) => { ctx.moveTo(px(a.x), py(a.y)); ctx.lineTo(px(b.x), py(b.y)); });
+      ctx.stroke(); ctx.restore();
+    }
+  }
+
+  function drawPlotMarks(ctx, state, region, time) {
+    const s = layout.s, k = s / 100;
+    for (let n = 0; n < W.SIZE; n++) {
+      const i = region * W.SIZE + n, p = state.plots[i];
+      const x = px(W.col(i)), y = py(W.row(i));
+      if (p.owner) A.rr(ctx, x + s * 0.06, y + s * 0.06, s * 0.88, s * 0.88, s * 0.1, null, A.COLORS[p.owner], Math.max(3, s * 0.045));
+      if (p.known && !p.building) {
+        const n2 = W.oil(i);
+        ctx.save(); ctx.translate(x + s * 0.8, y + s * 0.2);
+        if (n2 === 0) { ctx.globalAlpha = 0.45; A.drop(ctx, 5 * k, '#8a95a5'); A.line(ctx, [[-7 * k, -7 * k], [7 * k, 5 * k]], A.OUT, 2); }
+        else for (let d = 0; d < n2; d++) A.drop(ctx, 5.5 * k, A.COLORS.crude, -d * 12 * k, 0);
+        ctx.restore();
+      }
+    }
+    if (W.region(state.at) !== region) return;
+    const i = state.at;
+    ctx.save(); ctx.globalAlpha = 0.6 + Math.sin(time * 5) * 0.4;
+    A.rr(ctx, px(W.col(i)) + s * 0.03, py(W.row(i)) + s * 0.03, s * 0.94, s * 0.94, s * 0.12, null, '#fff', Math.max(3, s * 0.04));
+    ctx.restore();
+  }
+
+  function at(ctx, x, y, scale, draw) {
+    ctx.save(); ctx.translate(px(x), py(y)); ctx.scale(scale, scale); draw(); ctx.restore();
+  }
+
+  function drawBuilding(ctx, state, i, time) {
+    const p = state.plots[i], b = p.building, c = W.col(i), r = W.row(i), s = layout.s, k = s / 125;
+    const color = A.COLORS[p.owner];
+    if (b.type === 'well') {
+      const sleeping = b.left <= 0;
+      const working = (b.robot ? !b.broken : b.helper) && b.tank < E.WELL_TANK && !sleeping;
+      const phase = working ? (time * (b.robot ? 1.1 : 0.6) + i * 0.37) % 1 : 0;
+      if (W.isLake(i)) at(ctx, c + 0.5, r + 0.74, k, () => A.rig(ctx, phase, color, sleeping, time + i));
+      else at(ctx, c + 0.5, r + 0.74, k, () => A.pumpJack(ctx, phase, color, sleeping));
+      if (sleeping) at(ctx, c + 0.22, r + 0.3, k * 1.3, () => A.zzz(ctx, time));
+      at(ctx, c + 0.52, r + 0.97, k, () => A.barrelRow(ctx, b.tank, E.WELL_TANK, 9));
+      if (b.robot) at(ctx, c + 0.87, r + 0.82, k, () => A.robot(ctx, time + i, b.broken));
+      else if (b.helper) at(ctx, c + 0.87, r + 0.82, k, () => A.worker(ctx, time + i, 'helper'));
+      if (b.driver) at(ctx, c + 0.12, r + 0.95, k, () => A.worker(ctx, time + i * 2, 'driver'));
+      at(ctx, c + 0.9, r + 0.42, k, () => A.lamp(ctx, sleeping || b.broken ? 'red' : b.tank >= E.WELL_TANK ? 'yellow' : 'green', time));
+    } else if (b.type === 'refinery') {
+      const working = b.crude > 0 && b.gas < E.REF_OUT && b.diesel < E.REF_OUT && !b.broken;
+      at(ctx, c + 0.44, r + 0.82, s / 140, () => A.refinery(ctx, time, color, working));
+      at(ctx, c + 0.78, r + 0.97, k, () => A.gauge(ctx, b.crude / E.REF_CRUDE, A.COLORS.crude, 9, 34));
+      at(ctx, c + 0.86, r + 0.97, k, () => A.gauge(ctx, b.gas / E.REF_OUT, A.COLORS.gas, 9, 34));
+      at(ctx, c + 0.94, r + 0.97, k, () => A.gauge(ctx, b.diesel / E.REF_OUT, A.COLORS.diesel, 9, 34));
+      if (b.robot) at(ctx, c + 0.1, r + 0.72, k, () => A.robot(ctx, time + i, b.broken));
+      if (b.driver) at(ctx, c + 0.12, r + 0.97, k, () => A.worker(ctx, time + i * 2, 'driver'));
+      at(ctx, c + 0.9, r + 0.36, k, () => A.lamp(ctx, b.broken ? 'red' : working ? 'green' : 'yellow', time));
+    } else if (b.type === 'station') {
+      const both = Math.min(b.gas, b.diesel), any = Math.max(b.gas, b.diesel);
+      at(ctx, c + 0.48, r + 0.84, s / 140, () => A.station(ctx, time, color, b.shop));
+      at(ctx, c + 0.86, r + 0.97, k, () => A.gauge(ctx, b.gas / E.STATION_CAP, A.COLORS.gas, 9, 34));
+      at(ctx, c + 0.94, r + 0.97, k, () => A.gauge(ctx, b.diesel / E.STATION_CAP, A.COLORS.diesel, 9, 34));
+      at(ctx, c + 0.9, r + 0.4, k, () => A.lamp(ctx, both >= 2 ? 'green' : any > 0 ? 'yellow' : 'red', time));
+    } else if (b.type === 'storage') {
+      at(ctx, c + 0.5, r + 0.84, k, () => A.storageTank(ctx, b.crude / E.STORAGE_CAP, color));
+    } else if (b.type === 'factory') {
+      at(ctx, c + 0.5, r + 0.84, s / 115, () => A.factory(ctx, time, color));
+    } else if (b.type === 'decor') {
+      at(ctx, c + 0.5, r + 0.8, k * (DECOR_SCALE[b.kind] || 1), () => A.decor(ctx, b.kind, time + i));
+    }
+    if (b.broken) at(ctx, c + 0.5, r + 0.14 + Math.sin(time * 4) * 0.03, k * 1.2, () => A.booboo(ctx, time));
+  }
+
+  function dirOf(id, dx) {
+    if (Math.abs(dx) > 0.01) facing.set(id, dx < 0 ? -1 : 1);
+    return facing.get(id) || 1;
+  }
+
+  const onLake = (x, y, region) => {
+    const c = Math.floor(x), r = Math.floor(y);
+    return c >= 0 && r >= 0 && c < W.COLS && r < W.ROWS && W.isLake(W.index(c, r, region));
+  };
+
+  function drawTruck(ctx, truck, region, time) {
+    const p = E.along(truck.pts, truck.d), dir = dirOf('t' + truck.id, p.dx);
+    const water = onLake(p.x, p.y, region);
+    at(ctx, p.x, p.y + 0.14, layout.s / 135, () => {
+      ctx.scale(dir, 1);
+      if (water) A.boat(ctx, A.COLORS[truck.owner], time, !!truck.load);
+      else A.truck(ctx, truck.kind, A.COLORS[truck.owner], time, true, !!truck.load);
+    });
+  }
+
+  function drawCustomer(ctx, state, cust, time) {
+    const p = E.along(cust.pts, cust.d);
+    const stopped = cust.phase === 'wait' || cust.phase === 'fill';
+    let x = p.x, y = p.y;
+    if (stopped) {
+      const queue = state.customers.filter(o => o.station === cust.station && (o.phase === 'wait' || o.phase === 'fill'));
+      x = W.col(cust.station) + 0.3 + queue.indexOf(cust) * 0.32;
+      y = W.row(cust.station) + 0.62;
+    } else if (Math.abs(p.dx) > Math.abs(p.dy)) y += cust.lane;
+    else x += cust.lane;
+    const dir = stopped ? 1 : dirOf('c' + cust.id, p.dx);
+    const mood = cust.phase === 'leave' ? (cust.happy ? 'happy' : 'sad') : (cust.phase === 'wait' && cust.timer > 2.5 ? 'sad' : 'normal');
+    at(ctx, x, y + 0.16, layout.s / 140, () => {
+      ctx.save(); ctx.scale(dir, 1);
+      (cust.kind === 'car' ? A.car : A.lorry)(ctx, cust.color, time + cust.id, !stopped, mood);
+      ctx.restore();
+      if (cust.phase === 'wait') {
+        ctx.translate(0, cust.kind === 'car' ? -34 : -46);
+        A.bubble(ctx, 26, 26);
+        A.drop(ctx, 6, A.COLORS[cust.want], 0, -18);
+      }
+    });
+  }
+
+  function drawActors(list, actors, region, time) {
+    if (!actors) return;
+    const s = layout.s;
+    const { lili, pif } = actors;
+    const boat = onLake(lili.x, lili.y, region);
+    list.push({ y: lili.y + 0.46, draw: ctx => at(ctx, lili.x - 0.28, lili.y + 0.46, s / 140, () => {
+      if (boat) { ctx.save(); ctx.translate(14, 4); A.rowboat(ctx); ctx.restore(); }
+      ctx.scale(lili.facing, 1); A.lili(ctx, time, lili.moving && !boat, lili.happy);
+    }) });
+    list.push({ y: pif.y + 0.48, draw: ctx => at(ctx, pif.x + 0.1, pif.y + 0.48, s / 140, () => { ctx.scale(pif.facing, 1); A.pif(ctx, time, pif.moving && !boat, pif.sniffing); }) });
+  }
+
+  // ===== Effects (plot units, in the region where they happened) =====
+  function addFx(kind, x, y, data) {
+    const life = { coin: 1.2, puff: 0.9, sniff: 2.4, sad: 1.6, sparkle: 1.2, heart: 1.4 }[kind] || 1.2;
+    fx.push({ kind, x, y, data: data || {}, born: null, life });
+  }
+
+  function drawFx(ctx, region, time) {
+    const s = layout.s, k = s / 100;
+    for (let n = fx.length - 1; n >= 0; n--) {
+      const f = fx[n];
+      if (f.born === null) f.born = time;
+      const p = (time - f.born) / f.life;
+      if (p >= 1) { fx.splice(n, 1); continue; }
+      if ((f.data.region || 0) !== region) continue;
+      ctx.save(); ctx.translate(px(f.x), py(f.y));
+      if (f.kind === 'coin') {
+        ctx.globalAlpha = Math.min(1, (1 - p) * 2);
+        ctx.translate(0, -p * s * 0.5); ctx.scale(k, k); ctx.scale(Math.cos(p * 12), 1);
+        A.coin(ctx, 10);
+      } else if (f.kind === 'heart') {
+        ctx.globalAlpha = 1 - p; ctx.translate(0, -p * s * 0.4); ctx.scale(k, k);
+        ctx.beginPath(); ctx.moveTo(0, 6); ctx.bezierCurveTo(-12, -2, -6, -12, 0, -5); ctx.bezierCurveTo(6, -12, 12, -2, 0, 6);
+        ctx.fillStyle = '#ff5d8f'; ctx.fill(); ctx.strokeStyle = A.OUT; ctx.lineWidth = 2; ctx.stroke();
+      } else if (f.kind === 'puff') {
+        ctx.globalAlpha = 1 - p;
+        for (let a = 0; a < 7; a++) A.ell(ctx, Math.cos(a) * p * s * 0.45, Math.sin(a) * p * s * 0.2, s * 0.08 * (1 + p), s * 0.06 * (1 + p), '#fff', 'rgba(29,47,69,0.3)', 1.5);
+      } else if (f.kind === 'sparkle') {
+        ctx.globalAlpha = 1 - p;
+        for (let a = 0; a < 6; a++) A.sparkle(ctx, Math.cos(a * 1.05 + p) * p * s * 0.45, Math.sin(a * 1.05 + p) * p * s * 0.45 - p * s * 0.2, 6 * k, a % 2 ? '#ffd23f' : '#fff');
+      } else if (f.kind === 'sad') {
+        ctx.globalAlpha = Math.min(1, (1 - p) * 2); ctx.translate(0, -s * 0.35 - p * s * 0.1); ctx.scale(k, k);
+        A.ell(ctx, -6, 0, 9, 7, '#c9d3dd', A.OUT, 2); A.ell(ctx, 5, -2, 10, 8, '#c9d3dd', A.OUT, 2);
+        for (let d = 0; d < 3; d++) A.drop(ctx, 2, '#4dabf7', -6 + d * 6, 12 + ((p * 30 + d * 7) % 12));
+      } else if (f.kind === 'sniff') {
+        const pop = Math.min(1, p * 6);
+        ctx.globalAlpha = p > 0.85 ? (1 - p) / 0.15 : 1;
+        ctx.translate(0, -s * 0.25); ctx.scale(k * pop, k * pop);
+        const n2 = f.data.oil;
+        A.bubble(ctx, Math.max(40, n2 * 22 + 18), 34);
+        if (n2 === 0) { A.drop(ctx, 7, '#8a95a5', 0, -22); A.line(ctx, [[-10, -32], [10, -14]], '#ff4d4d', 3.5); }
+        else for (let d = 0; d < n2; d++) A.drop(ctx, 7, A.COLORS.crude, (d - (n2 - 1) / 2) * 22, -22);
+      }
+      ctx.restore();
+    }
+  }
+
+  function frame(ctx, state, time, actors, goal) {
+    const region = W.region(state.at), s = layout.s;
+    ctx.drawImage(base(region, state.town), 0, 0, layout.width, layout.height);
+    // Bridge over the river on the bridge row
+    const bx = W.riverX(region), by = W.REGIONS[region].bridge.row + 0.5;
+    at(ctx, bx - 0.36, by, s / 100, () => A.bridge(ctx, 72, state.bridge, time));
+    drawRoads(ctx, state, region);
+    drawPlotMarks(ctx, state, region, time);
+    const list = [];
+    for (let n = 0; n < W.SIZE; n++) {
+      const i = region * W.SIZE + n, p = state.plots[i], c = W.col(i), r = W.row(i);
+      if (p.building) list.push({ y: r + 0.8, draw: () => drawBuilding(ctx, state, i, time) });
+      else if (p.owner) list.push({ y: r + 0.3, draw: () => at(ctx, c + 0.14, r + 0.34, s / 110, () => A.flag(ctx, A.COLORS[p.owner], time + i)) });
+      if (W.isLake(i) && !p.building && i % 2) list.push({ y: r + 0.5, draw: () => at(ctx, c + 0.45 + Math.sin(time * 0.4 + i) * 0.2, r + 0.55, s / 110, () => { ctx.scale(Math.cos(time * 0.4 + i) > 0 ? 1 : -1, 1); A.duck(ctx, time); }) });
+      if (W.isTown(i) && state.town >= 4 && n % 3 === 0) list.push({ y: r + 0.2, draw: () => at(ctx, c + 0.5, r + 0.2, s / 110, () => A.balloons(ctx, time + i)) });
+    }
+    list.push({ y: 0.05, draw: () => at(ctx, W.highwayX(region), 0.1, s / 150, () => A.townSign(ctx, state.town, time)) });
+    state.trucks.forEach(t => { if (W.region(t.from) === region) list.push({ y: E.along(t.pts, t.d).y + 0.14, draw: () => drawTruck(ctx, t, region, time) }); });
+    state.customers.forEach(c => { if (W.region(c.station) === region) list.push({ y: E.along(c.pts, c.d).y + 0.16, draw: () => drawCustomer(ctx, state, c, time) }); });
+    drawActors(list, actors, region, time);
+    list.sort((a, b) => a.y - b.y).forEach(e => e.draw(ctx));
+    drawFx(ctx, region, time);
+    if (goal && goal.plot !== null && goal.plot !== undefined) {
+      const target = W.region(goal.plot) === region ? goal.plot : W.bridgePlot(region);
+      at(ctx, W.col(target) + 0.5, W.row(target) + 0.12, s / 100, () => A.arrow(ctx, time));
+    }
+  }
+
+  return { layout, resize, plotAt, frame, addFx };
+})();
+
+</script>
+  <script>
+'use strict';
+
+// Drilling mini-game: steer the drill down to the oil, around rocks and sleeping moles, collecting treasures. It cannot fail.
+const DrillGame = (function () {
+  const A = Art;
+  const WIDTH = 600, SIDE = 240, SLIDE = 200, BASE = 85, FAST = 190, SLOW = 35, GUSH_TIME = 3.4, WATER = 220;
+  const BANDS = [[0, '#a8713f'], [380, '#c98a4a'], [760, '#a39280'], [1140, '#6b4f3a'], [1500, '#54402f']];
+
+  // variant: 'drill' (normal), 'deepen' (a sleeping well, deeper), 'rig' (starts under the lake water)
+  function create(seed, variant) {
+    const DEPTH = variant === 'deepen' ? 2100 : 1500, water = variant === 'rig';
+    const rand = A.seeded(seed);
+    const rocks = [], items = [], moles = [], specks = [];
+    const clear = (x, y, pad) => rocks.every(r => Math.hypot(r.x - x, r.y - y) > r.r + pad);
+    const kinds = ['coin', 'coin', 'fossil', 'coin', 'coin', 'fossil', 'coin', 'coin'];
+    let row = 0;
+    for (let y = water ? 340 : 250; y < DEPTH - 140; y += 170, row++) {
+      // Every row keeps a wide gap so there is always a way down
+      const gap = 110 + rand() * (WIDTH - 220);
+      for (let tries = 0, placed = 0; tries < 12 && placed < 2; tries++) {
+        const r = 34 + rand() * 24, x = r + 50 + rand() * (WIDTH - 2 * r - 100), ry = y + (rand() - 0.5) * 50;
+        if (Math.abs(x - gap) < 80 + r || !clear(x, ry, r + 50)) continue;
+        rocks.push({ x, y: ry, r, seed: Math.floor(rand() * 1e6), hit: 0 });
+        placed++;
+      }
+      if (row === 1 || row === 4) {
+        for (let tries = 0; tries < 12; tries++) {
+          const x = 60 + rand() * (WIDTH - 120), my = y + 85;
+          if (clear(x, my, 50)) { moles.push({ x, y: my, awake: false, vx: 0 }); break; }
+        }
+      }
+      for (let tries = 0; tries < 12; tries++) {
+        const x = 40 + rand() * (WIDTH - 80), iy = y + 70 + rand() * 40;
+        if (clear(x, iy, 40) && moles.every(m => Math.hypot(m.x - x, m.y - iy) > 60)) { items.push({ x, y: iy, kind: kinds[row % kinds.length], taken: false }); break; }
+      }
+    }
+    for (let k = 0; k < 320; k++) specks.push({ x: -500 + rand() * (WIDTH + 1000), y: 10 + rand() * (DEPTH + 300), r: 1.5 + rand() * 3 });
+    return {
+      x: WIDTH / 2, y: 0, trail: [{ x: WIDTH / 2, y: 0 }], stun: 0, coins: 0, fossils: 0, phase: 'dig', t: 0, hum: 0,
+      cam: -260, shake: 0, rocks, items, moles, specks, drops: [], events: [], done: false, depth: DEPTH, water
+    };
+  }
+
+  function update(g, dt, input) {
+    g.shake = Math.max(0, g.shake - dt);
+    g.rocks.forEach(r => { r.hit = Math.max(0, r.hit - dt); });
+    g.moles.forEach(m => { if (m.awake) m.x += m.vx * dt; });
+    if (g.phase === 'dig') {
+      // Touching a rock makes the drill slide around it on its own, so it can never get stuck
+      let dir = (input.right ? 1 : 0) - (input.left ? 1 : 0);
+      if (input.pointerX !== null && Math.abs(input.pointerX - g.x) > 8) dir = Math.sign(input.pointerX - g.x);
+      if (g.slide) dir = g.slide.side * SLIDE / SIDE;
+      g.x = Math.max(24, Math.min(WIDTH - 24, g.x + dir * SIDE * dt));
+      g.y += (g.slide ? BASE * 0.6 : input.down ? FAST : input.up ? SLOW : BASE) * dt;
+      for (const r of g.rocks) {
+        const dx = g.x - r.x, dy = g.y - r.y, d = Math.hypot(dx, dy), min = r.r + 8;
+        if (d >= min) continue;
+        g.x = r.x + (d ? dx / d : 1) * min;
+        g.y = r.y + (d ? dy / d : 0) * min;
+        if (!g.slide) { g.slide = { side: dx >= 0 ? 1 : -1, rock: r }; g.shake = 0.3; r.hit = 0.3; g.events.push('bonk'); }
+      }
+      if (g.slide) {
+        const r = g.slide.rock;
+        if (Math.abs(g.x - r.x) > r.r + 10 || g.y > r.y + r.r * 0.3) g.slide = null;
+      }
+      g.stun = g.slide ? 1 : 0;
+      g.moles.forEach(m => {
+        if (!m.awake && Math.hypot(g.x - m.x, g.y - m.y) < 42) {
+          m.awake = true; m.vx = g.x < m.x ? 160 : -160; g.events.push('squeak');
+        }
+      });
+      g.items.forEach(it => {
+        if (!it.taken && Math.hypot(g.x - it.x, g.y - it.y) < 36) {
+          it.taken = true;
+          if (it.kind === 'fossil') { g.fossils++; g.coins += 2; g.events.push('fossil'); }
+          else { g.coins++; g.events.push('treasure'); }
+        }
+      });
+      const last = g.trail[g.trail.length - 1];
+      if (Math.hypot(g.x - last.x, g.y - last.y) > 8) g.trail.push({ x: g.x, y: g.y });
+      if ((g.hum -= dt) <= 0) { g.hum = 0.28; g.events.push('drill'); }
+      g.cam += (g.y - 230 - g.cam) * Math.min(1, dt * 4);
+      if (g.y >= g.depth - 10) { g.phase = 'gush'; g.t = 0; g.events.push('gush'); }
+    } else {
+      g.t += dt;
+      g.cam += (-420 - g.cam) * Math.min(1, dt * 2.5);
+      if (g.t > 0.8 && g.t < GUSH_TIME - 0.6) {
+        for (let k = 0; k < 4; k++) g.drops.push({ x: WIDTH / 2, y: -150, vx: (Math.random() - 0.5) * 260, vy: -420 - Math.random() * 220, confetti: Math.random() < 0.35, hue: Math.floor(Math.random() * 360), life: 2 });
+      }
+      if (g.t >= GUSH_TIME) g.done = true;
+    }
+    g.drops = g.drops.filter(d => { d.x += d.vx * dt; d.y += d.vy * dt; d.vy += 600 * dt; return (d.life -= dt) > 0; });
+  }
+
+  function draw(ctx, g, w, h, time) {
+    const sc = Math.min(w / (WIDTH + 320), h / 640);
+    const lx = (w - WIDTH * sc) / 2;
+    const shake = g.shake > 0 ? Math.sin(time * 70) * 6 * g.shake : 0;
+    const X = x => lx + x * sc + shake;
+    const Y = y => (y - g.cam) * sc;
+    const top = g.cam, bottom = g.cam + h / sc, DEPTH = g.depth;
+    // Sky
+    if (top < 0) {
+      const sky = ctx.createLinearGradient(0, Y(-500), 0, Y(0));
+      sky.addColorStop(0, '#8fd3f4'); sky.addColorStop(1, '#d9f3ff');
+      ctx.fillStyle = sky; ctx.fillRect(0, 0, w, Math.max(0, Y(0)));
+      A.ell(ctx, w * 0.85, Y(-380), 40 * sc, 40 * sc, '#ffe066', A.OUT, 3);
+    }
+    // Ground bands
+    BANDS.forEach(([from, color], k) => {
+      const to = k + 1 < BANDS.length ? BANDS[k + 1][0] : DEPTH;
+      if (to < top || from > bottom) return;
+      ctx.fillStyle = color; ctx.fillRect(0, Y(from), w, (to - from) * sc + 1);
+    });
+    g.specks.forEach(s => { if (s.y > top - 10 && s.y < Math.min(bottom, DEPTH) + 10) A.ell(ctx, X(s.x), Y(s.y), s.r * sc, s.r * sc * 0.8, 'rgba(0,0,0,0.12)'); });
+    if (g.water && top < WATER) {
+      const sea = ctx.createLinearGradient(0, Y(0), 0, Y(WATER));
+      sea.addColorStop(0, '#79cdf0'); sea.addColorStop(1, '#3f8fc9');
+      ctx.fillStyle = sea; ctx.fillRect(0, Y(0), w, WATER * sc);
+      for (let k = 0; k < 5; k++) {
+        const fx = ((k * 170 + time * 40 * (k % 2 ? 1 : -1)) % (WIDTH + 400) + WIDTH + 400) % (WIDTH + 400) - 200;
+        ctx.save(); ctx.translate(X(fx), Y(60 + k * 30)); ctx.scale(sc * (k % 2 ? 1 : -1), sc);
+        A.ell(ctx, 0, 0, 14, 8, ['#ff922b', '#ffd23f', '#ff6fb5'][k % 3], A.OUT, 2);
+        A.poly(ctx, [[-12, 0], [-22, -7], [-22, 7]], ['#ff922b', '#ffd23f', '#ff6fb5'][k % 3], A.OUT, 2);
+        A.ell(ctx, 7, -2, 1.8, 1.8, A.OUT);
+        ctx.restore();
+      }
+    }
+    // Oil pool at the bottom
+    if (DEPTH < bottom) {
+      ctx.fillStyle = A.COLORS.crude;
+      ctx.beginPath(); ctx.moveTo(0, h);
+      for (let x = 0; x <= w; x += 20) ctx.lineTo(x, Y(DEPTH) + Math.sin(x * 0.03 + time * 2) * 6 * sc);
+      ctx.lineTo(w, h); ctx.closePath(); ctx.fill();
+      for (let k = 0; k < 8; k++) A.ell(ctx, X(k * 80 + 20 + Math.sin(time + k) * 20), Y(DEPTH + 40 + (k % 3) * 40), 10 * sc, 6 * sc, 'rgba(255,255,255,0.15)');
+      A.sparkle(ctx, X(WIDTH / 2), Y(DEPTH + 30), (14 + Math.sin(time * 6) * 4) * sc, '#ffd23f');
+    }
+    // Lane edges
+    ctx.fillStyle = 'rgba(29,47,69,0.18)';
+    ctx.fillRect(0, Math.max(0, Y(0)), X(0) - shake, h); ctx.fillRect(X(WIDTH) - shake, Math.max(0, Y(0)), w, h);
+    // Grass and the derrick
+    if (top < 20) {
+      if (g.water) A.rr(ctx, X(WIDTH / 2 - 185), Y(-12), 270 * sc, 22 * sc, 6 * sc, '#c98b4a', A.OUT, 3);
+      else { ctx.fillStyle = '#86c766'; ctx.fillRect(0, Y(-10), w, 14 * sc); }
+      ctx.save(); ctx.translate(X(WIDTH / 2), Y(0)); ctx.scale(sc * 1.3, sc * 1.3); A.derrick(ctx, time, g.phase === 'dig'); ctx.restore();
+      const cheer = g.phase === 'gush';
+      ctx.save(); ctx.translate(X(WIDTH / 2 - 150), Y(-2)); ctx.scale(sc * 1.6, sc * 1.6); A.lili(ctx, time, false, cheer); ctx.restore();
+      ctx.save(); ctx.translate(X(WIDTH / 2 - 95), Y(-2)); ctx.scale(sc * 1.6, sc * 1.6); A.pif(ctx, time, cheer, false); ctx.restore();
+    }
+    // Rocks, moles, treasures
+    g.rocks.forEach(r => { if (r.y + r.r > top && r.y - r.r < bottom) { ctx.save(); ctx.translate(X(r.x), Y(r.y)); ctx.scale(sc, sc); A.rock(ctx, r.r, r.seed, r.hit ? Math.sin(time * 60) * 3 : 0); ctx.restore(); } });
+    g.moles.forEach(m => {
+      if (m.y < top - 40 || m.y > bottom + 40) return;
+      ctx.save(); ctx.translate(X(m.x), Y(m.y)); ctx.scale(sc, sc);
+      if (!m.awake) { A.ell(ctx, 0, 2, 32, 20, 'rgba(60,35,20,0.45)'); }
+      ctx.scale(m.vx < 0 ? -1 : 1, 1);
+      A.mole(ctx, time, m.awake);
+      ctx.restore();
+      if (!m.awake) { ctx.save(); ctx.translate(X(m.x + 20), Y(m.y - 20)); ctx.scale(sc * 1.2, sc * 1.2); A.zzz(ctx, time); ctx.restore(); }
+    });
+    g.items.forEach(it => {
+      if (it.taken || it.y < top - 40 || it.y > bottom + 40) return;
+      ctx.save(); ctx.translate(X(it.x), Y(it.y + Math.sin(time * 3 + it.x) * 3)); ctx.scale(sc * 1.3, sc * 1.3);
+      if (it.kind === 'coin') A.coin(ctx, 13); else A.bone(ctx);
+      A.sparkle(ctx, 12, -12, 4 + Math.sin(time * 6 + it.y) * 2, '#fffbe0');
+      ctx.restore();
+    });
+    // Pipe and drill bit
+    const pts = g.trail.map(p => [X(p.x), Y(p.y - 18)]);
+    pts.push([X(g.x), Y(g.y - 18)]);
+    pts[0] = [X(WIDTH / 2), Y(0)];
+    A.line(ctx, pts, A.OUT, 16 * sc);
+    A.line(ctx, pts, '#b8c0ca', 10 * sc);
+    if (g.phase === 'gush') {
+      const n = Math.max(2, Math.floor(pts.length * Math.min(1, g.t / 0.8)));
+      A.line(ctx, pts.slice(pts.length - n), A.COLORS.crude, 9 * sc);
+    }
+    ctx.save(); ctx.translate(X(g.x), Y(g.y - 20)); ctx.scale(sc * 1.4, sc * 1.4); A.drillBit(ctx, time, g.stun > 0); ctx.restore();
+    // Gusher drops and confetti
+    g.drops.forEach(d => {
+      if (d.confetti) { ctx.save(); ctx.translate(X(d.x), Y(d.y)); ctx.rotate(d.life * 8); ctx.fillStyle = `hsl(${d.hue},85%,60%)`; ctx.fillRect(-5 * sc, -3 * sc, 10 * sc, 6 * sc); ctx.restore(); }
+      else { ctx.save(); ctx.translate(X(d.x), Y(d.y)); ctx.scale(sc, sc); A.drop(ctx, 8, A.COLORS.crude); ctx.restore(); }
+    });
+    // Progress: how far to the oil, and coins found
+    const barX = w - 34 * sc, barTop = 80 * sc, barBottom = h - 60 * sc;
+    A.rr(ctx, barX - 10 * sc, barTop, 20 * sc, barBottom - barTop, 10 * sc, 'rgba(255,255,255,0.85)', A.OUT, 3);
+    const prog = Math.min(1, g.y / DEPTH);
+    A.rr(ctx, barX - 10 * sc, barTop, 20 * sc, (barBottom - barTop) * prog + 1, 10 * sc, '#ffd23f', A.OUT, 3);
+    ctx.save(); ctx.translate(barX, barBottom + 24 * sc); ctx.scale(sc * 1.6, sc * 1.6); A.drop(ctx, 9, A.COLORS.crude); ctx.restore();
+    for (let k = 0; k < g.coins; k++) { ctx.save(); ctx.translate(110 * sc + k * 30 * sc, h - 40 * sc); ctx.scale(sc * 1.2, sc * 1.2); A.coin(ctx, 11); ctx.restore(); }
+  }
+
+  function toWorldX(w, h, screenX) {
+    const sc = Math.min(w / (WIDTH + 320), h / 640);
+    return (screenX - (w - WIDTH * sc) / 2) / sc;
+  }
+
+  return { create, update, draw, toWorldX };
+})();
+
+</script>
+  <script>
+'use strict';
+
+// Pumping mini-game: press in rhythm with the nodding pump to fill barrels. Mashing overheats the pump for a moment.
+const PumpGame = (function () {
+  const A = Art;
+  const PERIOD = 1.1, WINDOW = 0.2, GOOD = 0.25, WEAK = 0.07, HEAT_STEP = 0.2, COOL = 0.45, ROLL_TIME = 0.9;
+
+  function create(opts) {
+    return {
+      t: 0, scored: false, fill: 0, heat: 0, hot: false, roll: 0, rolling: false, pressed: 0, good: 0, pop: 1,
+      tank: opts.tank, cap: opts.cap, color: opts.color, stars: [], steam: [], events: [], ending: 0
+    };
+  }
+
+  const inWindow = g => Math.abs(g.t - PERIOD / 2) < WINDOW;
+
+  function press(g) {
+    if (g.rolling || g.ending) return;
+    g.pressed = 0.15;
+    if (g.hot) { g.events.push('steam'); return; }
+    g.heat += HEAT_STEP;
+    if (g.heat >= 1) { g.hot = true; g.events.push('overheat'); return; }
+    if (inWindow(g) && !g.scored) {
+      g.scored = true; g.fill += GOOD; g.good = 0.45; g.events.push('good');
+      for (let k = 0; k < 7; k++) g.stars.push({ x: 0, y: 0, vx: (Math.random() - 0.5) * 260, vy: -150 - Math.random() * 180, life: 0.9 });
+    } else { g.fill += WEAK; g.events.push('weak'); }
+    if (g.fill >= 0.999) { g.fill = 1; g.rolling = true; g.roll = 0; }
+  }
+
+  function update(g, dt) {
+    g.t += dt;
+    if (g.t >= PERIOD) { g.t -= PERIOD; g.scored = false; }
+    g.heat = Math.max(0, g.heat - COOL * dt);
+    if (g.hot && g.heat < 0.35) g.hot = false;
+    g.pressed = Math.max(0, g.pressed - dt);
+    g.good = Math.max(0, g.good - dt);
+    g.pop = Math.min(1, g.pop + dt * 3);
+    if (g.rolling && (g.roll += dt) >= ROLL_TIME) { g.rolling = false; g.fill = 0; g.pop = 0; g.events.push('barrel'); }
+    g.stars = g.stars.filter(s => { s.x += s.vx * dt; s.y += s.vy * dt; s.vy += 400 * dt; return (s.life -= dt) > 0; });
+    if (g.hot && Math.random() < dt * 12) g.steam.push({ x: (Math.random() - 0.5) * 30, y: 0, life: 1 });
+    g.steam = g.steam.filter(s => { s.y -= 60 * dt; s.x += (Math.random() - 0.5) * 20 * dt; return (s.life -= dt) > 0; });
+  }
+
+  function draw(ctx, g, w, h, time, keyLabel) {
+    const sc = Math.min(w / 980, h / 640);
+    const cx = w / 2, groundY = h * 0.66;
+    const sky = ctx.createLinearGradient(0, 0, 0, groundY);
+    sky.addColorStop(0, '#8fd3f4'); sky.addColorStop(1, '#d9f3ff');
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, w, groundY);
+    A.ell(ctx, w * 0.85, h * 0.14, 46 * sc, 46 * sc, '#ffe066', A.OUT, 3);
+    [[0.2, 0.12], [0.55, 0.2]].forEach(([fx, fy], k) => {
+      const x = ((fx * w + time * 12 * (k + 1)) % (w + 200)) - 100;
+      A.ell(ctx, x, h * fy, 50 * sc, 20 * sc, '#fff'); A.ell(ctx, x + 30 * sc, h * fy - 12 * sc, 34 * sc, 22 * sc, '#fff');
+    });
+    ctx.fillStyle = '#9bd97a'; ctx.fillRect(0, groundY, w, h - groundY);
+    ctx.fillStyle = '#86c766'; ctx.fillRect(0, groundY, w, 10 * sc);
+
+    const k = sc * 2.6, pumpX = cx - 150 * sc;
+    const wellX = pumpX - 41.5 * k, barrelX = cx + 190 * sc;
+    // Pipe from the well head to the barrel
+    const pipeY = groundY - 200 * sc;
+    const pipe = [[wellX, groundY - 20 * k], [wellX, pipeY], [barrelX, pipeY], [barrelX, groundY - 146 * sc]];
+    A.line(ctx, pipe, A.OUT, 16 * sc);
+    A.line(ctx, pipe, '#b8c0ca', 10 * sc);
+    if (g.good > 0) {
+      ctx.save(); ctx.setLineDash([14 * sc, 16 * sc]); ctx.lineDashOffset = -time * 200 * sc;
+      A.line(ctx, pipe, A.COLORS.crude, 6 * sc); ctx.restore();
+    }
+
+    ctx.save(); ctx.translate(pumpX, groundY); ctx.scale(k, k);
+    A.pumpJack(ctx, g.t / PERIOD, g.hot ? '#ff4d4d' : g.color, false);
+    g.steam.forEach(s => A.ell(ctx, 28 + s.x / k, -30 + s.y / k, 6 + (1 - s.life) * 8, 6 + (1 - s.life) * 8, `rgba(255,255,255,${s.life * 0.8})`));
+    ctx.restore();
+
+    // Lili cheers next to the pump
+    ctx.save(); ctx.translate(pumpX - 230 * sc, groundY + 4 * sc); ctx.scale(sc * 2.2, sc * 2.2);
+    A.lili(ctx, time, false, g.good > 0);
+    ctx.restore();
+
+    // Barrel (rolls away when full)
+    ctx.save();
+    const roll = g.rolling ? g.roll / ROLL_TIME : 0;
+    ctx.translate(barrelX + roll * roll * 420 * sc, groundY);
+    const pop = 0.6 + 0.4 * g.pop;
+    ctx.scale(sc * 1.5 * pop, sc * 1.5 * pop);
+    if (roll) { ctx.translate(0, -48); ctx.rotate(roll * 5); ctx.translate(0, 48); }
+    A.barrel(ctx, g.fill, time);
+    ctx.restore();
+    g.stars.forEach(s => A.sparkle(ctx, barrelX + s.x * sc, groundY - 150 * sc + s.y * sc, 9 * sc * Math.max(0.2, s.life), '#ffd23f'));
+
+    // Tank: barrels already stored
+    ctx.save(); ctx.translate(cx, 92 * sc); ctx.scale(sc * 3.4, sc * 3.4);
+    A.barrelRow(ctx, g.tank, g.cap, 12);
+    ctx.restore();
+
+    // Thermometer: green, yellow, red
+    const tx = w - 70 * sc, top = groundY - 300 * sc, bottom = groundY - 40 * sc, tw = 26 * sc;
+    A.rr(ctx, tx - tw / 2, top, tw, bottom - top, tw / 2, '#fff', A.OUT, 3);
+    const zone = (from, to, color) => { ctx.fillStyle = color; ctx.globalAlpha = 0.35; ctx.fillRect(tx - tw / 2 + 4, bottom - (bottom - top) * to, tw - 8, (bottom - top) * (to - from)); ctx.globalAlpha = 1; };
+    zone(0, 0.55, A.COLORS.green); zone(0.55, 0.8, A.COLORS.yellow); zone(0.8, 1, A.COLORS.red);
+    const heatColor = g.hot || g.heat > 0.8 ? A.COLORS.red : g.heat > 0.55 ? A.COLORS.yellow : A.COLORS.green;
+    A.rr(ctx, tx - tw / 4, bottom - (bottom - top) * Math.min(1, g.heat), tw / 2, (bottom - top) * Math.min(1, g.heat) + 10 * sc, tw / 4, heatColor);
+    A.ell(ctx, tx, bottom + 16 * sc, 24 * sc, 24 * sc, heatColor, A.OUT, 3);
+
+    // Timing track and the big key
+    const ready = inWindow(g) && !g.scored && !g.hot;
+    const trackW = 420 * sc, trackY = h - 150 * sc;
+    A.rr(ctx, cx - trackW / 2, trackY - 14 * sc, trackW, 28 * sc, 14 * sc, '#fff', A.OUT, 3);
+    A.rr(ctx, cx - trackW * WINDOW / PERIOD, trackY - 14 * sc, trackW * 2 * WINDOW / PERIOD, 28 * sc, 10 * sc, A.COLORS.green, A.OUT, 2);
+    const ballX = cx - trackW / 2 + trackW * (g.t / PERIOD);
+    A.ell(ctx, ballX, trackY, 18 * sc, 18 * sc, g.hot ? '#c9ced6' : '#ffd23f', A.OUT, 3);
+    const keyW = 300 * sc, keyH = 70 * sc, keyY = h - 95 * sc + (g.pressed ? 5 * sc : 0);
+    A.rr(ctx, cx - keyW / 2, keyY + 7 * sc - (g.pressed ? 5 * sc : 0), keyW, keyH, 18 * sc, 'rgba(29,47,69,0.35)');
+    A.rr(ctx, cx - keyW / 2, keyY, keyW, keyH, 18 * sc, g.hot ? '#ffb3b3' : ready ? A.COLORS.green : '#f1ece0', A.OUT, 4);
+    ctx.fillStyle = A.OUT; ctx.font = `bold ${Math.round(30 * sc)}px Trebuchet MS, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(keyLabel, cx, keyY + keyH / 2 + 2);
+  }
+
+  return { create, press, update, draw };
+})();
+
+</script>
+  <script>
+'use strict';
+
+// Refinery mini-game: drops fall down the tower; the switch sends blue to the left tank and pink to the right tank.
+// Grey gunk is flushed with Space. Sorting by hand turns one crude barrel into two blue and two pink.
+const RefineGame = (function () {
+  const A = Art;
+  const PIPE_TIME = 0.4, GUNK_FROM = 6, GUNK_CHANCE = 0.3;
+
+  function create(opts) {
+    return {
+      drops: [], queue: [], dir: -1, spawn: 0.6, sorted: 0, gas: opts.gas, diesel: opts.diesel, cap: opts.cap,
+      color: opts.color, wantCrude: true, events: [], ending: 0, good: 0, flash: 0, barrel: 0, seed: 1
+    };
+  }
+
+  function rand(g) {
+    g.seed = (g.seed * 16807) % 2147483647;
+    return g.seed / 2147483647;
+  }
+
+  // One crude barrel: two blue, two pink, sometimes a gunk blob, in a shuffled order
+  function feed(g) {
+    const list = ['gas', 'gas', 'diesel', 'diesel'];
+    if (g.sorted >= GUNK_FROM && rand(g) < GUNK_CHANCE) list.push('gunk');
+    for (let k = list.length - 1; k > 0; k--) { const j = Math.floor(rand(g) * (k + 1)); [list[k], list[j]] = [list[j], list[k]]; }
+    g.queue.push(...list);
+    g.barrel = 1;
+  }
+
+  const fallTime = g => Math.max(1.0, 1.8 - g.sorted * 0.04);
+  const interval = g => Math.max(0.6, 1.15 - g.sorted * 0.025);
+
+  function setDir(g, dir) {
+    if (g.dir !== dir) { g.dir = dir; g.events.push('switch'); }
+  }
+
+  function flush(g) {
+    const gunk = g.drops.find(d => d.kind === 'gunk' && d.phase === 'fall');
+    if (!gunk) return;
+    gunk.phase = 'flush'; gunk.t = 0;
+    g.events.push('flush');
+  }
+
+  function land(g, d) {
+    d.side = g.dir; d.phase = 'pipe'; d.t = 0;
+    if (d.kind === 'gunk') { g.events.push('gunkIn'); return; }
+    const want = d.kind === 'gas' ? -1 : 1;
+    if (want !== g.dir) { d.phase = 'oops'; g.events.push('oops'); return; }
+    if (g[d.kind] >= g.cap) { d.phase = 'oops'; g.events.push('full'); return; }
+    d.good = true;
+  }
+
+  function update(g, dt) {
+    g.good = Math.max(0, g.good - dt);
+    g.flash = Math.max(0, g.flash - dt);
+    g.barrel = Math.max(0, g.barrel - dt * 1.5);
+    if (!g.ending) {
+      g.spawn -= dt;
+      if (g.spawn <= 0 && g.queue.length) { g.drops.push({ kind: g.queue.shift(), phase: 'fall', t: 0 }); g.spawn = interval(g); }
+      if (!g.queue.length && !g.drops.length) g.wantCrude = true;
+    }
+    g.drops = g.drops.filter(d => {
+      d.t += dt;
+      if (d.phase === 'fall' && d.t >= fallTime(g)) land(g, d);
+      else if (d.phase === 'pipe' && d.t >= PIPE_TIME) {
+        if (d.good) { g[d.kind]++; g.sorted++; g.good = 0.4; g.events.push(d.kind); }
+        return false;
+      }
+      else if ((d.phase === 'oops' || d.phase === 'flush') && d.t >= 0.6) return false;
+      return true;
+    });
+  }
+
+  function draw(ctx, g, w, h, time, keyLabel) {
+    const sc = Math.min(w / 980, h / 640);
+    const cx = w / 2, groundY = h * 0.86;
+    const sky = ctx.createLinearGradient(0, 0, 0, groundY);
+    sky.addColorStop(0, '#8fd3f4'); sky.addColorStop(1, '#e3f6ff');
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, w, groundY);
+    ctx.fillStyle = '#c9ced6'; ctx.fillRect(0, groundY, w, h - groundY);
+    ctx.fillStyle = '#b3b9c2'; ctx.fillRect(0, groundY, w, 8 * sc);
+
+    const spoutY = h * 0.27, switchY = h * 0.52;
+    const tankX = side => cx + side * 250 * sc, tankTop = h * 0.6, tankH = h * 0.24, tankW = 150 * sc;
+    // Tower with the crude barrel on top
+    A.rr(ctx, cx - 60 * sc, 30 * sc, 120 * sc, spoutY - 30 * sc, 30 * sc, '#eef1f4', A.OUT, 4);
+    [0.3, 0.6].forEach(k => A.rr(ctx, cx - 56 * sc, 30 * sc + (spoutY - 30 * sc) * k, 112 * sc, 12 * sc, 4 * sc, g.color));
+    ctx.save(); ctx.translate(cx + 90 * sc, spoutY - 8 * sc); ctx.scale(sc * 0.7, sc * 0.7); ctx.rotate(-g.barrel * 1.2); A.barrel(ctx, g.barrel, time); ctx.restore();
+    // Glass chute
+    A.rr(ctx, cx - 22 * sc, spoutY, 44 * sc, switchY - spoutY, 14 * sc, 'rgba(230,246,255,0.8)', A.OUT, 3);
+    // Pipes to both tanks
+    [-1, 1].forEach(side => {
+      const pipe = [[cx, switchY], [tankX(side), switchY + 30 * sc], [tankX(side), tankTop]];
+      A.line(ctx, pipe, A.OUT, 26 * sc);
+      A.line(ctx, pipe, side < 0 ? '#cfe7fb' : '#ffd8ec', 18 * sc);
+    });
+    // Oops bucket
+    A.poly(ctx, [[cx - 40 * sc, h * 0.7], [cx + 40 * sc, h * 0.7], [cx + 30 * sc, groundY], [cx - 30 * sc, groundY]], '#9aa3ad', A.OUT, 3);
+    // Tanks with their level
+    [['gas', -1], ['diesel', 1]].forEach(([kind, side]) => {
+      const x = tankX(side) - tankW / 2;
+      A.rr(ctx, x, tankTop, tankW, tankH, 22 * sc, '#fff', A.OUT, 4);
+      const level = Math.min(1, g[kind] / g.cap);
+      ctx.save(); ctx.beginPath(); ctx.roundRect(x, tankTop, tankW, tankH, 22 * sc); ctx.clip();
+      ctx.fillStyle = A.COLORS[kind]; ctx.fillRect(x, tankTop + tankH * (1 - level), tankW, tankH * level);
+      ctx.restore();
+      A.rr(ctx, x, tankTop, tankW, tankH, 22 * sc, null, A.OUT, 4);
+      ctx.save(); ctx.translate(tankX(side), tankTop + tankH * 0.55); ctx.scale(sc * 2.2, sc * 2.2); A.drop(ctx, 9, A.COLORS[kind]); ctx.restore();
+    });
+    // Drops
+    g.drops.forEach(d => {
+      let x = cx, y;
+      if (d.phase === 'fall') y = spoutY + (switchY - spoutY) * Math.min(1, d.t / fallTime(g));
+      else if (d.phase === 'pipe') { const p = d.t / PIPE_TIME; x = cx + (tankX(d.side) - cx) * p; y = switchY + (tankTop - switchY) * p * p; }
+      else if (d.phase === 'oops') { const p = Math.min(1, d.t / 0.5); x = cx + d.side * 30 * sc * (1 - p); y = switchY + (h * 0.74 - switchY) * p; }
+      else { const p = d.t / 0.6; x = cx - p * 300 * sc; y = spoutY + (switchY - spoutY) * 0.5 - Math.sin(p * Math.PI) * 120 * sc; }
+      ctx.save(); ctx.translate(x, y); ctx.scale(sc * 2, sc * 2);
+      if (d.kind === 'gunk') {
+        A.ell(ctx, 0, 0, 11, 9, '#7d8792', A.OUT, 2);
+        A.ell(ctx, -4, -3, 2, 2.4, '#fff'); A.ell(ctx, 3, -3, 2, 2.4, '#fff');
+        A.ell(ctx, -4, -2.6, 1, 1.2, A.OUT); A.ell(ctx, 3, -2.6, 1, 1.2, A.OUT);
+      } else A.drop(ctx, 9, A.COLORS[d.kind]);
+      ctx.restore();
+    });
+    // The switch arm points to the tank that gets the next drop
+    ctx.save(); ctx.translate(cx, switchY); ctx.rotate(-g.dir * 0.9);
+    A.rr(ctx, -12 * sc, 0, 24 * sc, 80 * sc, 12 * sc, g.dir < 0 ? A.COLORS.gas : A.COLORS.diesel, A.OUT, 4);
+    ctx.restore();
+    A.ell(ctx, cx, switchY, 20 * sc, 20 * sc, '#ffd23f', A.OUT, 4);
+    // Lili cheers
+    ctx.save(); ctx.translate(cx - 420 * sc, groundY); ctx.scale(sc * 2.2, sc * 2.2); A.lili(ctx, time, false, g.good > 0); ctx.restore();
+    // Arrow keys in the tank colors, and Space when gunk is coming
+    const key = (x, label, color, on) => {
+      A.rr(ctx, x - 55 * sc, groundY + 8 * sc - (on ? 0 : 4 * sc), 110 * sc, 60 * sc, 16 * sc, on ? color : '#f1ece0', A.OUT, 4);
+      ctx.fillStyle = A.OUT; ctx.font = `bold ${Math.round(30 * sc)}px Trebuchet MS, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(label, x, groundY + 38 * sc - (on ? 0 : 4 * sc));
+    };
+    if (h - groundY > 70 * sc) {
+      key(tankX(-1), '◀', A.COLORS.gas, g.dir < 0);
+      key(tankX(1), '▶', A.COLORS.diesel, g.dir > 0);
+    }
+    if (g.drops.some(d => d.kind === 'gunk' && d.phase === 'fall')) {
+      const pulse = 1 + Math.sin(time * 10) * 0.06;
+      ctx.save(); ctx.translate(cx + 160 * sc, spoutY + 40 * sc); ctx.scale(pulse, pulse);
+      A.rr(ctx, -90 * sc, -28 * sc, 180 * sc, 56 * sc, 16 * sc, A.COLORS.yellow, A.OUT, 4);
+      ctx.fillStyle = A.OUT; ctx.font = `bold ${Math.round(24 * sc)}px Trebuchet MS, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(keyLabel, 0, 2);
+      ctx.restore();
+    }
+  }
+
+  return { create, feed, setDir, flush, update, draw };
+})();
+
+</script>
+  <script>
+'use strict';
+
+(function () {
+  const W = OilWorld, E = OilEngine, A = Art, R = Render;
+  const $ = id => document.getElementById(id);
+  const SAVE_KEY = 'oilKid.save';
+  // `#test` starts a fresh game with many coins and never saves (for parents and testing)
+  const TEST = location.hash === '#test';
+  // A held arrow waits a bit before repeating, so a long tap still moves one plot
+  const HUD_TOP = 72, HUD_BOTTOM = 150, MOVE_FIRST = 0.45, MOVE_REPEAT = 0.22;
+  const MOVE_KEYS = { ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0], ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1] };
+  const GOAL_ICON = {
+    drill: 'drill', findOil: 'findOil', pump: 'pump', buyPlot: 'buy', refinery: 'refinery', sendCrude: 'sendCrude', buyTown: 'buy',
+    station: 'station', sendFuel: 'sendFuel', customer: 'customer', helper: 'helper', driver: 'driver', explore: 'explore'
+  };
+  const WORKERS = ['helper', 'driver', 'robot'];
+
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (error) { saved = null; }
+  const state = E.create(TEST ? null : saved);
+  if (TEST) state.coins = 99;
+
+  const canvas = $('scene');
+  const ctx = canvas.getContext('2d');
+  let width = 0, height = 0, ratio = 1;
+  let mode = 'title', paused = false, speed = 1, lastTime = 0, clock = 0;
+  let mini = null, miniPlot = -1, miniVariant = null, endReason = null;
+  let picker = null, armed = null, lastRegion = W.region(state.at), bannerTimer = 0;
+  let moveCooldown = 0, whyCooldown = 0, saveTimer = 5, goalTimer = 0, happyTimer = 0;
+  let currentGoal = null, goalKey = null;
+  const keys = new Set();
+  const pointer = { down: false, x: 0, y: 0 };
+  const home = W.center(state.at);
+  const actors = {
+    lili: { x: home.x, y: home.y, moving: false, facing: 1, happy: false },
+    pif: { x: home.x, y: home.y, moving: false, facing: 1, sniffing: false }
+  };
+
+  const L = () => STRINGS[lang].lines;
+
+  function save() {
+    if (TEST) return;
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(E.snapshot(state))); } catch (error) { /* storage unavailable */ }
+  }
+
+  function resize() {
+    ratio = Math.min(window.devicePixelRatio || 1, 2);
+    width = window.innerWidth; height = window.innerHeight;
+    canvas.width = Math.round(width * ratio); canvas.height = Math.round(height * ratio);
+    R.resize(width, height, ratio, HUD_TOP, HUD_BOTTOM);
+  }
+
+  // ===== Dialogue and voice =====
+  const talkQueue = [];
+  let talking = null, talkTimer = 0;
+
+  function show(speaker, text) {
+    talking = { speaker, text };
+    $('speakerName').textContent = STRINGS[lang].names[speaker];
+    $('speakerText').textContent = text;
+    $('dialogue').hidden = false;
+    A.portrait($('portrait').getContext('2d'), speaker, clock);
+    talkTimer = Infinity;
+    const line = talking;
+    say(text, speaker, () => { if (talking === line) talkTimer = 1.2; });
+  }
+
+  function speak(speaker, text, now, goal) {
+    if (!text || (talking && talking.text === text)) return;
+    if (now || !talking) { talkQueue.length = 0; show(speaker, text); return; }
+    if (!talkQueue.some(q => q.text === text)) talkQueue.push({ speaker, text, goal });
+  }
+
+  function closeDialogue() {
+    $('dialogue').hidden = true;
+    talking = null;
+    let next;
+    while ((next = talkQueue.shift()) && next.goal && next.goal !== goalKey) { /* that goal is already done */ }
+    if (next) show(next.speaker, next.text);
+  }
+
+  // ===== HUD: wallet, goal, action cards =====
+  let shownCoins = -1;
+  function updateWallet() {
+    if (state.coins === shownCoins) return;
+    if (state.coins > shownCoins && shownCoins >= 0) {
+      $('wallet').classList.remove('pulse'); void $('wallet').offsetWidth; $('wallet').classList.add('pulse');
+    }
+    shownCoins = state.coins;
+    $('coins').textContent = state.coins;
+  }
+
+  function drawGoalIcon(key) {
+    const g = $('goalIcon').getContext('2d');
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, 112, 88);
+    g.translate(56, 78); g.scale(1.5, 1.5);
+    A.icon(g, GOAL_ICON[key] || key, 0.3);
+  }
+
+  function checkGoal(announce) {
+    currentGoal = E.goal(state);
+    if (currentGoal.key === goalKey) return;
+    goalKey = currentGoal.key;
+    $('goalText').textContent = STRINGS[lang].goals[goalKey];
+    drawGoalIcon(goalKey);
+    $('goal').classList.remove('new'); void $('goal').offsetWidth; $('goal').classList.add('new');
+    if (announce) speak('lili', L().goal[goalKey], false, goalKey);
+  }
+
+  let cards = [], cardsKey = '';
+  function updateCards() {
+    const list = mode === 'map' ? E.actions(state, state.at) : [];
+    const isArmed = armed && armed.plot === state.at && armed.until > clock;
+    const key = lang + mode + isArmed + list.map(a => [a.id, a.ok, a.afford, a.cost, a.refund, a.bench].join(':')).join('|');
+    if (key === cardsKey) return;
+    cardsKey = key;
+    cards = list;
+    const box = $('cards');
+    box.replaceChildren();
+    list.forEach((a, n) => {
+      const b = document.createElement('button');
+      b.className = 'card ' + (!a.ok ? 'off' : !a.afford ? 'poor' : 'ready') + (a.id === 'sell' ? ' sell' : '') + (a.id === 'sell' && isArmed ? ' armed' : '');
+      const badge = document.createElement('span');
+      badge.className = 'key';
+      badge.textContent = a.id === 'sell' ? '⌫' : n === 0 ? STRINGS[lang].spaceKey : String(n + 1);
+      const c = document.createElement('canvas');
+      c.width = 192; c.height = 128;
+      const g = c.getContext('2d');
+      g.translate(96, 116); g.scale(2, 2);
+      A.icon(g, a.id, 0.4);
+      const label = document.createElement('span');
+      label.className = 'label';
+      label.textContent = a.id === 'sell' && isArmed ? STRINGS[lang].sure : STRINGS[lang].cards[a.id];
+      b.append(badge, c, label);
+      if (a.cost || a.refund) {
+        const price = document.createElement('span');
+        price.className = 'price' + (a.refund ? ' refund' : '');
+        price.innerHTML = '<span class="coin" aria-hidden="true"></span>';
+        price.append(a.refund ? '+' + a.refund : String(a.cost));
+        b.append(price);
+      }
+      if (a.bench) {
+        const bench = document.createElement('span');
+        bench.className = 'from-bench';
+        bench.textContent = STRINGS[lang].bench;
+        b.append(bench);
+      }
+      b.addEventListener('click', () => doAction(n));
+      box.append(b);
+    });
+  }
+
+  // ===== Picker: choose what to build or which decoration =====
+  function openPicker(kind, options) {
+    picker = { kind, options, index: Math.max(0, options.findIndex(o => o.afford)) };
+    $('pickerTitle').textContent = STRINGS[lang].pick[kind];
+    const box = $('pickerItems');
+    box.replaceChildren();
+    options.forEach((o, n) => {
+      const b = document.createElement('button');
+      b.className = 'card ' + (o.afford ? 'ready' : 'poor');
+      const badge = document.createElement('span');
+      badge.className = 'key'; badge.textContent = String(n + 1);
+      const c = document.createElement('canvas');
+      c.width = 192; c.height = 128;
+      const g = c.getContext('2d');
+      g.translate(96, 116); g.scale(2, 2);
+      A.icon(g, o.id, 0.4);
+      const label = document.createElement('span');
+      label.className = 'label'; label.textContent = STRINGS[lang].cards[o.id];
+      const price = document.createElement('span');
+      price.className = 'price';
+      price.innerHTML = '<span class="coin" aria-hidden="true"></span>';
+      price.append(String(o.cost));
+      b.append(badge, c, label, price);
+      b.addEventListener('click', () => { picker.index = n; confirmPicker(); });
+      box.append(b);
+    });
+    $('picker').hidden = false;
+    highlightPicker();
+    sfx('click');
+  }
+
+  function highlightPicker() {
+    [...$('pickerItems').children].forEach((el, n) => el.classList.toggle('selected', n === picker.index));
+  }
+
+  function closePicker() {
+    picker = null;
+    $('picker').hidden = true;
+    canvas.focus();
+  }
+
+  function confirmPicker() {
+    const option = picker.options[picker.index];
+    const res = E.act(state, state.at, picker.kind, option.id);
+    if (!res.ok) {
+      sfx('denied');
+      if (res.why) speakWhy(res.why);
+      const el = $('pickerItems').children[picker.index];
+      if (el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
+      return;
+    }
+    closePicker();
+    processEvents();
+    cardsKey = '';
+    save();
+  }
+
+  function onPickerKey(e) {
+    e.preventDefault();
+    if (e.repeat) return;
+    const n = picker.options.length;
+    if (e.code === 'ArrowLeft' || e.code === 'KeyA' || e.code === 'ArrowUp' || e.code === 'KeyW') { picker.index = (picker.index + n - 1) % n; highlightPicker(); sfx('step'); }
+    else if (e.code === 'ArrowRight' || e.code === 'KeyD' || e.code === 'ArrowDown' || e.code === 'KeyS') { picker.index = (picker.index + 1) % n; highlightPicker(); sfx('step'); }
+    else if (e.code === 'Space' || e.code === 'Enter') confirmPicker();
+    else if (e.code === 'Escape' || e.code === 'Backspace') closePicker();
+    else {
+      const digit = /^(Digit|Numpad)([1-9])$/.exec(e.code);
+      if (digit && Number(digit[2]) <= n) { picker.index = Number(digit[2]) - 1; confirmPicker(); }
+    }
+  }
+
+  // ===== Bench (workers from sold buildings), travel button, region banner =====
+  let benchKey = '';
+  function updateBench() {
+    const key = WORKERS.map(w => state.bench[w]).join() + state.bridge;
+    if (key === benchKey) return;
+    benchKey = key;
+    $('travelButton').hidden = !state.bridge;
+    const box = $('bench');
+    box.replaceChildren();
+    WORKERS.forEach(w => {
+      if (!state.bench[w]) return;
+      const c = document.createElement('canvas');
+      c.width = 60; c.height = 72;
+      const g = c.getContext('2d');
+      g.translate(30, 68); g.scale(1.2, 1.2);
+      if (w === 'robot') A.robot(g, 0.3, false); else A.worker(g, 0.3, w);
+      box.append(c);
+      const count = document.createElement('b');
+      count.textContent = '×' + state.bench[w];
+      box.append(count);
+    });
+    box.hidden = !box.children.length;
+  }
+
+  function showBanner(region) {
+    $('regionBanner').textContent = STRINGS[lang].regions[W.REGIONS[region].name];
+    $('regionBanner').classList.add('show');
+    bannerTimer = 2.4;
+  }
+
+  function travel() {
+    if (mode !== 'map' || paused || picker) return;
+    if (!E.travel(state)) { sfx('denied'); return; }
+    sfx('honk');
+  }
+
+  function speakWhy(why) {
+    if (whyCooldown > 0) return;
+    whyCooldown = 3;
+    speak('lili', L().why[why], true);
+  }
+
+  // Keys: Space and digits never sell (a child mashing Space must not lose a building); Backspace/Delete do
+  function doAction(n, key) {
+    if (mode !== 'map' || paused || picker) return;
+    const a = cards[n];
+    if (!a || (key && a.id === 'sell' && key !== 'sell')) return;
+    // Selling cannot be undone: the first press only asks "sure?"
+    if (a.id === 'sell' && a.ok && !(armed && armed.plot === state.at && armed.until > clock)) {
+      armed = { plot: state.at, until: clock + 3 };
+      sfx('click');
+      cardsKey = '';
+      return;
+    }
+    armed = null;
+    const res = E.act(state, state.at, a.id);
+    if (res.pick) { openPicker(a.id, res.pick); return; }
+    if (res.minigame) { startMini(res.minigame, state.at, res.variant); return; }
+    if (!res.ok) {
+      sfx('denied');
+      if (res.why) speakWhy(res.why);
+      const el = $('cards').children[n];
+      if (el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
+      return;
+    }
+    processEvents();
+    cardsKey = '';
+    save();
+  }
+
+  // ===== Engine events → sound, effects, voice =====
+  function fxAt(kind, plot, dx, dy, data) {
+    const c = W.center(plot);
+    R.addFx(kind, c.x + (dx || 0), c.y + (dy || 0), Object.assign({ region: W.region(plot) }, data));
+  }
+
+  function processEvents() {
+    state.events.splice(0).forEach(ev => {
+      const plot = ev.plot;
+      const mine = ev.owner === undefined || ev.owner === E.ME;
+      switch (ev.type) {
+        case 'sniffed':
+          sfx(ev.oil ? 'found' : 'nothing');
+          fxAt('sniff', plot, 0, 0, { oil: ev.oil });
+          if (ev.oil === 3 && !state.flags.saidLots) { state.flags.saidLots = true; speak('lili', L().lotsOfOil); }
+          break;
+        case 'buy': sfx('buy'); fxAt('sparkle', plot); happyTimer = 1.2; break;
+        case 'build':
+          fxAt('puff', plot, 0, 0.3);
+          if (mine) { sfx('build'); fxAt('sparkle', plot); happyTimer = 1.5; }
+          break;
+        case 'hire': sfx('hire'); fxAt('sparkle', plot); happyTimer = 1.2; speak('lili', L().hired[ev.who]); break;
+        case 'send': if (mine) sfx('honk'); break;
+        case 'deliver': if (mine) sfx('deliver'); break;
+        case 'refined': if (mine) sfx('refine'); break;
+        case 'sale':
+          fxAt(mine ? 'coin' : 'heart', plot, -0.1);
+          if (mine) {
+            sfx('coin');
+            if (!state.flags.saidSale) { state.flags.saidSale = true; speak('lili', L().firstSale); }
+          }
+          break;
+        case 'sad': fxAt('sad', plot, -0.15); if (mine) sfx('sad'); break;
+        case 'asleep': if (mine) speak('lili', L().asleep); break;
+        case 'pifCoin':
+          sfx('coin');
+          R.addFx('coin', actors.pif.x + 0.2, actors.pif.y, { region: W.region(state.at) });
+          if (!state.flags.saidPif) { state.flags.saidPif = true; speak('lili', L().pifCoin); }
+          break;
+        case 'rival': {
+          sfx('meow');
+          const lines = L().rival;
+          const text = ev.step <= 3 ? lines[ev.building] : ev.step <= 5 ? lines.more : null;
+          if (text) speak('minou', text);
+          break;
+        }
+        case 'sold':
+          sfx('coin'); fxAt('puff', plot, 0, 0.3); fxAt('coin', plot); happyTimer = 1.2;
+          speak('lili', ev.workers.length ? L().bench : L().sold, true);
+          break;
+        case 'broken': sfx('denied'); fxAt('puff', plot); speak('lili', L().broken); break;
+        case 'fixed': sfx('hire'); fxAt('sparkle', plot); happyTimer = 1.2; speak('lili', L().fixed, true); break;
+        case 'shop': sfx('buy'); fxAt('sparkle', plot); happyTimer = 1.2; break;
+        case 'woke': sfx('found'); fxAt('sparkle', plot); speak('lili', L().woke, true); break;
+        case 'townUp':
+          sfx('found');
+          for (let i = 0; i < W.COUNT; i++) if (W.isTown(i)) fxAt('sparkle', i);
+          speak('lili', L().townUp);
+          break;
+        case 'bridge': sfx('build'); fxAt('sparkle', plot, -0.6); happyTimer = 2; speak('lili', L().bridgeFixed, true); break;
+        case 'bridgeClosed': sfx('denied'); speakWhy('bridgeClosed'); break;
+      }
+    });
+  }
+
+  // ===== Mini-games =====
+  function startMini(kind, plot, variant) {
+    mode = kind;
+    miniPlot = plot;
+    miniVariant = variant || null;
+    endReason = null;
+    keys.clear();
+    const hint = (flag, line) => {
+      if ((state.flags[flag] || 0) >= 3) return;
+      state.flags[flag] = (state.flags[flag] || 0) + 1;
+      speak('lili', line, true);
+    };
+    if (kind === 'drill') {
+      mini = DrillGame.create(plot * 7919 + Math.floor(state.time * 10), variant);
+      speak('lili', L().drillStart, true);
+    } else if (kind === 'pump') {
+      const b = E.building(state, plot);
+      mini = PumpGame.create({ tank: b.tank, cap: E.WELL_TANK, color: A.COLORS.me });
+      hint('pumpHints', L().pumpStart);
+    } else {
+      const b = E.building(state, plot);
+      mini = RefineGame.create({ gas: b.gas, diesel: b.diesel, cap: E.REF_OUT, color: A.COLORS.me });
+      hint('refineHints', L().refineStart);
+    }
+    document.body.classList.add('mini');
+    $('exitButton').hidden = false;
+    cardsKey = '';
+  }
+
+  function endMini() {
+    mode = 'map';
+    mini = null;
+    document.body.classList.remove('mini');
+    $('exitButton').hidden = true;
+    cardsKey = '';
+    processEvents();
+    save();
+  }
+
+  function updateDrill(dt) {
+    const input = {
+      left: keys.has('ArrowLeft') || keys.has('KeyA'),
+      right: keys.has('ArrowRight') || keys.has('KeyD'),
+      up: keys.has('ArrowUp') || keys.has('KeyW'),
+      down: keys.has('ArrowDown') || keys.has('KeyS'),
+      pointerX: pointer.down ? DrillGame.toWorldX(width, height, pointer.x) : null
+    };
+    DrillGame.update(mini, dt, input);
+    mini.events.splice(0).forEach(ev => {
+      sfx(ev);
+      if (ev === 'fossil' && !state.flags.saidFossil) { state.flags.saidFossil = true; speak('lili', L().fossil, true); }
+      if (ev === 'gush') speak('lili', L().drillDone, true);
+    });
+    if (mini.done) {
+      const plot = miniPlot;
+      E.drillDone(state, plot, mini.coins, mini.fossils, miniVariant);
+      endMini();
+      fxAt('sparkle', plot);
+    }
+  }
+
+  function updateRefine(dt) {
+    if (mini.wantCrude && !mini.ending) {
+      mini.wantCrude = false;
+      if (E.takeCrude(state, miniPlot)) { RefineGame.feed(mini); sfx('barrel'); }
+      else { mini.ending = 1.2; endReason = mini.sorted ? 'refineDone' : null; }
+    }
+    RefineGame.update(mini, dt);
+    mini.events.splice(0).forEach(ev => {
+      if (ev === 'gas' || ev === 'diesel') { E.addFuel(state, miniPlot, ev); sfx('pumpGood'); }
+      else if (ev === 'oops') sfx('nothing');
+      else if (ev === 'full') sfx('denied');
+      else if (ev === 'switch') sfx('click');
+      else if (ev === 'flush') sfx('steam');
+      else if (ev === 'gunkIn') { sfx('sad'); if (!state.flags.saidGunk) { state.flags.saidGunk = true; speak('lili', L().gunk, true); } }
+    });
+    if (mini.ending && (mini.ending -= dt) <= 0) {
+      const reason = endReason;
+      endMini();
+      if (reason) speak('lili', L()[reason], true);
+    }
+  }
+
+  function updatePump(dt) {
+    PumpGame.update(mini, dt);
+    mini.events.splice(0).forEach(ev => {
+      if (ev === 'good') sfx('pumpGood');
+      else if (ev === 'weak') sfx('pumpWeak');
+      else if (ev === 'steam') sfx('steam');
+      else if (ev === 'overheat') { sfx('steam'); if (whyCooldown <= 0) { whyCooldown = 4; speak('lili', L().overheat, true); } }
+      else if (ev === 'barrel') {
+        sfx('barrel');
+        E.pumpBarrel(state, miniPlot);
+        const b = E.building(state, miniPlot);
+        mini.tank = b.tank;
+        if (b.left <= 0) { endReason = 'asleep'; mini.ending = 1.4; }
+        else if (b.tank >= E.WELL_TANK) { endReason = 'tankFull'; mini.ending = 1.4; }
+      }
+    });
+    if (mini.ending && (mini.ending -= dt) <= 0) {
+      const reason = endReason;
+      endMini();
+      if (reason === 'tankFull') speak('lili', L().tankFull, true);
+    }
+  }
+
+  function exitMini() {
+    if (mode === 'drill' || mode === 'pump' || mode === 'refine') { sfx('click'); endMini(); }
+  }
+
+  // ===== Map: walking with Lili and Pif =====
+  function moveBy(dc, dr, delay) {
+    moveCooldown = delay;
+    if (E.move(state, dc, dr)) { sfx('step'); if (state.sniff) sfx('sniff'); }
+  }
+
+  function goTo(i) {
+    if (i === state.at) { doAction(0); return; }
+    if (E.moveTo(state, i)) { sfx('step'); if (state.sniff) sfx('sniff'); }
+  }
+
+  function approach(actor, target, speedPerSecond, dt) {
+    const dx = target.x - actor.x, dy = target.y - actor.y, d = Math.hypot(dx, dy);
+    if (d < 0.01) { actor.moving = false; return; }
+    const m = Math.min(d, speedPerSecond * dt);
+    actor.x += dx / d * m; actor.y += dy / d * m;
+    actor.moving = true;
+    if (Math.abs(dx) > 0.02) actor.facing = dx < 0 ? -1 : 1;
+  }
+
+  function updateActors(dt) {
+    const target = W.center(state.at), region = W.region(state.at);
+    if (region !== lastRegion) {
+      // Arriving over the bridge: walk in from the river side; travelling: appear on the spot
+      lastRegion = region;
+      const from = state.at === W.bridgePlot(region) ? W.REGIONS[region].bridge.dir * 0.9 : 0;
+      [actors.lili, actors.pif].forEach((a, k) => { a.x = target.x + from * (1 + k * 0.4); a.y = target.y; });
+      showBanner(region);
+    }
+    approach(actors.lili, target, 5, dt);
+    approach(actors.pif, target, 4.2, dt);
+    actors.pif.sniffing = !!state.sniff && !actors.pif.moving;
+    if (actors.pif.sniffing) actors.pif.facing = 1;
+    happyTimer = Math.max(0, happyTimer - dt);
+    actors.lili.happy = happyTimer > 0;
+  }
+
+  // ===== Main loop =====
+  function step(now) {
+    const dt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000) || 0);
+    lastTime = now;
+    clock += dt;
+    moveCooldown -= dt;
+    whyCooldown -= dt;
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    if (mode === 'drill') { updateDrill(dt); if (mini) DrillGame.draw(ctx, mini, width, height, clock); }
+    else if (mode === 'pump') { updatePump(dt); if (mini) PumpGame.draw(ctx, mini, width, height, clock, STRINGS[lang].spaceKey); }
+    else if (mode === 'refine') { updateRefine(dt); if (mini) RefineGame.draw(ctx, mini, width, height, clock, STRINGS[lang].spaceKey); }
+    if (mode === 'map' || mode === 'title') {
+      if (mode === 'map' && !paused && !picker) {
+        if (moveCooldown <= 0) for (const [code, dir] of Object.entries(MOVE_KEYS)) if (keys.has(code)) { moveBy(dir[0], dir[1], MOVE_REPEAT); break; }
+        E.update(state, dt * speed);
+        processEvents();
+      }
+      updateActors(dt);
+      R.frame(ctx, state, clock, actors, mode === 'map' ? currentGoal : null);
+    }
+    if (talking && (talkTimer -= dt) <= 0) closeDialogue();
+    if (mode === 'map' && (goalTimer -= dt) <= 0) { goalTimer = 0.25; checkGoal(true); }
+    updateWallet();
+    updateCards();
+    updateBench();
+    if (bannerTimer > 0 && (bannerTimer -= dt) <= 0) $('regionBanner').classList.remove('show');
+    if (armed && armed.until <= clock) { armed = null; cardsKey = ''; }
+    if (mode === 'map' && (saveTimer -= dt) <= 0) { saveTimer = 5; save(); }
+  }
+
+  function loop(now) {
+    step(now);
+    requestAnimationFrame(loop);
+  }
+
+  // ===== Controls =====
+  function setPaused(value) {
+    paused = value;
+    $('paused').hidden = !paused;
+    if (!paused) canvas.focus();
+  }
+
+  function onKeyDown(e) {
+    if (mode === 'title') {
+      if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); start(); }
+      return;
+    }
+    if (e.code === 'Escape' || e.code === 'KeyP') {
+      e.preventDefault();
+      if (picker) closePicker();
+      else if (mode === 'drill' || mode === 'pump' || mode === 'refine') { if (e.code === 'Escape') exitMini(); }
+      else setPaused(!paused);
+      return;
+    }
+    if (paused) { if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); setPaused(false); } return; }
+    if (picker) { onPickerKey(e); return; }
+    if (e.code in MOVE_KEYS || e.code === 'Space' || e.code === 'Enter' || e.code === 'Tab') e.preventDefault();
+    if (!e.repeat) keys.add(e.code);
+    if (mode === 'pump') {
+      if ((e.code === 'Space' || e.code === 'Enter') && !e.repeat) PumpGame.press(mini);
+      return;
+    }
+    if (mode === 'refine') {
+      if (e.code === 'ArrowLeft' || e.code === 'KeyA') RefineGame.setDir(mini, -1);
+      else if (e.code === 'ArrowRight' || e.code === 'KeyD') RefineGame.setDir(mini, 1);
+      else if ((e.code === 'Space' || e.code === 'Enter') && !e.repeat) RefineGame.flush(mini);
+      return;
+    }
+    if (mode !== 'map') return;
+    if (e.code in MOVE_KEYS) { if (!e.repeat) moveBy(MOVE_KEYS[e.code][0], MOVE_KEYS[e.code][1], MOVE_FIRST); }
+    else if ((e.code === 'Space' || e.code === 'Enter') && !e.repeat) doAction(0, 'key');
+    else if (!e.repeat) {
+      const digit = /^(Digit|Numpad)([1-6])$/.exec(e.code);
+      if (digit) doAction(Number(digit[2]) - 1, 'key');
+      if (e.code === 'Backspace' || e.code === 'Delete') { e.preventDefault(); doAction(cards.findIndex(a => a.id === 'sell'), 'sell'); }
+      if (e.code === 'KeyT') toggleSpeed();
+      if (e.code === 'KeyM' || e.code === 'Tab') travel();
+    }
+  }
+
+  function onPointerDown(e) {
+    pointer.down = true; pointer.x = e.clientX; pointer.y = e.clientY;
+    canvas.focus();
+    if (mode === 'pump' && mini) PumpGame.press(mini);
+    if (mode === 'refine' && mini) {
+      if (e.clientX < width / 3) RefineGame.setDir(mini, -1);
+      else if (e.clientX > width * 2 / 3) RefineGame.setDir(mini, 1);
+      else RefineGame.flush(mini);
+    }
+    if (mode === 'map' && !paused && !picker) {
+      const i = R.plotAt(e.clientX, e.clientY, W.region(state.at));
+      if (i >= 0) goTo(i);
+    }
+  }
+
+  function toggleSpeed() {
+    speed = speed === 1 ? 2 : 1;
+    $('speedButton').classList.toggle('fast', speed === 2);
+    sfx('click');
+  }
+
+  function applyLanguage() {
+    applyStaticTexts();
+    const label = LANGUAGES[lang].name;
+    $('langButton').innerHTML = `<b>${label}</b>`;
+    $('titleLang').innerHTML = `<b>${label}</b>`;
+    goalKey = null;
+    if (mode === 'map') checkGoal(false);
+    cardsKey = '';
+    drawTitleArt();
+  }
+
+  function toggleLanguage() {
+    setLanguage(lang === 'fr' ? 'ru' : 'fr');
+    applyLanguage();
+    canvas.focus();
+  }
+
+  function drawTitleArt() {
+    const g = $('titleArt').getContext('2d');
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    const sky = g.createLinearGradient(0, 0, 0, 220);
+    sky.addColorStop(0, '#8fd3f4'); sky.addColorStop(1, '#d9f3ff');
+    g.fillStyle = sky; g.fillRect(0, 0, 520, 220);
+    g.fillStyle = '#9bd97a'; g.fillRect(0, 160, 520, 60);
+    A.ell(g, 450, 50, 30, 30, '#ffe066', A.OUT, 3);
+    const put = (x, y, s, draw) => { g.save(); g.translate(x, y); g.scale(s, s); draw(); g.restore(); };
+    put(110, 172, 1.2, () => A.pumpJack(g, 0.3, A.COLORS.me, false));
+    put(300, 176, 1.1, () => A.truck(g, 'crude', A.COLORS.me, 0, false, true));
+    put(420, 178, 0.9, () => A.station(g, 0, A.COLORS.me));
+    put(225, 186, 1.6, () => A.lili(g, 0.5, false, true));
+    put(262, 188, 1.5, () => A.pif(g, 0.5, false, false));
+    put(40, 70, 2, () => A.drop(g, 9, A.COLORS.crude));
+  }
+
+  function start() {
+    if (mode !== 'title') return;
+    audioStart();
+    mode = 'map';
+    $('title').hidden = true;
+    $('goal').hidden = false;
+    canvas.focus();
+    if (!state.flags.intro) { state.flags.intro = true; speak('lili', L().intro, true); }
+    goalKey = null;
+    checkGoal(true);
+  }
+
+  window.addEventListener('resize', resize);
+  window.addEventListener('keydown', onKeyDown);
+  window.addEventListener('keyup', e => keys.delete(e.code));
+  window.addEventListener('blur', () => keys.clear());
+  canvas.addEventListener('pointerdown', onPointerDown);
+  window.addEventListener('pointermove', e => { pointer.x = e.clientX; pointer.y = e.clientY; });
+  window.addEventListener('pointerup', () => { pointer.down = false; });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { save(); if (mode === 'map') setPaused(true); } });
+  window.addEventListener('beforeunload', save);
+  $('playButton').addEventListener('click', start);
+  $('titleLang').addEventListener('click', toggleLanguage);
+  $('langButton').addEventListener('click', toggleLanguage);
+  $('speedButton').addEventListener('click', () => { toggleSpeed(); canvas.focus(); });
+  $('pauseButton').addEventListener('click', () => { if (mode === 'map') setPaused(!paused); });
+  $('resumeButton').addEventListener('click', () => setPaused(false));
+  $('exitButton').addEventListener('click', exitMini);
+  $('travelButton').addEventListener('click', () => { travel(); canvas.focus(); });
+  $('picker').addEventListener('click', e => { if (e.target === $('picker')) closePicker(); });
+  $('dialogue').addEventListener('click', () => { cancelSpeech(); closeDialogue(); });
+  $('soundButton').addEventListener('click', () => {
+    setMuted(!sound.muted);
+    $('soundButton').classList.toggle('muted', sound.muted);
+    canvas.focus();
+  });
+  $('soundButton').classList.toggle('muted', sound.muted);
+
+  resize();
+  applyLanguage();
+  requestAnimationFrame(loop);
+
+  // Test hooks: drive frames and inspect state from the console or a test page
+  window.OilGame = { state, step, keys, doAction, startMini, start, travel, get mode() { return mode; }, get mini() { return mini; }, get picker() { return picker; } };
+})();
+
+</script>
+</body>
+</html>
