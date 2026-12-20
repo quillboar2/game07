@@ -1,0 +1,3778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Little Pilot</title>
+<style>
+  html, body {
+    margin: 0;
+    height: 100%;
+    overflow: hidden;
+    background: #000;
+    font-family: "Trebuchet MS", Arial, sans-serif;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+  }
+  #game { display: block; width: 100vw; height: 100vh; }
+
+  #controls {
+    position: absolute;
+    left: 0; right: 0; bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 8px;
+    padding: 0 12px;
+    pointer-events: none;
+  }
+  .group { display: flex; gap: 8px; pointer-events: auto; }
+  .btn {
+    font: bold 17px "Trebuchet MS", Arial, sans-serif;
+    color: #1d3557;
+    background: rgba(255, 255, 255, 0.88);
+    border: 3px solid #1d3557;
+    border-radius: 16px;
+    padding: 12px 16px;
+    min-width: 96px;
+    cursor: pointer;
+    touch-action: none;
+    box-shadow: 0 4px 0 #1d3557;
+  }
+  .btn.pressed, .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #1d3557; }
+  .btn.active { background: #ffd166; }
+  .btn:focus { outline: none; }
+
+  #overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(10, 30, 60, 0.55);
+  }
+  #overlay.hidden { display: none; }
+  .card {
+    background: #fff;
+    color: #1d3557;
+    border-radius: 24px;
+    padding: 24px 34px;
+    max-width: 600px;
+    max-height: 94vh;
+    overflow-y: auto;
+    margin: 12px;
+    text-align: center;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+  }
+  .card h1 { margin: 0 0 8px; font-size: 40px; color: #e63946; }
+  .card p { font-size: 18px; margin: 8px 0; }
+  .card .tip { font-size: 15px; background: #f1f6ff; border-radius: 12px; padding: 6px 12px; }
+  .card .stars { font-size: 52px; color: #ffb703; letter-spacing: 6px; }
+  .keys { margin: 12px auto; border-collapse: collapse; font-size: 17px; text-align: left; }
+  .keys td { padding: 4px 10px; }
+  kbd {
+    display: inline-block;
+    min-width: 22px;
+    padding: 2px 8px;
+    border: 2px solid #1d3557;
+    border-bottom-width: 4px;
+    border-radius: 8px;
+    font: bold 15px "Trebuchet MS", Arial, sans-serif;
+    text-align: center;
+    background: #fff;
+  }
+  button.big {
+    margin-top: 14px;
+    font: bold 24px "Trebuchet MS", Arial, sans-serif;
+    color: #fff;
+    background: #2a9d8f;
+    border: none;
+    border-radius: 18px;
+    padding: 14px 40px;
+    cursor: pointer;
+    box-shadow: 0 5px 0 #1d6f65;
+  }
+  button.big:active { transform: translateY(3px); box-shadow: 0 2px 0 #1d6f65; }
+  button.big.secondary { background: #457b9d; box-shadow: 0 5px 0 #2c5470; }
+  button.big.danger { background: #e63946; box-shadow: 0 5px 0 #a4161a; }
+  .buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+  .langs { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; font-size: 15px; margin-bottom: 8px; }
+  .lang {
+    font: bold 14px "Trebuchet MS", Arial, sans-serif;
+    color: #1d3557;
+    background: #f1f6ff;
+    border: 2px solid #a8c5ff;
+    border-radius: 12px;
+    padding: 5px 12px;
+    cursor: pointer;
+  }
+  .lang.active { background: #ffd166; border-color: #1d3557; }
+
+  @media (max-width: 760px) {
+    .btn { font-size: 14px; padding: 10px 8px; min-width: 70px; }
+    .group { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="controls">
+  <div class="group">
+    <button class="btn" tabindex="-1" data-hold="thrDown" data-i18n="btnThrDown"></button>
+    <button class="btn" tabindex="-1" data-hold="thrUp" data-i18n="btnThrUp"></button>
+  </div>
+  <div class="group">
+    <button class="btn" tabindex="-1" id="btnFlaps" data-i18n="btnFlaps"></button>
+    <button class="btn" tabindex="-1" id="btnAP" data-i18n="btnAP"></button>
+    <button class="btn" tabindex="-1" id="btnGA" data-i18n="btnGA"></button>
+    <button class="btn" tabindex="-1" id="btnView" data-i18n="btnPilotView"></button>
+  </div>
+  <div class="group">
+    <button class="btn" tabindex="-1" data-hold="left" data-i18n="btnLeft"></button>
+    <button class="btn" tabindex="-1" data-hold="down" data-i18n="btnNoseDown"></button>
+    <button class="btn" tabindex="-1" data-hold="up" data-i18n="btnNoseUp"></button>
+    <button class="btn" tabindex="-1" data-hold="right" data-i18n="btnRight"></button>
+  </div>
+</div>
+
+<div id="overlay"><div class="card" id="card"></div></div>
+
+<script>
+'use strict';
+
+const LANGUAGES = {
+  en: { name: 'English', speech: 'en-US' },
+  ru: { name: 'Русский', speech: 'ru-RU' },
+  fr: { name: 'Français', speech: 'fr-FR' },
+};
+
+const STRINGS = {
+  en: {
+    docTitle: 'Little Pilot',
+    rwStart: 'START',
+    rwDest: 'AIRPORT',
+    rwAlt: 'ALTERNATE',
+    rwCarrier: 'CARRIER',
+    sayCarrierApproach: 'Aircraft carrier ahead. Lower the flaps and aim for the wires.',
+    sayHooked: 'Trapped! The hook caught the wire.',
+    sayBolter: 'Bolter! Full power and take off again!',
+    bolterFlash: 'Bolter! You missed the wires: full power and lift the nose before the end of the deck!',
+    tSea: 'Splash!',
+    failSea: 'The plane fell into the sea!',
+    failRamp: 'You hit the back of the ship! Stay a little higher until you are above the deck.',
+    failOffDeck: 'The plane rolled off the deck too slowly and fell into the sea. If you miss the wires, give full power right away!',
+    toCarrier: km => `${km} km to the carrier`,
+    hCarrier: 'Aim for the wires at the start of the deck. Keep a steady descent: no flare on a carrier!',
+    endCarrier: 'Carrier landing! Real navy pilots train for years to do this!',
+
+    flapsDownFlash: 'Flaps DOWN: you can fly slower, but they slow you down',
+    flapsUpFlash: 'Flaps UP',
+    sayFlapsDown: 'Flaps down',
+    sayFlapsUp: 'Flaps up',
+    apAirOnly: 'The autopilot only works in the air',
+    apUnavailable: 'No autopilot in hard modes: you are the pilot!',
+    apOnFlash: (s, a) => `Autopilot ON: keeping ${s} km/h at ${a} m`,
+    apOffManual: 'Autopilot OFF: you have the controls',
+    sayApOn: 'Autopilot on',
+    sayApOff: 'Autopilot off',
+    gaOnlyOnApproach: 'You can only go around when approaching a runway',
+    sayGoAround: 'Going around! Full power, nose up!',
+    circuitFogCleared: 'Circuit complete. The fog has cleared: you can land!',
+    sayFogCleared: 'The fog has cleared! You can land.',
+    circuitStillFog: 'Circuit complete. The airport is still in fog...',
+    sayStillFog: 'The airport is still in fog.',
+    circuitNewApproach: 'Circuit complete. New approach!',
+    sayNewApproach: 'New approach.',
+    circuitStormCleared: 'Circuit complete. The storm has moved away: you can land!',
+    sayStormCleared: 'The storm has moved away! You can land.',
+    circuitStillStorm: 'Circuit complete. The storm is still over the airport...',
+    sayStillStorm: 'The storm is still over the airport.',
+    sayStormDest: 'Thunderstorm over the airport! Go around or fly to the alternate airport.',
+    sayStartDescent: 'Start your descent.',
+    sayFuelLow: 'Fuel low!',
+    sayFuelCritical: 'Fuel critical! Land as soon as possible!',
+    sayEngineOut: 'Engine stopped! No more fuel. Glide to the runway!',
+    engineOutFlash: 'No more fuel! The engine stopped: glide gently to a runway.',
+    sayStartVeryHard: 'Very hard flight. Watch your fuel, pilot!',
+    sayLiftoff: 'Takeoff! Climbing.',
+    sayRotate: 'Rotate! Lift the nose!',
+    sayFogApproach: 'Attention! The airport is closed by fog. Go around or fly to the alternate airport.',
+    sayAltApproach: 'Alternate airport ahead. Descend and lower the flaps.',
+    sayApproach: 'Airport ahead. Descend and lower the flaps.',
+    sayMinimums: 'Runway not in sight! Go around!',
+    sayGround: 'Ground is close! Raise the nose!',
+    sayTouchdown: 'Touchdown! Braking.',
+    sayLowSpeed: 'Low speed!',
+    sayStall: 'Stall! Stall!',
+    sayInStorm: 'You are in the storm! Change altitude now!',
+    sayStormAhead: 'Storm ahead, change altitude!',
+    sayPerfect: 'Perfect landing!',
+    sayStopped: 'The plane has stopped. Great job, pilot!',
+    sayStartNormal: 'Ready for takeoff. Good luck, pilot!',
+    sayStartHard: 'Hard flight. Good luck, pilot!',
+    soundOn: 'Sound ON',
+    soundOff: 'Sound OFF',
+
+    tCrash: 'Crash!',
+    tMissed: 'Missed!',
+    tStorm: 'Storm!',
+    tFog: 'Fog!',
+    failOverrun: 'The plane rolled off the end of the runway. Touch down earlier next time!',
+    failRunwayEnd: 'The runway ended before you took off. Lift the nose as soon as you are fast enough!',
+    failMissed: 'You flew past the airport. Start going down earlier next time!',
+    failLightning: 'Lightning hit the plane! Never fly into a storm cloud: go above or below it.',
+    failOutside: 'You touched the ground outside a runway!',
+    failHard: 'Ouch, too hard! Just above the runway, raise the nose a tiny bit to touch down gently.',
+    failFog: "You can't see the runway in fog, so landing is not allowed! Go around (G) or fly to the alternate airport.",
+    failTooFast: (v, max) => `Too fast to land (${v} km/h)! Reduce power: you must land slower than ${max} km/h.`,
+    failNoFlaps: 'You forgot the flaps! Press F before landing.',
+    failStall: 'The plane was too slow and stalled. When you hear the LOW SPEED alarm, push the nose down and add power!',
+    failStormLanding: 'Landing under a thunderstorm is too dangerous! Go around (G) or fly to the alternate airport.',
+    failNoFuel: 'The plane ran out of fuel before reaching a runway. Fly higher to use less fuel!',
+    failAttitude: 'Touchdown upside down or with the nose too high! Land with the plane level.',
+
+    hudSpeed: 'SPEED',
+    hudPower: 'POWER',
+    hudAlt: 'ALTITUDE',
+    hudFuel: 'FUEL',
+    fuelRange: km => `Range ≈ ${km} km`,
+    wNoFuel: 'NO FUEL!',
+    wFuelLow: 'FUEL LOW!',
+    speed: v => `${v} km/h`,
+    alt: a => `${a} m`,
+    vsLevel: 'Level',
+    vsClimb: v => `Climbing ${v} m/s`,
+    vsDescend: v => `Descending ${v} m/s`,
+    nose: p => `Nose ${p}`,
+    badgeFlapsDown: 'FLAPS DOWN',
+    badgeFlapsUp: 'FLAPS UP',
+    badgeApOn: (s, a) => `AUTOPILOT ${s} km/h / ${a} m`,
+    badgeApOff: 'AUTOPILOT OFF',
+    badgeGoAround: a => `GO-AROUND: CLIMB TO ${a} m`,
+    toAirport: km => `${km} km to the airport`,
+    toAlternate: km => `${km} km to the alternate airport`,
+    airportBelow: 'Airport below!',
+    wLowSpeed: 'LOW SPEED!',
+    wStall: 'STALL!',
+    wInStorm: 'IN THE STORM!',
+    wStormAhead: 'STORM AHEAD!',
+    wNoRunway: 'RUNWAY NOT IN SIGHT!',
+
+    hStalled: 'STALL! The plane is falling...',
+    hTooSlow: 'Too slow! Push the nose DOWN and add POWER!',
+    hInStorm: 'You are in the storm! Climb above or descend below the cloud now!',
+    hStormBoth: (a, b) => `Storm ahead! Climb above ${a} m or descend below ${b} m.`,
+    hStormAbove: a => `Storm ahead! Climb above ${a} m.`,
+    hStormDest: a => `Thunderstorm over the airport! Press G to go around, or climb above ${a} m and fly on to the alternate airport.`,
+    hStartDescent: 'Time to start going down: reduce power and lower the nose a little.',
+    hClimbForFuel: a => `Fly higher to save fuel! Above ${a} m the engine uses much less.`,
+    hCruiseHard: 'Cruising. Watch out for storms and fog!',
+    hRollout: 'Landed! Braking...',
+    hPowerUp: 'Press W (Power +) to give the engine full power.',
+    hAccelerating: v => `Speeding up... you can lift the nose at ${v} km/h.`,
+    hRotate: 'Fast enough! Press the UP arrow (Nose ▲) to take off!',
+    hGoAround: a => `Go-around: full power, nose up! Climb to ${a} m.`,
+    hMinimums: 'Runway not in sight! Press G to go around!',
+    hTooLow: 'Too low! Raise the nose!',
+    hFogDest: 'The airport is closed by fog! Press G (go-around) or keep flying to the alternate airport.',
+    hFlare: 'Raise the nose a tiny bit for a soft touchdown.',
+    hRunwayBelow: 'The runway is below you: go down now!',
+    hPassed: 'You flew past the runway! Press G to go around.',
+    hApOff: 'Airport ahead! Press A to turn off the autopilot.',
+    hTooFast: v => `Too fast to land: reduce power (S) to ${v} km/h.`,
+    hFlaps: 'Lower the flaps (F) to fly slowly and safely.',
+    hHigh: 'Too high: dive the nose a little to follow the dotted line.',
+    hHighHard: 'Too high: dive the nose a little.',
+    hLow: 'Too low: raise the nose a little.',
+    hAlmost: 'Almost there: raise the nose a tiny bit for a soft touchdown.',
+    hGood: 'Great! Follow the dotted line down to the runway.',
+    hGoodHard: 'Great! Keep descending gently towards the runway.',
+    hMaxAlt: 'This is the maximum height.',
+    hClimb: 'Climb! Keep the nose up and the power high.',
+    hCruise: 'Cruising. Press A to turn on the autopilot.',
+    hAutopilot: 'The autopilot is flying. Enjoy the view!',
+
+    title: 'Little Pilot',
+    subtitle: 'Take off, fly to the other airport and land gently!',
+    language: 'Language',
+    aircraft: 'Aircraft',
+    acLight: 'Light plane',
+    acA380: 'Airbus A380',
+    acFighter: 'Fighter jet',
+    acConcorde: 'Concorde',
+    acDescConcorde: '<b>Concorde:</b> the famous supersonic airliner! Faster than the light plane and able to climb steeply, but no loops. It lands fast: when you lower the flaps, its famous nose drops so the pilots can see the runway.',
+    acDescLight: '<b>Light plane:</b> slow, gentle and easy to fly. Perfect to learn!',
+    acDescA380: '<b>Airbus A380:</b> a giant! It is heavy, so it speeds up slowly, reacts late to the controls and needs a long runway. Take off with flaps, and plan your landing early.',
+    acDescFighter: '<b>Fighter jet:</b> very fast and light. It can climb straight up and even loop! You land on an aircraft carrier with a tiny deck: catch the wires with your hook. Too hard? Fly on to the normal airport.',
+    kPower: 'More / less engine power',
+    kNose: 'Nose up / nose down',
+    kFlaps: 'Flaps (to fly slowly and land)',
+    kAutopilot: 'Autopilot: keeps speed and height (normal flight only)',
+    kGoAround: 'Go-around',
+    kPauseMute: 'Pause / sound on-off',
+    tipSpeed: 'Watch your speed! If the <b>LOW SPEED</b> alarm rings, push the nose down and add power.',
+    tipStorm: 'Storm ahead? Fly above or below the cloud.',
+    tipLanding: 'To land: slow down, lower the flaps, point the nose a little down and touch the runway gently.',
+    tipHard: '<b>Hard flight:</b> no autopilot, and fog may close the airport. Then go around or fly to the alternate airport.',
+    tipVeryHard: '<b>Very hard flight:</b> a long trip with limited fuel. Fly high to save fuel! Storms can be anywhere, even over the airport.',
+    modeNormal: 'Normal flight',
+    modeHard: 'Hard flight',
+    modeVeryHard: 'Very hard flight',
+    landedTitle: 'You landed!',
+    praise: ['A bit bumpy, but safe!', 'Nice landing!', 'Super smooth touchdown!'],
+    endAlternate: 'Landing at the alternate airport was the right decision!',
+    endGoArounds: n => `Go-arounds: ${n}`,
+    endFuel: p => `Fuel left: ${p}%`,
+    endStats: (sink, time) => `Touchdown: ${sink} m/s &middot; Flight time: ${time}`,
+    again: 'Fly again',
+    retry: 'Try again',
+    menu: 'Menu',
+    pauseTitle: 'Paused',
+    pauseText: 'Take a breath, pilot!',
+    resume: 'Continue',
+
+    btnThrDown: 'Power -',
+    btnThrUp: 'Power +',
+    btnFlaps: 'Flaps',
+    btnAP: 'Autopilot',
+    btnGA: 'Go-around',
+    btnPilotView: 'Pilot view',
+    btnSideView: 'Side view',
+    kView: 'Pilot view / side view',
+    tipPapi: 'In pilot view, watch the <b>PAPI</b> lights left of the runway: 2 white + 2 red = perfect descent.',
+    hudClimb: 'CLIMB',
+    hudFlaps: 'FLAPS',
+    vsValue: v => `${v} m/s`,
+    sayRunwayInSight: 'Runway in sight, straight ahead.',
+    sayPapiHigh: 'Too high! Four white lights.',
+    sayPapiSlightHigh: 'Slightly high.',
+    sayPapiOn: 'On glide path!',
+    sayPapiSlightLow: 'Slightly low.',
+    sayPapiLow: 'Too low! Four red lights, raise the nose!',
+    hPapiHigh: 'Too high: more than 2 white lights. Lower the nose a little.',
+    hPapiLow: 'Too low: more than 2 red lights. Raise the nose a little.',
+    hPapiGood: 'Perfect: 2 white + 2 red lights. Keep it like that!',
+    btnLeft: '◀',
+    btnRight: '▶',
+    kTurn: 'Bank left / right to turn',
+    tipTurn: '<b>Turning:</b> bank with ◀ ▶ to turn. In hard modes the arrival runway is off to the side: turn early to line up with it!',
+    hTurnLeft: m => `Bank left (◀) to line up with the runway (${m} m off the centre line).`,
+    hTurnRight: m => `Bank right (▶) to line up with the runway (${m} m off the centre line).`,
+    sayTurnLeft: 'Turn left to line up with the runway.',
+    sayTurnRight: 'Turn right to line up with the runway.',
+    sayAligned: 'Lined up with the runway!',
+    latLeft: m => `Runway ${m} m to the left`,
+    latRight: m => `Runway ${m} m to the right`,
+    latAligned: 'Lined up',
+    failAlign: 'You touched down crooked! Land lined up with the runway, wings level and flying straight.',
+    btnNoseDown: 'Nose ▼',
+    btnNoseUp: 'Nose ▲',
+  },
+
+  ru: {
+    docTitle: 'Маленький пилот',
+    rwStart: 'СТАРТ',
+    rwDest: 'АЭРОПОРТ',
+    rwAlt: 'ЗАПАСНОЙ',
+    rwCarrier: 'АВИАНОСЕЦ',
+    sayCarrierApproach: 'Авианосец впереди. Выпускайте закрылки и цельтесь в тросы.',
+    sayHooked: 'Зацеп! Гак поймал трос.',
+    sayBolter: 'Промах! Полная тяга, взлетайте снова!',
+    bolterFlash: 'Промах! Тросы пропущены: полная тяга и поднимите нос до конца палубы!',
+    tSea: 'Буль!',
+    failSea: 'Самолёт упал в море!',
+    failRamp: 'Вы врезались в корму корабля! Держитесь чуть выше, пока не окажетесь над палубой.',
+    failOffDeck: 'Самолёт скатился с палубы слишком медленно и упал в море. Если промахнулись мимо тросов, сразу давайте полную тягу!',
+    toCarrier: km => `${km} км до авианосца`,
+    hCarrier: 'Цельтесь в тросы в начале палубы. Снижайтесь ровно: на авианосце нос перед касанием не поднимают!',
+    endCarrier: 'Посадка на авианосец! Настоящие лётчики учатся этому годами!',
+
+    flapsDownFlash: 'Закрылки ВЫПУЩЕНЫ: можно лететь медленнее, но они тормозят',
+    flapsUpFlash: 'Закрылки УБРАНЫ',
+    sayFlapsDown: 'Закрылки выпущены',
+    sayFlapsUp: 'Закрылки убраны',
+    apAirOnly: 'Автопилот работает только в воздухе',
+    apUnavailable: 'В сложных режимах автопилота нет: пилот — вы!',
+    apOnFlash: (s, a) => `Автопилот ВКЛ: держим ${s} км/ч на высоте ${a} м`,
+    apOffManual: 'Автопилот ВЫКЛ: управляете вы',
+    sayApOn: 'Автопилот включён',
+    sayApOff: 'Автопилот выключен',
+    gaOnlyOnApproach: 'Уход на второй круг возможен только при заходе на посадку',
+    sayGoAround: 'Уходим на второй круг! Полная тяга, нос вверх!',
+    circuitFogCleared: 'Круг завершён. Туман рассеялся: можно садиться!',
+    sayFogCleared: 'Туман рассеялся! Можно садиться.',
+    circuitStillFog: 'Круг завершён. Аэропорт всё ещё в тумане...',
+    sayStillFog: 'Аэропорт всё ещё в тумане.',
+    circuitNewApproach: 'Круг завершён. Новый заход на посадку!',
+    sayNewApproach: 'Новый заход на посадку.',
+    circuitStormCleared: 'Круг завершён. Гроза ушла: можно садиться!',
+    sayStormCleared: 'Гроза ушла! Можно садиться.',
+    circuitStillStorm: 'Круг завершён. Гроза всё ещё над аэропортом...',
+    sayStillStorm: 'Гроза всё ещё над аэропортом.',
+    sayStormDest: 'Гроза над аэропортом! Уходите на второй круг или на запасной аэродром.',
+    sayStartDescent: 'Начинайте снижение.',
+    sayFuelLow: 'Мало топлива!',
+    sayFuelCritical: 'Топливо на исходе! Садитесь как можно скорее!',
+    sayEngineOut: 'Двигатель остановился! Топливо кончилось. Планируйте к полосе!',
+    engineOutFlash: 'Топливо кончилось! Двигатель остановился: плавно планируйте к полосе.',
+    sayStartVeryHard: 'Очень сложный полёт. Следите за топливом, пилот!',
+    sayLiftoff: 'Взлёт! Набираем высоту.',
+    sayRotate: 'Скорость отрыва! Поднимайте нос!',
+    sayFogApproach: 'Внимание! Аэропорт закрыт туманом. Уходите на второй круг или летите на запасной аэродром.',
+    sayAltApproach: 'Запасной аэродром впереди. Снижайтесь и выпускайте закрылки.',
+    sayApproach: 'Аэропорт впереди. Снижайтесь и выпускайте закрылки.',
+    sayMinimums: 'Полосу не видно! Уходите на второй круг!',
+    sayGround: 'Земля близко! Поднимите нос!',
+    sayTouchdown: 'Касание! Тормозим.',
+    sayLowSpeed: 'Низкая скорость!',
+    sayStall: 'Сваливание! Сваливание!',
+    sayInStorm: 'Вы в грозе! Срочно меняйте высоту!',
+    sayStormAhead: 'Гроза впереди, измените высоту!',
+    sayPerfect: 'Превосходная посадка!',
+    sayStopped: 'Самолёт остановился. Отличная работа, пилот!',
+    sayStartNormal: 'Готовы к взлёту. Удачи, пилот!',
+    sayStartHard: 'Сложный полёт. Удачи, пилот!',
+    soundOn: 'Звук ВКЛ',
+    soundOff: 'Звук ВЫКЛ',
+
+    tCrash: 'Авария!',
+    tMissed: 'Мимо!',
+    tStorm: 'Гроза!',
+    tFog: 'Туман!',
+    failOverrun: 'Самолёт выкатился за конец полосы. В следующий раз садитесь раньше!',
+    failRunwayEnd: 'Полоса закончилась, а вы ещё не взлетели. Поднимайте нос, как только наберёте скорость!',
+    failMissed: 'Вы пролетели аэропорт. В следующий раз начинайте снижаться раньше!',
+    failLightning: 'В самолёт попала молния! В грозовое облако залетать нельзя: облетайте его выше или ниже.',
+    failOutside: 'Вы коснулись земли вне полосы!',
+    failHard: 'Ой, слишком жёстко! Над самой полосой чуть-чуть поднимите нос, чтобы коснуться мягко.',
+    failFog: 'В тумане полосу не видно, садиться нельзя! Уйдите на второй круг (G) или летите на запасной аэродром.',
+    failTooFast: (v, max) => `Слишком быстро для посадки (${v} км/ч)! Уменьшите тягу: садиться нужно медленнее ${max} км/ч.`,
+    failNoFlaps: 'Вы забыли закрылки! Нажмите F перед посадкой.',
+    failStall: 'Самолёт летел слишком медленно и свалился. Когда звучит сигнал НИЗКАЯ СКОРОСТЬ, опустите нос и добавьте тягу!',
+    failStormLanding: 'Садиться под грозой слишком опасно! Уйдите на второй круг (G) или летите на запасной аэродром.',
+    failNoFuel: 'Самолёт остался без топлива и не долетел до полосы. Летите выше, чтобы расходовать меньше топлива!',
+    failAttitude: 'Касание вверх ногами или с задранным носом! Садитесь, держа самолёт ровно.',
+
+    hudSpeed: 'СКОРОСТЬ',
+    hudPower: 'ТЯГА',
+    hudAlt: 'ВЫСОТА',
+    hudFuel: 'ТОПЛИВО',
+    fuelRange: km => `Хватит на ≈ ${km} км`,
+    wNoFuel: 'НЕТ ТОПЛИВА!',
+    wFuelLow: 'МАЛО ТОПЛИВА!',
+    speed: v => `${v} км/ч`,
+    alt: a => `${a} м`,
+    vsLevel: 'Горизонтально',
+    vsClimb: v => `Набор ${v} м/с`,
+    vsDescend: v => `Снижение ${v} м/с`,
+    nose: p => `Нос ${p}`,
+    badgeFlapsDown: 'ЗАКРЫЛКИ ВЫПУЩЕНЫ',
+    badgeFlapsUp: 'ЗАКРЫЛКИ УБРАНЫ',
+    badgeApOn: (s, a) => `АВТОПИЛОТ ${s} км/ч / ${a} м`,
+    badgeApOff: 'АВТОПИЛОТ ВЫКЛ',
+    badgeGoAround: a => `ВТОРОЙ КРУГ: НАБОР ${a} м`,
+    toAirport: km => `${km} км до аэропорта`,
+    toAlternate: km => `${km} км до запасного аэродрома`,
+    airportBelow: 'Аэропорт под вами!',
+    wLowSpeed: 'НИЗКАЯ СКОРОСТЬ!',
+    wStall: 'СВАЛИВАНИЕ!',
+    wInStorm: 'ВЫ В ГРОЗЕ!',
+    wStormAhead: 'ГРОЗА ВПЕРЕДИ!',
+    wNoRunway: 'ПОЛОСУ НЕ ВИДНО!',
+
+    hStalled: 'СВАЛИВАНИЕ! Самолёт падает...',
+    hTooSlow: 'Слишком медленно! Опустите нос и добавьте ТЯГУ!',
+    hInStorm: 'Вы в грозе! Срочно поднимитесь выше или опуститесь ниже облака!',
+    hStormBoth: (a, b) => `Гроза впереди! Поднимитесь выше ${a} м или опуститесь ниже ${b} м.`,
+    hStormAbove: a => `Гроза впереди! Поднимитесь выше ${a} м.`,
+    hStormDest: a => `Гроза над аэропортом! Нажмите G (второй круг) или поднимитесь выше ${a} м и летите на запасной аэродром.`,
+    hStartDescent: 'Пора снижаться: уменьшите тягу и немного опустите нос.',
+    hClimbForFuel: a => `Летите выше, чтобы экономить топливо! Выше ${a} м двигатель расходует намного меньше.`,
+    hCruiseHard: 'Полёт. Следите за грозами и туманом!',
+    hRollout: 'Посадка! Тормозим...',
+    hPowerUp: 'Нажмите W (Тяга +), чтобы дать двигателю полную тягу.',
+    hAccelerating: v => `Разгоняемся... нос можно поднять на ${v} км/ч.`,
+    hRotate: 'Скорость набрана! Нажмите стрелку ВВЕРХ (Нос ▲), чтобы взлететь!',
+    hGoAround: a => `Второй круг: полная тяга, нос вверх! Наберите ${a} м.`,
+    hMinimums: 'Полосу не видно! Нажмите G, чтобы уйти на второй круг!',
+    hTooLow: 'Слишком низко! Поднимите нос!',
+    hFogDest: 'Аэропорт закрыт туманом! Нажмите G (второй круг) или летите дальше на запасной аэродром.',
+    hFlare: 'Поднимите нос совсем чуть-чуть для мягкого касания.',
+    hRunwayBelow: 'Полоса под вами: снижайтесь!',
+    hPassed: 'Вы пролетели полосу! Нажмите G, чтобы уйти на второй круг.',
+    hApOff: 'Аэропорт впереди! Нажмите A, чтобы выключить автопилот.',
+    hTooFast: v => `Слишком быстро для посадки: уменьшите тягу (S) до ${v} км/ч.`,
+    hFlaps: 'Выпустите закрылки (F), чтобы лететь медленно и безопасно.',
+    hHigh: 'Слишком высоко: опустите нос и следуйте по пунктирной линии.',
+    hHighHard: 'Слишком высоко: немного опустите нос.',
+    hLow: 'Слишком низко: немного поднимите нос.',
+    hAlmost: 'Почти на месте: чуть-чуть поднимите нос для мягкого касания.',
+    hGood: 'Отлично! Следуйте по пунктирной линии к полосе.',
+    hGoodHard: 'Отлично! Плавно снижайтесь к полосе.',
+    hMaxAlt: 'Это максимальная высота.',
+    hClimb: 'Набирайте высоту! Нос вверх, тяга побольше.',
+    hCruise: 'Полёт. Нажмите A, чтобы включить автопилот.',
+    hAutopilot: 'Автопилот ведёт самолёт. Любуйтесь видом!',
+
+    title: 'Маленький пилот',
+    subtitle: 'Взлетите, долетите до другого аэропорта и мягко приземлитесь!',
+    language: 'Язык',
+    aircraft: 'Самолёт',
+    acLight: 'Лёгкий самолёт',
+    acA380: 'Airbus A380',
+    acFighter: 'Истребитель',
+    acConcorde: 'Конкорд',
+    acDescConcorde: '<b>Конкорд:</b> знаменитый сверхзвуковой лайнер! Быстрее лёгкого самолёта и умеет круто набирать высоту, но без петель. Садится на большой скорости: когда выпускаете закрылки, его знаменитый нос опускается, чтобы пилоты видели полосу.',
+    acDescLight: '<b>Лёгкий самолёт:</b> медленный, послушный и простой. Идеален для обучения!',
+    acDescA380: '<b>Airbus A380:</b> настоящий гигант! Он тяжёлый: медленно разгоняется, с опозданием слушается рулей и нуждается в длинной полосе. Взлетайте с закрылками и готовьтесь к посадке заранее.',
+    acDescFighter: '<b>Истребитель:</b> очень быстрый и лёгкий. Может лететь вертикально вверх и даже делать мёртвую петлю! Садится на авианосец с крошечной палубой: поймайте трос гаком. Слишком сложно? Летите дальше в обычный аэропорт.',
+    kPower: 'Больше / меньше тяги',
+    kNose: 'Нос вверх / нос вниз',
+    kFlaps: 'Закрылки (лететь медленно и садиться)',
+    kAutopilot: 'Автопилот: держит скорость и высоту (только обычный полёт)',
+    kGoAround: 'Уход на второй круг',
+    kPauseMute: 'Пауза / звук вкл-выкл',
+    tipSpeed: 'Следите за скоростью! Если звучит сигнал <b>НИЗКАЯ СКОРОСТЬ</b>, опустите нос и добавьте тягу.',
+    tipStorm: 'Гроза впереди? Облетите её выше или ниже облака.',
+    tipLanding: 'Для посадки: снизьте скорость, выпустите закрылки, слегка опустите нос и мягко коснитесь полосы.',
+    tipHard: '<b>Сложный полёт:</b> без автопилота, а аэропорт может закрыть туман. Тогда уходите на второй круг или летите на запасной аэродром.',
+    tipVeryHard: '<b>Очень сложный полёт:</b> долгий путь и ограниченное топливо. Летите высоко, чтобы экономить топливо! Грозы могут быть где угодно, даже над аэропортом.',
+    modeNormal: 'Обычный полёт',
+    modeHard: 'Сложный полёт',
+    modeVeryHard: 'Очень сложный полёт',
+    landedTitle: 'Вы приземлились!',
+    praise: ['Немного жёстко, но безопасно!', 'Хорошая посадка!', 'Супер-мягкое касание!'],
+    endAlternate: 'Посадка на запасном аэродроме — правильное решение!',
+    endGoArounds: n => `Уходов на второй круг: ${n}`,
+    endFuel: p => `Осталось топлива: ${p}%`,
+    endStats: (sink, time) => `Касание: ${sink} м/с &middot; Время полёта: ${time}`,
+    again: 'Лететь ещё',
+    retry: 'Попробовать ещё',
+    menu: 'В меню',
+    pauseTitle: 'Пауза',
+    pauseText: 'Передохните, пилот!',
+    resume: 'Продолжить',
+
+    btnThrDown: 'Тяга -',
+    btnThrUp: 'Тяга +',
+    btnFlaps: 'Закрылки',
+    btnAP: 'Автопилот',
+    btnGA: '2-й круг',
+    btnPilotView: 'Вид из кабины',
+    btnSideView: 'Вид сбоку',
+    kView: 'Вид из кабины / вид сбоку',
+    tipPapi: 'В виде из кабины следите за огнями <b>PAPI</b> слева от полосы: 2 белых + 2 красных = идеальное снижение.',
+    hudClimb: 'ВАРИОМЕТР',
+    hudFlaps: 'ЗАКРЫЛКИ',
+    vsValue: v => `${v} м/с`,
+    sayRunwayInSight: 'Полоса прямо по курсу.',
+    sayPapiHigh: 'Слишком высоко! Четыре белых огня.',
+    sayPapiSlightHigh: 'Немного выше глиссады.',
+    sayPapiOn: 'На глиссаде!',
+    sayPapiSlightLow: 'Немного ниже глиссады.',
+    sayPapiLow: 'Слишком низко! Четыре красных огня, поднимите нос!',
+    hPapiHigh: 'Слишком высоко: белых огней больше двух. Немного опустите нос.',
+    hPapiLow: 'Слишком низко: красных огней больше двух. Немного поднимите нос.',
+    hPapiGood: 'Отлично: 2 белых + 2 красных огня. Так держать!',
+    kTurn: 'Крен влево / вправо — поворот',
+    tipTurn: '<b>Повороты:</b> кренитесь кнопками ◀ ▶, чтобы повернуть. В сложных режимах полоса прибытия смещена в сторону: поворачивайте заранее, чтобы выйти на её ось!',
+    hTurnLeft: m => `Крен влево (◀), чтобы выйти на ось полосы (смещение ${m} м).`,
+    hTurnRight: m => `Крен вправо (▶), чтобы выйти на ось полосы (смещение ${m} м).`,
+    sayTurnLeft: 'Поворачивайте влево, чтобы выйти на ось полосы.',
+    sayTurnRight: 'Поворачивайте вправо, чтобы выйти на ось полосы.',
+    sayAligned: 'На оси полосы!',
+    latLeft: m => `Полоса в ${m} м слева`,
+    latRight: m => `Полоса в ${m} м справа`,
+    latAligned: 'На оси',
+    failAlign: 'Касание с перекосом! Садитесь ровно по оси полосы, без крена и не поворачивая.',
+    btnNoseDown: 'Нос ▼',
+    btnNoseUp: 'Нос ▲',
+  },
+
+  fr: {
+    docTitle: 'Petit Pilote',
+    rwStart: 'DÉPART',
+    rwDest: 'AÉROPORT',
+    rwAlt: 'DÉGAGEMENT',
+    rwCarrier: 'PORTE-AVIONS',
+    sayCarrierApproach: 'Porte-avions droit devant. Sors les volets et vise les brins d\'arrêt.',
+    sayHooked: 'Appontage ! La crosse a attrapé le brin.',
+    sayBolter: 'Bolter ! Plein gaz et redécolle !',
+    bolterFlash: 'Bolter ! Tu as raté les brins : plein gaz et lève le nez avant le bout du pont !',
+    tSea: 'Plouf !',
+    failSea: 'L\'avion est tombé dans la mer !',
+    failRamp: 'Tu as percuté l\'arrière du bateau ! Reste un peu plus haut jusqu\'à être au-dessus du pont.',
+    failOffDeck: 'L\'avion est sorti du pont trop lentement et est tombé dans la mer. Si tu rates les brins, remets plein gaz tout de suite !',
+    toCarrier: km => `${km} km jusqu'au porte-avions`,
+    hCarrier: 'Vise les brins au début du pont. Descends régulièrement : pas d\'arrondi sur un porte-avions !',
+    endCarrier: 'Appontage réussi ! Les vrais pilotes de la marine s\'entraînent des années pour ça !',
+
+    flapsDownFlash: 'Volets SORTIS : tu peux voler plus lentement, mais ils freinent',
+    flapsUpFlash: 'Volets RENTRÉS',
+    sayFlapsDown: 'Volets sortis',
+    sayFlapsUp: 'Volets rentrés',
+    apAirOnly: 'Le pilote automatique ne marche qu\'en vol',
+    apUnavailable: 'Pas de pilote automatique en mode difficile : c\'est toi le pilote !',
+    apOnFlash: (s, a) => `Pilote automatique ACTIVÉ : ${s} km/h à ${a} m`,
+    apOffManual: 'Pilote automatique COUPÉ : à toi de piloter',
+    sayApOn: 'Pilote automatique activé',
+    sayApOff: 'Pilote automatique coupé',
+    gaOnlyOnApproach: 'La remise des gaz n\'est possible qu\'en approche d\'une piste',
+    sayGoAround: 'Remise des gaz ! Plein gaz, nez en haut !',
+    circuitFogCleared: 'Tour de piste terminé. Le brouillard s\'est levé : tu peux atterrir !',
+    sayFogCleared: 'Le brouillard s\'est levé ! Tu peux atterrir.',
+    circuitStillFog: 'Tour de piste terminé. L\'aéroport est toujours dans le brouillard...',
+    sayStillFog: 'L\'aéroport est toujours dans le brouillard.',
+    circuitNewApproach: 'Tour de piste terminé. Nouvelle approche !',
+    sayNewApproach: 'Nouvelle approche.',
+    circuitStormCleared: 'Tour de piste terminé. L\'orage s\'est éloigné : tu peux atterrir !',
+    sayStormCleared: 'L\'orage s\'est éloigné ! Tu peux atterrir.',
+    circuitStillStorm: 'Tour de piste terminé. L\'orage est toujours sur l\'aéroport...',
+    sayStillStorm: 'L\'orage est toujours sur l\'aéroport.',
+    sayStormDest: 'Orage sur l\'aéroport ! Remets les gaz ou va à l\'aéroport de dégagement.',
+    sayStartDescent: 'Commence ta descente.',
+    sayFuelLow: 'Carburant bas !',
+    sayFuelCritical: 'Carburant critique ! Pose-toi au plus vite !',
+    sayEngineOut: 'Moteur arrêté ! Plus de carburant. Plane jusqu\'à la piste !',
+    engineOutFlash: 'Plus de carburant ! Le moteur s\'est arrêté : plane doucement jusqu\'à une piste.',
+    sayStartVeryHard: 'Vol très difficile. Surveille ton carburant, pilote !',
+    sayLiftoff: 'Décollage ! On monte.',
+    sayRotate: 'Rotation ! Lève le nez !',
+    sayFogApproach: 'Attention ! L\'aéroport est fermé à cause du brouillard. Remets les gaz ou va à l\'aéroport de dégagement.',
+    sayAltApproach: 'Aéroport de dégagement droit devant. Descends et sors les volets.',
+    sayApproach: 'Aéroport droit devant. Descends et sors les volets.',
+    sayMinimums: 'Piste non visible ! Remets les gaz !',
+    sayGround: 'Le sol est proche ! Lève le nez !',
+    sayTouchdown: 'Toucher ! On freine.',
+    sayLowSpeed: 'Vitesse faible !',
+    sayStall: 'Décrochage ! Décrochage !',
+    sayInStorm: 'Tu es dans l\'orage ! Change d\'altitude tout de suite !',
+    sayStormAhead: 'Orage droit devant, change d\'altitude !',
+    sayPerfect: 'Atterrissage parfait !',
+    sayStopped: 'L\'avion est arrêté. Bravo, pilote !',
+    sayStartNormal: 'Prêt au décollage. Bonne chance, pilote !',
+    sayStartHard: 'Vol difficile. Bonne chance, pilote !',
+    soundOn: 'Son ACTIVÉ',
+    soundOff: 'Son COUPÉ',
+
+    tCrash: 'Crash !',
+    tMissed: 'Raté !',
+    tStorm: 'Orage !',
+    tFog: 'Brouillard !',
+    failOverrun: 'L\'avion est sorti au bout de la piste. La prochaine fois, pose-toi plus tôt !',
+    failRunwayEnd: 'La piste s\'est terminée avant le décollage. Lève le nez dès que tu vas assez vite !',
+    failMissed: 'Tu as dépassé l\'aéroport. La prochaine fois, commence à descendre plus tôt !',
+    failLightning: 'La foudre a frappé l\'avion ! Ne vole jamais dans un nuage d\'orage : passe au-dessus ou en dessous.',
+    failOutside: 'Tu as touché le sol en dehors de la piste !',
+    failHard: 'Aïe, trop brutal ! Juste au-dessus de la piste, lève un tout petit peu le nez pour te poser en douceur.',
+    failFog: 'Dans le brouillard on ne voit pas la piste : interdit d\'atterrir ! Remets les gaz (G) ou va à l\'aéroport de dégagement.',
+    failTooFast: (v, max) => `Trop rapide pour atterrir (${v} km/h) ! Réduis les gaz : il faut se poser à moins de ${max} km/h.`,
+    failNoFlaps: 'Tu as oublié les volets ! Appuie sur F avant d\'atterrir.',
+    failStall: 'L\'avion allait trop lentement et a décroché. Quand l\'alarme VITESSE FAIBLE sonne, baisse le nez et remets des gaz !',
+    failStormLanding: 'Atterrir sous un orage, c\'est trop dangereux ! Remets les gaz (G) ou va à l\'aéroport de dégagement.',
+    failNoFuel: 'L\'avion est tombé en panne de carburant avant la piste. Vole plus haut pour consommer moins !',
+    failAttitude: 'Toucher sur le dos ou le nez trop haut ! Pose l\'avion bien à plat.',
+
+    hudSpeed: 'VITESSE',
+    hudPower: 'GAZ',
+    hudAlt: 'ALTITUDE',
+    hudFuel: 'CARBURANT',
+    fuelRange: km => `Autonomie ≈ ${km} km`,
+    wNoFuel: 'PLUS DE CARBURANT !',
+    wFuelLow: 'CARBURANT BAS !',
+    speed: v => `${v} km/h`,
+    alt: a => `${a} m`,
+    vsLevel: 'En palier',
+    vsClimb: v => `Montée ${v} m/s`,
+    vsDescend: v => `Descente ${v} m/s`,
+    nose: p => `Nez ${p}`,
+    badgeFlapsDown: 'VOLETS SORTIS',
+    badgeFlapsUp: 'VOLETS RENTRÉS',
+    badgeApOn: (s, a) => `PILOTE AUTO ${s} km/h / ${a} m`,
+    badgeApOff: 'PILOTE AUTO COUPÉ',
+    badgeGoAround: a => `REMISE DES GAZ : MONTER À ${a} m`,
+    toAirport: km => `${km} km jusqu'à l'aéroport`,
+    toAlternate: km => `${km} km jusqu'à l'aéroport de dégagement`,
+    airportBelow: 'L\'aéroport est sous toi !',
+    wLowSpeed: 'VITESSE FAIBLE !',
+    wStall: 'DÉCROCHAGE !',
+    wInStorm: 'DANS L\'ORAGE !',
+    wStormAhead: 'ORAGE DEVANT !',
+    wNoRunway: 'PISTE NON VISIBLE !',
+
+    hStalled: 'DÉCROCHAGE ! L\'avion tombe...',
+    hTooSlow: 'Trop lent ! Baisse le nez et mets plus de GAZ !',
+    hInStorm: 'Tu es dans l\'orage ! Monte au-dessus ou descends sous le nuage, vite !',
+    hStormBoth: (a, b) => `Orage droit devant ! Monte au-dessus de ${a} m ou descends sous ${b} m.`,
+    hStormAbove: a => `Orage droit devant ! Monte au-dessus de ${a} m.`,
+    hStormDest: a => `Orage sur l'aéroport ! Appuie sur G pour remettre les gaz, ou monte au-dessus de ${a} m et continue vers l'aéroport de dégagement.`,
+    hStartDescent: 'Il est temps de descendre : réduis les gaz et baisse un peu le nez.',
+    hClimbForFuel: a => `Vole plus haut pour économiser le carburant ! Au-dessus de ${a} m, le moteur consomme beaucoup moins.`,
+    hCruiseHard: 'En croisière. Attention aux orages et au brouillard !',
+    hRollout: 'Posé ! On freine...',
+    hPowerUp: 'Appuie sur W (Gaz +) pour mettre plein gaz.',
+    hAccelerating: v => `On accélère... tu pourras lever le nez à ${v} km/h.`,
+    hRotate: 'Assez vite ! Appuie sur la flèche HAUT (Nez ▲) pour décoller !',
+    hGoAround: a => `Remise des gaz : plein gaz, nez en haut ! Monte à ${a} m.`,
+    hMinimums: 'Piste non visible ! Appuie sur G pour remettre les gaz !',
+    hTooLow: 'Trop bas ! Lève le nez !',
+    hFogDest: 'L\'aéroport est fermé par le brouillard ! Appuie sur G (remise des gaz) ou continue vers l\'aéroport de dégagement.',
+    hFlare: 'Lève un tout petit peu le nez pour te poser en douceur.',
+    hRunwayBelow: 'La piste est sous toi : descends !',
+    hPassed: 'Tu as dépassé la piste ! Appuie sur G pour remettre les gaz.',
+    hApOff: 'Aéroport droit devant ! Appuie sur A pour couper le pilote automatique.',
+    hTooFast: v => `Trop rapide pour atterrir : réduis les gaz (S) jusqu'à ${v} km/h.`,
+    hFlaps: 'Sors les volets (F) pour voler lentement et en sécurité.',
+    hHigh: 'Trop haut : baisse le nez et suis la ligne pointillée.',
+    hHighHard: 'Trop haut : baisse un peu le nez.',
+    hLow: 'Trop bas : lève un peu le nez.',
+    hAlmost: 'Presque arrivé : lève un tout petit peu le nez pour te poser en douceur.',
+    hGood: 'Super ! Suis la ligne pointillée jusqu\'à la piste.',
+    hGoodHard: 'Super ! Continue à descendre doucement vers la piste.',
+    hMaxAlt: 'C\'est l\'altitude maximale.',
+    hClimb: 'Monte ! Garde le nez en haut et plein gaz.',
+    hCruise: 'En croisière. Appuie sur A pour activer le pilote automatique.',
+    hAutopilot: 'Le pilote automatique vole. Profite de la vue !',
+
+    title: 'Petit Pilote',
+    subtitle: 'Décolle, vole jusqu\'à l\'autre aéroport et atterris en douceur !',
+    language: 'Langue',
+    aircraft: 'Avion',
+    acLight: 'Avion léger',
+    acA380: 'Airbus A380',
+    acFighter: 'Avion de chasse',
+    acConcorde: 'Concorde',
+    acDescConcorde: '<b>Concorde :</b> le célèbre avion de ligne supersonique ! Plus rapide que l\'avion léger et capable de monter très fort, mais sans looping. Il atterrit vite : quand tu sors les volets, son célèbre nez s\'abaisse pour que les pilotes voient la piste.',
+    acDescLight: '<b>Avion léger :</b> lent, doux et facile à piloter. Parfait pour apprendre !',
+    acDescA380: '<b>Airbus A380 :</b> un géant ! Il est lourd : il accélère lentement, réagit en retard aux commandes et a besoin d\'une longue piste. Décolle avec les volets et prépare ton atterrissage tôt.',
+    acDescFighter: '<b>Avion de chasse :</b> très rapide et léger. Il peut monter à la verticale et même faire un looping ! Tu te poses sur un porte-avions au pont minuscule : attrape les brins avec ta crosse. Trop difficile ? Continue jusqu\'à l\'aéroport normal.',
+    kPower: 'Plus / moins de gaz',
+    kNose: 'Nez en haut / nez en bas',
+    kFlaps: 'Volets (voler lentement et atterrir)',
+    kAutopilot: 'Pilote automatique : garde la vitesse et l\'altitude (vol normal uniquement)',
+    kGoAround: 'Remise des gaz',
+    kPauseMute: 'Pause / son activé-coupé',
+    tipSpeed: 'Surveille ta vitesse ! Si l\'alarme <b>VITESSE FAIBLE</b> sonne, baisse le nez et remets des gaz.',
+    tipStorm: 'Orage devant ? Passe au-dessus ou en dessous du nuage.',
+    tipLanding: 'Pour atterrir : ralentis, sors les volets, baisse un peu le nez et touche la piste en douceur.',
+    tipHard: '<b>Vol difficile :</b> pas de pilote automatique, et le brouillard peut fermer l\'aéroport. Remets alors les gaz ou va à l\'aéroport de dégagement.',
+    tipVeryHard: '<b>Vol très difficile :</b> un long voyage avec peu de carburant. Vole haut pour l\'économiser ! Les orages peuvent être partout, même sur l\'aéroport.',
+    modeNormal: 'Vol normal',
+    modeHard: 'Vol difficile',
+    modeVeryHard: 'Vol très difficile',
+    landedTitle: 'Tu as atterri !',
+    praise: ['Un peu secoué, mais sans danger !', 'Bel atterrissage !', 'Toucher super doux !'],
+    endAlternate: 'Se poser à l\'aéroport de dégagement, c\'était la bonne décision !',
+    endGoArounds: n => `Remises des gaz : ${n}`,
+    endFuel: p => `Carburant restant : ${p}%`,
+    endStats: (sink, time) => `Toucher : ${sink} m/s &middot; Temps de vol : ${time}`,
+    again: 'Voler encore',
+    retry: 'Réessayer',
+    menu: 'Menu',
+    pauseTitle: 'Pause',
+    pauseText: 'Respire un peu, pilote !',
+    resume: 'Continuer',
+
+    btnThrDown: 'Gaz -',
+    btnThrUp: 'Gaz +',
+    btnFlaps: 'Volets',
+    btnAP: 'Pilote auto',
+    btnGA: 'Remise gaz',
+    btnPilotView: 'Vue pilote',
+    btnSideView: 'Vue de côté',
+    kView: 'Vue pilote / vue de côté',
+    tipPapi: 'En vue pilote, regarde les lumières <b>PAPI</b> à gauche de la piste : 2 blanches + 2 rouges = descente parfaite.',
+    hudClimb: 'VARIO',
+    hudFlaps: 'VOLETS',
+    vsValue: v => `${v} m/s`,
+    sayRunwayInSight: 'Piste en vue, droit devant.',
+    sayPapiHigh: 'Trop haut ! Quatre lumières blanches.',
+    sayPapiSlightHigh: 'Un peu haut.',
+    sayPapiOn: 'Sur le plan de descente !',
+    sayPapiSlightLow: 'Un peu bas.',
+    sayPapiLow: 'Trop bas ! Quatre lumières rouges, lève le nez !',
+    hPapiHigh: 'Trop haut : plus de 2 lumières blanches. Baisse un peu le nez.',
+    hPapiLow: 'Trop bas : plus de 2 lumières rouges. Lève un peu le nez.',
+    hPapiGood: 'Parfait : 2 blanches + 2 rouges. Continue comme ça !',
+    kTurn: 'Incliner à gauche / à droite pour tourner',
+    tipTurn: '<b>Virages :</b> incline l\'avion avec ◀ ▶ pour tourner. En mode difficile, la piste d\'arrivée est décalée : tourne tôt pour t\'aligner !',
+    hTurnLeft: m => `Incline à gauche (◀) pour t'aligner sur la piste (${m} m de l'axe).`,
+    hTurnRight: m => `Incline à droite (▶) pour t'aligner sur la piste (${m} m de l'axe).`,
+    sayTurnLeft: 'Tourne à gauche pour t\'aligner sur la piste.',
+    sayTurnRight: 'Tourne à droite pour t\'aligner sur la piste.',
+    sayAligned: 'Aligné sur la piste !',
+    latLeft: m => `Piste à ${m} m à gauche`,
+    latRight: m => `Piste à ${m} m à droite`,
+    latAligned: 'Aligné',
+    failAlign: 'Toucher de travers ! Pose-toi bien aligné sur la piste, ailes à plat et en ligne droite.',
+    btnNoseDown: 'Nez ▼',
+    btnNoseUp: 'Nez ▲',
+  },
+};
+
+const LANG_STORAGE_KEY = 'littlePilot.lang';
+
+// Some browsers block storage for local files; the game must still run there
+function loadSavedLanguage() {
+  try {
+    return localStorage.getItem(LANG_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function detectLanguage() {
+  const saved = loadSavedLanguage();
+  if (saved && LANGUAGES[saved]) return saved;
+  const browser = (navigator.language || 'en').slice(0, 2).toLowerCase();
+  return LANGUAGES[browser] ? browser : 'en';
+}
+
+let lang = detectLanguage();
+
+function t(key, ...args) {
+  const value = STRINGS[lang][key] ?? STRINGS.en[key];
+  return typeof value === 'function' ? value(...args) : value;
+}
+
+function applyStaticTexts() {
+  document.documentElement.lang = lang;
+  document.title = t('docTitle');
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    el.textContent = t(el.dataset.i18n);
+  });
+}
+
+function setLanguage(code) {
+  if (!LANGUAGES[code]) return;
+  lang = code;
+  try {
+    localStorage.setItem(LANG_STORAGE_KEY, code);
+  } catch {
+    // Language just won't be remembered next time
+  }
+  applyStaticTexts();
+}
+
+</script>
+<script>
+'use strict';
+
+// ===== Constants (SI units internally: meters, seconds, m/s) =====
+const KMH = 1 / 3.6;
+const G = 9.81;
+const DEG = Math.PI / 180;
+
+const CFG = {
+  scale: 1.6,                    // pixels per meter (recomputed on resize)
+  maxAltitude: 3000,
+  stormWarnDistance: 2500,
+  stormWarnDistanceLong: 4000,   // very hard: storms are bigger, so warn earlier
+  stormTolerance: 3,             // seconds inside a storm before lightning strikes
+  goAroundAlt: 300,
+  approachDistance: 5000,
+  descentAngle: 8,               // used to tell the pilot when to start descending
+  fuelIdleFraction: 0.2,         // burn at idle, relative to full power
+  fuelAltSaving: 0.7,            // fraction of fuel saved at fuelBestAlt and above
+  fuelBestAlt: 800,
+  fuelEfficientAlt: 550,         // below this, very hard mode suggests climbing
+  circuitFuel: 0.06,             // fuel used by the go-around circuit that is skipped on screen
+  deckLength: 300,               // aircraft carrier
+  deckHeight: 20,
+  wireStart: 35,                 // arresting wires, measured from the back of the deck
+  wireEnd: 110,
+  hookDecel: 30,
+  carrierGlide: 3.5,
+  carrierMaxSink: 6.5,           // carrier landings are firm: no flare
+  runwayWidth: 50,
+  deckWidth: 26,
+  maxHeading: 60,                // turns are limited to this angle left or right of the route
+  maxLandingHeading: 12,
+  maxLandingBank: 20,
+  bankSink: 0.2,                 // banking costs lift: extra sink in turns
+  sideOffsetMin: 500,            // hard modes: arrival runways lie this far off to the side
+  sideOffsetMax: 1200,
+};
+
+const AIRCRAFT = {
+  light: {
+    name: 'acLight', desc: 'acDescLight', kind: 'prop', drawScale: 1, engineHz: [45, 70], hudMaxSpeed: 450 * KMH,
+    maxThrust: 4.0,              // m/s² at full power (thrust / mass)
+    dragCoef: 0.00036,           // drag accel = dragCoef * v²
+    flapsDragFactor: 1.8,
+    rollingResistance: 0.3,
+    brakeDecel: 4.0,             // automatic brakes after landing
+    throttleRate: 0.5,           // throttle change per second (engine spool-up)
+    pitchRate: 12,               // deg/s
+    pitchMin: -20,
+    pitchMax: 25,
+    groundPitchMax: 12,
+    stallSpeedClean: 110 * KMH,
+    stallSpeedFlaps: 85 * KMH,
+    warnMargin: 25 * KMH,        // LOW SPEED alarm starts this much above stall speed
+    rotateMargin: 25 * KMH,      // nose can be lifted on the runway this much above stall speed
+    stallGrace: 2.0,             // seconds below stall speed before the plane really stalls
+    maxTouchdownSink: 4.5,       // m/s
+    maxLandingSpeed: 190 * KMH,
+    inertia: 0.25,               // seconds for the flight path to follow the nose (mass / momentum)
+    rollRate: 30,                // deg/s
+    maxBank: 35,
+    fuelEndurance: 108,          // seconds of full power near the ground on a full tank
+  },
+  a380: {
+    name: 'acA380', desc: 'acDescA380', kind: 'airliner', drawScale: 2, engineHz: [70, 50], hudMaxSpeed: 650 * KMH,
+    maxThrust: 2.2,
+    dragCoef: 0.000094,
+    flapsDragFactor: 1.6,
+    rollingResistance: 0.25,
+    brakeDecel: 2.5,
+    throttleRate: 0.2,
+    pitchRate: 5,
+    pitchMin: -12,
+    pitchMax: 18,
+    groundPitchMax: 10,
+    stallSpeedClean: 230 * KMH,
+    stallSpeedFlaps: 180 * KMH,
+    warnMargin: 30 * KMH,
+    rotateMargin: 25 * KMH,
+    stallGrace: 2.5,
+    maxTouchdownSink: 3.5,
+    maxLandingSpeed: 290 * KMH,
+    inertia: 1.5,
+    rollRate: 10,
+    maxBank: 25,
+    fuelEndurance: 135,
+  },
+  concorde: {
+    name: 'acConcorde', desc: 'acDescConcorde', kind: 'concorde', drawScale: 1.5, engineHz: [90, 120], hudMaxSpeed: 800 * KMH,
+    maxThrust: 7,
+    dragCoef: 0.000162,
+    flapsDragFactor: 1.6,
+    rollingResistance: 0.3,
+    brakeDecel: 3.5,
+    throttleRate: 0.6,
+    pitchRate: 20,
+    pitchMin: -30,
+    pitchMax: 45,
+    groundPitchMax: 14,
+    stallSpeedClean: 230 * KMH,
+    stallSpeedFlaps: 190 * KMH,
+    warnMargin: 30 * KMH,
+    rotateMargin: 30 * KMH,
+    stallGrace: 2.0,
+    maxTouchdownSink: 4,
+    maxLandingSpeed: 320 * KMH,
+    inertia: 0.6,
+    rollRate: 22,
+    maxBank: 30,
+    fuelEndurance: 60,
+  },
+  fighter: {
+    name: 'acFighter', desc: 'acDescFighter', kind: 'jet', drawScale: 1, engineHz: [110, 170], hudMaxSpeed: 1000 * KMH,
+    carrier: true,               // destination is an aircraft carrier
+    aerobatic: true,             // no pitch limits: vertical climbs and loops
+    maxThrust: 13,               // more thrust than weight: it can climb straight up
+    dragCoef: 0.00018,
+    flapsDragFactor: 1.5,
+    rollingResistance: 0.3,
+    brakeDecel: 6,
+    throttleRate: 1.0,
+    pitchRate: 45,
+    pitchMin: -180,
+    pitchMax: 180,
+    groundPitchMax: 14,
+    stallSpeedClean: 200 * KMH,
+    stallSpeedFlaps: 170 * KMH,
+    warnMargin: 30 * KMH,
+    rotateMargin: 40 * KMH,
+    stallGrace: 2.0,
+    maxTouchdownSink: 5,
+    maxLandingSpeed: 330 * KMH,
+    inertia: 0.08,
+    rollRate: 90,
+    maxBank: 60,
+    fuelEndurance: 48,
+  },
+};
+let AC = AIRCRAFT.light;
+let selectedAircraft = 'light';
+
+const RUNWAY_LAYOUTS = {
+  short: {
+    departure: { start: 0, end: 2000, label: 'rwStart' },
+    destination: { start: 9000, end: 10800, label: 'rwDest' },
+    alternate: { start: 16000, end: 17800, label: 'rwAlt' },
+  },
+  long: {
+    departure: { start: 0, end: 2000, label: 'rwStart' },
+    destination: { start: 12000, end: 13800, label: 'rwDest' },
+    alternate: { start: 18000, end: 19800, label: 'rwAlt' },
+  },
+};
+let RUNWAYS = RUNWAY_LAYOUTS.short;
+
+function makeRunways(veryHard, carrier, hard) {
+  const base = veryHard ? RUNWAY_LAYOUTS.long : RUNWAY_LAYOUTS.short;
+  // Hard modes: arrival runways lie off to the side, so the pilot must turn to line up
+  const side = () => (hard
+    ? (Math.random() < 0.5 ? -1 : 1) * (CFG.sideOffsetMin + Math.random() * (CFG.sideOffsetMax - CFG.sideOffsetMin))
+    : 0);
+  const layout = {
+    departure: base.departure,
+    destination: { ...base.destination, z: side() },
+    alternate: { ...base.alternate, z: side() },
+  };
+  if (!carrier) return layout;
+  const d = base.destination.start;
+  return {
+    ...layout,
+    destination: {
+      start: d, end: d + CFG.deckLength, label: 'rwCarrier', z: layout.destination.z,
+      carrier: true, elev: CFG.deckHeight, glide: CFG.carrierGlide,
+    },
+    sea: { x1: d - 3500, x2: d + 2500 },
+  };
+}
+const GLIDE_ANGLE = 5;
+const MISSED_DISTANCE = 1500;
+
+// ===== Helpers =====
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const wrapAngle = a => ((((a + 180) % 360) + 360) % 360) - 180;
+const clampPitch = a => (AC.aerobatic ? wrapAngle(a) : clamp(a, AC.pitchMin, AC.pitchMax));
+const approach = (v, target, step) => (v < target ? Math.min(target, v + step) : Math.max(target, v - step));
+const kmh = v => Math.round(v / KMH);
+const mix = (a, b, t) => `rgb(${a.map((c, i) => Math.round(c + (b[i] - c) * t)).join(',')})`;
+const aimPoint = rw => rw.start + (rw.carrier ? (CFG.wireStart + CFG.wireEnd) / 2 : 300);
+const glideAlt = (x, rw) => (rw.elev || 0) + Math.max(0, (aimPoint(rw) - x) * Math.tan((rw.glide || GLIDE_ANGLE) * DEG));
+const isSea = x => !!RUNWAYS.sea && x > RUNWAYS.sea.x1 && x < RUNWAYS.sea.x2;
+const runwayHalf = rw => (rw.carrier ? CFG.deckWidth : CFG.runwayWidth) / 2;
+// The fighter always has a normal airport to divert to, in case the carrier is too hard
+const hasAlternate = () => game.hard || !!RUNWAYS.destination.carrier;
+const activeRunways = () => (hasAlternate()
+  ? [RUNWAYS.departure, RUNWAYS.destination, RUNWAYS.alternate]
+  : [RUNWAYS.departure, RUNWAYS.destination]);
+const landableRunways = () => (hasAlternate() ? [RUNWAYS.destination, RUNWAYS.alternate] : [RUNWAYS.destination]);
+const runwayAt = x => activeRunways().find(r => x >= r.start && x <= r.end) || null;
+function targetRunway(x) {
+  const list = landableRunways();
+  return list.find(r => r.end >= x) || list[list.length - 1];
+}
+
+function mulberry32(seed) {
+  return function () {
+    seed = (seed + 0x6D2B79F5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// ===== Scenery (deterministic) =====
+const rand = mulberry32(42);
+const clouds = Array.from({ length: 260 }, () => ({
+  x: -800 + rand() * 45000,
+  alt: 120 + rand() * 2700,
+  size: 25 + rand() * 45,
+}));
+const ALL_RUNWAYS = Object.values(RUNWAY_LAYOUTS).flatMap(layout => Object.values(layout));
+const trees = [];
+for (let x = -600; x < 45000; x += 20 + rand() * 70) {
+  if (ALL_RUNWAYS.some(r => x > r.start - 150 && x < r.end + 150)) continue;
+  trees.push({ x, h: 8 + rand() * 10, shade: rand() });
+}
+
+// ===== Weather (random for each flight) =====
+function newStorm(x1, x2, bottom, top) {
+  return { x1, x2, bottom, top, nextBolt: Math.random() * 2, boltUntil: 0, bolt: null };
+}
+
+function makeStorms(count) {
+  const storms = [];
+  let x = 3000 + Math.random() * 1500;
+  for (let i = 0; i < count; i++) {
+    const width = 500 + Math.random() * 400;
+    if (x + width > 7000) break;
+    const bottom = 250 + Math.random() * 350;
+    storms.push(newStorm(x, x + width, bottom, bottom + 450 + Math.random() * 350));
+    x += width + 1000 + Math.random() * 800;
+  }
+  return storms;
+}
+
+// Very hard: random size and height, always low enough to be passed above
+function makeRandomStorms() {
+  const storms = [];
+  const end = RUNWAYS.destination.start - 5000;
+  let x = 3500 + Math.random() * 2000;
+  while (x < end) {
+    const width = 400 + Math.random() * 1600;
+    const bottom = 150 + Math.random() * 700;
+    const top = bottom + 300 + Math.random() * 500;
+    storms.push(newStorm(x, Math.min(x + width, end), bottom, top));
+    x += width + 1500 + Math.random() * 3000;
+  }
+  return storms;
+}
+
+function makeMist(hard) {
+  const fogs = [];
+  const span = RUNWAYS.destination.start - 5500;
+  if (Math.random() < (hard ? 0.6 : 0.5)) {
+    const x1 = 2000 + Math.random() * span;
+    fogs.push({ x1, x2: x1 + 800 + Math.random() * 1000, bottom: 0, top: 60 + Math.random() * 80, density: 0.55 });
+  }
+  if (Math.random() < (hard ? 0.5 : 0.35)) {
+    const x1 = 2500 + Math.random() * (span + 500);
+    const bottom = 120 + Math.random() * 100;
+    fogs.push({ x1, x2: x1 + 1000 + Math.random() * 1200, bottom, top: bottom + 60 + Math.random() * 60, density: 0.6 });
+  }
+  return fogs;
+}
+
+function makeWeather(difficulty) {
+  const dest = RUNWAYS.destination;
+  const hard = difficulty !== 'normal';
+  const r = Math.random();
+  const storms = difficulty === 'veryhard'
+    ? makeRandomStorms()
+    : makeStorms(hard ? (r < 0.5 ? 1 : 2) : r < 0.4 ? 0 : r < 0.8 ? 1 : 2);
+  const fogs = makeMist(hard);
+  let destBlocked = null;
+  const roll = Math.random();
+  if (difficulty === 'veryhard' && roll < 0.4) {
+    destBlocked = 'storm';
+    storms.push({ ...newStorm(dest.start - 1500, dest.end + 300, 0, 600 + Math.random() * 500), dest: true });
+  } else if (hard && roll < 0.75) {
+    destBlocked = 'fog';
+    fogs.push({ x1: dest.start - 1500, x2: dest.end + 400, bottom: 0, top: 180 + Math.random() * 80, density: 0.93, dest: true });
+  } else if (!hard && roll < 0.25) {
+    fogs.push({ x1: dest.start - 800, x2: dest.end + 300, bottom: 0, top: 35, density: 0.4 });
+  }
+  return { storms, fogs, destBlocked };
+}
+
+function makeBolt(x, fromAlt, toAlt) {
+  const pts = [];
+  for (let i = 0; i <= 7; i++) {
+    pts.push({ x: x + (i ? (Math.random() - 0.5) * 60 : 0), alt: fromAlt + ((toAlt - fromAlt) * i) / 7 });
+  }
+  return pts;
+}
+
+function fogAt(x, alt) {
+  return game.fogs.find(f => x >= f.x1 && x <= f.x2 && alt >= f.bottom && alt <= f.top) || null;
+}
+
+// ===== DOM / canvas =====
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+const overlay = document.getElementById('overlay');
+const card = document.getElementById('card');
+const btnFlaps = document.getElementById('btnFlaps');
+const btnAP = document.getElementById('btnAP');
+const btnGA = document.getElementById('btnGA');
+const btnView = document.getElementById('btnView');
+
+let W = 0, H = 0;
+function resize() {
+  const dpr = window.devicePixelRatio || 1;
+  W = window.innerWidth;
+  H = window.innerHeight;
+  canvas.width = W * dpr;
+  canvas.height = H * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  CFG.scale = clamp(W / 750, 0.9, 1.8);
+}
+window.addEventListener('resize', resize);
+resize();
+
+// ===== Game state =====
+let plane, game, particles;
+const keys = { up: false, down: false, thrUp: false, thrDown: false, left: false, right: false };
+
+function newGame(mode, difficulty = 'normal', aircraft = selectedAircraft) {
+  const hard = difficulty !== 'normal';
+  const veryHard = difficulty === 'veryhard';
+  AC = AIRCRAFT[aircraft];
+  RUNWAYS = makeRunways(veryHard, !!AC.carrier, hard);
+  plane = {
+    x: 40, z: 0, alt: 0, v: 0, vy: 0, vx: 0,
+    pitch: 0, path: 0, heading: 0, roll: 0, throttle: 0, flaps: false,
+    onGround: true, rollout: false, stalled: false, belowStall: 0,
+    autopilot: null,
+    fuel: 1, engineOut: false,
+    prop: 0,
+  };
+  particles = [];
+  game = {
+    mode, difficulty, hard, veryHard, time: 0, warning: null, alarmTimer: 0, flash: null,
+    hidePlane: false, overlayAt: 0, overlayShown: false, result: null,
+    stormAlert: null, stormTime: 0, minimums: false,
+    goAround: null, goArounds: 0, fadeUntil: 0, touchdownSink: 0, landedAt: null, hooked: false,
+    said: new Set(),
+    papiSeen: null, papiSince: 0, papiSaid: null, calloutAlt: Infinity, lateralOff: false,
+    ...makeWeather(difficulty),
+  };
+  btnAP.style.display = hard ? 'none' : '';
+}
+
+// Banking needs more lift, so the plane stalls at a higher speed in turns
+const currentStallSpeed = () => (plane.flaps ? AC.stallSpeedFlaps : AC.stallSpeedClean)
+  / Math.sqrt(Math.max(0.3, Math.cos(plane.roll * DEG)));
+
+function flash(text, secs = 2.5) {
+  game.flash = { text, until: game.time + secs };
+}
+
+// ===== Controls =====
+function toggleFlaps() {
+  if (game.mode !== 'playing' || plane.stalled) return;
+  plane.flaps = !plane.flaps;
+  flash(t(plane.flaps ? 'flapsDownFlash' : 'flapsUpFlash'));
+  say(t(plane.flaps ? 'sayFlapsDown' : 'sayFlapsUp'));
+  beep(plane.flaps ? 500 : 650, 0.08);
+}
+
+function setAutopilot(on) {
+  const p = plane;
+  if (on) {
+    if (p.onGround || p.stalled) {
+      flash(t('apAirOnly'));
+      return;
+    }
+    p.autopilot = { speed: p.v, alt: p.alt, heading: p.heading };
+    flash(t('apOnFlash', kmh(p.v), Math.round(p.alt)));
+    say(t('sayApOn'));
+    beep(880, 0.08); beep(1100, 0.08, 'square', 0.12, 0.1);
+  } else if (p.autopilot) {
+    p.autopilot = null;
+    say(t('sayApOff'));
+    beep(1100, 0.08); beep(880, 0.08, 'square', 0.12, 0.1);
+  }
+}
+
+function toggleAutopilot() {
+  if (game.mode !== 'playing') return;
+  if (game.hard) {
+    flash(t('apUnavailable'));
+    return;
+  }
+  setAutopilot(!plane.autopilot);
+}
+
+function goAroundRunway(x) {
+  return landableRunways().find(rw => x > rw.start - CFG.approachDistance - 2000 && x < rw.end + 1000) || null;
+}
+
+function startGoAround() {
+  const p = plane;
+  if (game.mode !== 'playing' || p.onGround || p.stalled || game.goAround) return;
+  const rw = goAroundRunway(p.x);
+  if (!rw) {
+    flash(t('gaOnlyOnApproach'));
+    return;
+  }
+  setAutopilot(false);
+  game.goAround = { rw, targetAlt: Math.max(CFG.goAroundAlt, Math.round(p.alt / 50) * 50 + 100) };
+  say(t('sayGoAround'), null, 0, true);
+}
+
+// A side view can't show the turn, so the circuit is skipped with a fade back onto the approach
+function completeCircuit() {
+  const p = plane;
+  const rw = game.goAround.rw;
+  game.goAround = null;
+  game.goArounds++;
+  const x = rw.start - 3500;
+  p.x = x;
+  p.z = rw.z || 0;
+  p.heading = 0;
+  p.roll = 0;
+  p.alt = Math.round(glideAlt(x, rw) + 60);
+  p.pitch = 0;
+  p.path = 0;
+  p.belowStall = 0;
+  const minSpeed = AC.stallSpeedClean + AC.warnMargin + 15 * KMH;
+  p.v = clamp(p.v, minSpeed, minSpeed + 80 * KMH);
+  game.storms = game.storms.filter(s => s.x2 < x || s.dest);
+  game.fadeUntil = game.time + 1.2;
+  if (game.veryHard) p.fuel = Math.max(0, p.fuel - CFG.circuitFuel);
+  game.said.add(`approach-${rw.label}-${game.goArounds}`);
+  if (rw === RUNWAYS.destination && game.destBlocked) {
+    const fog = game.destBlocked === 'fog';
+    if (game.goArounds >= 2 || Math.random() < 0.5) {
+      game.destBlocked = null;
+      game.fogs = game.fogs.filter(f => !f.dest);
+      game.storms = game.storms.filter(s => !s.dest);
+      flash(t(fog ? 'circuitFogCleared' : 'circuitStormCleared'), 4);
+      say(t(fog ? 'sayFogCleared' : 'sayStormCleared'), null, 0, true);
+    } else {
+      flash(t(fog ? 'circuitStillFog' : 'circuitStillStorm'), 4);
+      say(t(fog ? 'sayStillFog' : 'sayStillStorm'), null, 0, true);
+    }
+  } else {
+    flash(t('circuitNewApproach'), 4);
+    say(t('sayNewApproach'), null, 0, true);
+  }
+}
+
+function runAutopilot(dt) {
+  const p = plane, ap = p.autopilot;
+  const wantedVy = clamp((ap.alt - p.alt) * 0.3, -5, 5);
+  const targetPitch = Math.asin(clamp(wantedVy / Math.max(p.v, 1), -0.3, 0.3)) / DEG;
+  p.pitch = approach(p.pitch, targetPitch, AC.pitchRate * dt);
+  p.roll = approach(p.roll, clamp((ap.heading - p.heading) * 3, -20, 20), AC.rollRate * dt);
+  const needed = (dragAccel(p) + G * Math.sin(p.path * DEG)) / AC.maxThrust + (ap.speed - p.v) * 0.1;
+  p.throttle = approach(p.throttle, clamp(needed, 0, 1), AC.throttleRate * dt);
+}
+
+// ===== Physics =====
+function dragAccel(p) {
+  return AC.dragCoef * p.v * p.v * (p.flaps ? AC.flapsDragFactor : 1);
+}
+
+// Thinner air higher up: the same flight costs less fuel
+function fuelBurnRate(p) {
+  const power = CFG.fuelIdleFraction + (1 - CFG.fuelIdleFraction) * p.throttle;
+  const altitudeFactor = 1 - CFG.fuelAltSaving * clamp(p.alt / CFG.fuelBestAlt, 0, 1);
+  return (power * altitudeFactor) / AC.fuelEndurance;
+}
+
+function updateFuel(dt) {
+  const p = plane;
+  if (!game.veryHard || p.engineOut) return;
+  p.fuel = Math.max(0, p.fuel - fuelBurnRate(p) * dt);
+  if (p.fuel === 0) {
+    p.engineOut = true;
+    flash(t('engineOutFlash'), 5);
+    say(t('sayEngineOut'), null, 0, true);
+  } else if (p.fuel < 0.1) {
+    say(t('sayFuelCritical'), 'fuelcrit', 15, true);
+  } else if (p.fuel < 0.25 && !game.said.has('fuellow')) {
+    game.said.add('fuellow');
+    say(t('sayFuelLow'), null, 0, true);
+  }
+}
+
+function update(dt) {
+  game.time += dt;
+  updateParticles(dt);
+  updateLightning();
+  if (game.mode !== 'playing') return;
+  if (!plane.engineOut) plane.prop += (4 + plane.throttle * 45) * dt;
+  if (plane.stalled) updateStalled(dt);
+  else updateFlight(dt);
+  if (game.mode === 'playing') updateAlarm(dt);
+}
+
+function updateFlight(dt) {
+  const p = plane;
+  const stallSpeed = currentStallSpeed();
+  const canRotate = p.v >= stallSpeed + AC.rotateMargin && !p.rollout;
+  const pitchInput = (keys.up ? 1 : 0) - (keys.down ? 1 : 0);
+  const throttleInput = (keys.thrUp ? 1 : 0) - (keys.thrDown ? 1 : 0);
+  const rollInput = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+
+  if (p.autopilot && (pitchInput || throttleInput || rollInput)) {
+    setAutopilot(false);
+    flash(t('apOffManual'));
+  }
+
+  if (p.autopilot) {
+    runAutopilot(dt);
+  } else {
+    p.throttle = clamp(p.throttle + throttleInput * AC.throttleRate * dt, 0, 1);
+    if (!p.onGround || canRotate) p.pitch += pitchInput * AC.pitchRate * dt;
+    // No banking during loops; wings level themselves when the keys are released
+    const canBank = !p.onGround && !(AC.aerobatic && Math.abs(p.pitch) > 60);
+    if (canBank && rollInput) p.roll = clamp(p.roll + rollInput * AC.rollRate * dt, -AC.maxBank, AC.maxBank);
+    else p.roll = approach(p.roll, 0, AC.rollRate * 0.6 * dt);
+  }
+
+  if (p.onGround) {
+    p.roll = 0;
+    p.heading = 0;
+    if (p.rollout) p.throttle = 0;
+    // Nose wheel stays on the runway until the plane is fast enough
+    if (!canRotate) p.pitch = Math.max(0, p.pitch - 10 * dt);
+    p.pitch = clamp(p.pitch, 0, AC.groundPitchMax);
+  } else {
+    p.pitch = clampPitch(p.pitch);
+  }
+
+  updateFuel(dt);
+  if (p.engineOut) p.throttle = 0;
+
+  // Heavy planes keep going where they were going for a while after the nose moves
+  if (p.onGround) p.path = p.pitch;
+  else p.path = wrapAngle(p.path + wrapAngle(p.pitch - p.path) * Math.min(1, dt / AC.inertia));
+
+  // Banking turns the plane: the faster it flies, the wider the turn
+  if (!p.onGround) {
+    const turnRate = (G * Math.tan(p.roll * DEG)) / Math.max(p.v, 20) / DEG;
+    p.heading = clamp(p.heading + turnRate * dt, -CFG.maxHeading, CFG.maxHeading);
+  }
+
+  // Speed: thrust - drag - gravity along the flight path (climbing costs speed, diving gains it)
+  const rad = p.path * DEG;
+  let accel = p.throttle * AC.maxThrust - dragAccel(p);
+  if (p.onGround) accel -= AC.rollingResistance + (p.rollout ? (game.hooked ? CFG.hookDecel : AC.brakeDecel) : 0);
+  else accel -= G * Math.sin(rad);
+  p.v = Math.max(0, p.v + accel * dt);
+
+  // Vertical speed depends on both nose angle and speed
+  let vy = p.v * Math.sin(rad);
+  if (p.onGround) {
+    if (vy > 0) {
+      p.onGround = false;
+      if (!game.said.has('liftoff')) {
+        game.said.add('liftoff');
+        say(t('sayLiftoff'));
+      }
+    } else vy = 0;
+  } else {
+    if (p.v < stallSpeed) {
+      p.belowStall += dt;
+      vy -= (1 - (p.v / stallSpeed) ** 2) * 20 + p.belowStall * 2;
+      if (p.belowStall > AC.stallGrace) {
+        startStall();
+        return;
+      }
+    } else {
+      p.belowStall = 0;
+    }
+    vy -= p.v * (1 - Math.cos(p.roll * DEG)) * CFG.bankSink;
+    if (p.alt >= CFG.maxAltitude) vy = Math.min(vy, 0);
+  }
+
+  p.vy = vy;
+  const prevAlt = p.alt;
+  const horizontal = p.v * Math.cos(rad);
+  p.x += horizontal * Math.cos(p.heading * DEG) * dt;
+  p.z += horizontal * Math.sin(p.heading * DEG) * dt;
+  p.alt += vy * dt;
+
+  if (updateStorm(dt)) return;
+
+  const carrier = RUNWAYS.destination.carrier ? RUNWAYS.destination : null;
+  if (!p.onGround && carrier && p.x > carrier.start - 20 && p.x < carrier.end + 10 && p.alt < carrier.elev
+    && Math.abs(p.z - carrier.z) <= runwayHalf(carrier) + 4) {
+    if (prevAlt < carrier.elev - 0.5 || p.x < carrier.start) return fail(t('tCrash'), t('failRamp'), true);
+    p.alt = carrier.elev;
+    touchdown();
+    if (game.mode !== 'playing') return;
+  }
+
+  if (!p.onGround && p.alt <= 0) {
+    p.alt = 0;
+    touchdown();
+    if (game.mode !== 'playing') return;
+  }
+
+  if (p.onGround) {
+    if (!runwayAt(p.x)) {
+      if (p.alt > 0) {
+        // Rolled off the end of the carrier deck
+        if (p.v < stallSpeed) return fail(t('tSea'), t('failOffDeck'), true);
+        p.onGround = false;
+      } else {
+        return fail(t('tCrash'), t(p.rollout ? 'failOverrun' : 'failRunwayEnd'), true);
+      }
+    }
+    if (p.rollout && p.v < 0.5) return win();
+    if (p.onGround && canRotate) say(t('sayRotate'), 'rotate', 20);
+  } else {
+    const lastRunway = landableRunways().slice(-1)[0];
+    if (!game.goAround && p.x > lastRunway.end + MISSED_DISTANCE) {
+      return fail(t('tMissed'), t('failMissed'), false);
+    }
+    if (game.goAround && p.alt >= game.goAround.targetAlt) completeCircuit();
+  }
+
+  game.warning = null;
+  if (!p.onGround) {
+    if (p.v < stallSpeed) game.warning = 'stall';
+    else if (p.v < stallSpeed + AC.warnMargin) game.warning = 'lowspeed';
+  }
+  updateCallouts();
+}
+
+// Returns true when the storm destroyed the plane
+function updateStorm(dt) {
+  const p = plane;
+  game.stormAlert = null;
+  if (p.onGround) return false;
+  const inside = game.storms.find(s => p.x > s.x1 + 40 && p.x < s.x2 - 40 && p.alt > s.bottom + 20 && p.alt < s.top - 20);
+  if (inside) {
+    game.stormTime += dt;
+    p.pitch = clampPitch(p.pitch + (Math.random() - 0.5) * 80 * dt);
+    p.alt += (Math.random() - 0.5) * 40 * dt;
+    if (game.stormTime > CFG.stormTolerance) {
+      inside.bolt = makeBolt(p.x, inside.top - 50, p.alt);
+      inside.boltUntil = game.time + 0.5;
+      thunderSound(0);
+      fail(t('tStorm'), t('failLightning'), true);
+      return true;
+    }
+    game.stormAlert = { type: 'inside', storm: inside };
+  } else {
+    game.stormTime = Math.max(0, game.stormTime - dt);
+    const warnDistance = game.veryHard ? CFG.stormWarnDistanceLong : CFG.stormWarnDistance;
+    const ahead = game.storms.find(s => s.x2 > p.x && s.x1 - p.x < warnDistance
+      && p.alt > s.bottom - 60 && p.alt < s.top + 60);
+    if (ahead) game.stormAlert = { type: 'ahead', storm: ahead };
+  }
+  return false;
+}
+
+function updateLightning() {
+  for (const s of game.storms) {
+    if (game.time < s.nextBolt) continue;
+    s.nextBolt = game.time + 1 + Math.random() * 3;
+    s.boltUntil = game.time + 0.18;
+    const bx = s.x1 + (0.2 + Math.random() * 0.6) * (s.x2 - s.x1);
+    s.bolt = makeBolt(bx, s.top - (s.top - s.bottom) * 0.25, s.bottom + 30);
+    const dist = Math.hypot(bx - plane.x, (s.top + s.bottom) / 2 - plane.alt);
+    if (dist < 4000) thunderSound(dist);
+  }
+}
+
+function isTooLow() {
+  const p = plane;
+  return !p.onGround && p.alt < 60 && p.vy < -0.5 && !runwayAt(p.x) && targetRunway(p.x).start - p.x > 400;
+}
+
+function isDescentDue() {
+  const p = plane;
+  const rw = targetRunway(p.x);
+  const toRw = rw.start - p.x;
+  return !p.onGround && toRw > CFG.approachDistance && p.alt > glideAlt(p.x, rw) + 150
+    && toRw < p.alt / Math.tan(CFG.descentAngle * DEG) + 1500;
+}
+
+function updateCallouts() {
+  const p = plane;
+  game.minimums = false;
+  if (p.onGround) return;
+  const rw = targetRunway(p.x);
+  const dest = RUNWAYS.destination;
+  const descentKey = `descent-${rw.label}-${game.goArounds}`;
+  if (isDescentDue() && !game.said.has(descentKey)) {
+    game.said.add(descentKey);
+    say(t('sayStartDescent'));
+  }
+  if (rw.start - p.x < CFG.approachDistance && p.x < rw.end && !game.goAround) {
+    const key = `approach-${rw.label}-${game.goArounds}`;
+    if (!game.said.has(key)) {
+      game.said.add(key);
+      if (rw === dest && game.destBlocked === 'fog') {
+        say(t('sayFogApproach'), null, 0, true);
+      } else if (rw === dest && game.destBlocked === 'storm') {
+        say(t('sayStormDest'), 'stormdest', 12, true);
+      } else if (rw === RUNWAYS.alternate) {
+        say(t('sayAltApproach'));
+      } else if (rw.carrier) {
+        say(t('sayCarrierApproach'));
+      } else {
+        say(t('sayApproach'));
+      }
+    }
+  }
+  const fog = game.destBlocked === 'fog' ? game.fogs.find(f => f.dest) : null;
+  if (fog && !game.goAround && p.x > fog.x1 - 300 && p.x < dest.end && p.alt < fog.top + 20) {
+    game.minimums = true;
+    say(t('sayMinimums'), 'minimums', 5, true);
+  }
+  if (isTooLow()) say(t('sayGround'), 'ground', 5, true);
+  if (!(rw === dest && game.destBlocked)) {
+    const lat = lateralGuidance(rw);
+    if (lat) {
+      game.lateralOff = true;
+      say(t(lat.turn === 'left' ? 'sayTurnLeft' : 'sayTurnRight'), 'turn', 10);
+    } else if (game.lateralOff && Math.abs((rw.z || 0) - p.z) < 20 && rw.start - p.x < 9000) {
+      game.lateralOff = false;
+      say(t('sayAligned'));
+    }
+  }
+  updateCockpitCallouts(rw);
+}
+
+// Which way to turn to line up with the runway, or null when lined up (or too far to matter)
+function lateralGuidance(rw) {
+  const p = plane;
+  const toRw = rw.start - p.x;
+  if (p.onGround || game.goAround || toRw > 9000 || p.x > rw.end) return null;
+  const dz = (rw.z || 0) - p.z;
+  if (Math.abs(dz) < 15 && Math.abs(p.heading) < 3) return null;
+  const wanted = clamp((Math.atan2(dz, Math.max(600, toRw + 300)) / DEG) * 1.6, -35, 35);
+  const error = wanted - p.heading;
+  if (Math.abs(error) < 6) return null;
+  return { turn: error > 0 ? 'right' : 'left', off: Math.round(Math.abs(dz)) };
+}
+
+function touchdown() {
+  const p = plane;
+  const sink = -p.vy;
+  const found = runwayAt(p.x);
+  // Touching down beside the runway counts as missing it
+  const rw = found && Math.abs(p.z - (found.z || 0)) <= runwayHalf(found) ? found : null;
+  if (!rw && isSea(p.x)) return fail(t('tSea'), t('failSea'), true);
+  if (!rw) return fail(t('tCrash'), t(p.engineOut ? 'failNoFuel' : 'failOutside'), true);
+  if (Math.abs(p.pitch) > 30) return fail(t('tCrash'), t('failAttitude'), true);
+  if (Math.abs(p.heading) > CFG.maxLandingHeading || Math.abs(p.roll) > CFG.maxLandingBank) {
+    return fail(t('tCrash'), t('failAlign'), true);
+  }
+  if (sink > (rw.carrier ? CFG.carrierMaxSink : AC.maxTouchdownSink)) return fail(t('tCrash'), t('failHard'), true);
+  if (landableRunways().includes(rw)) {
+    if (rw === RUNWAYS.destination && game.destBlocked === 'fog') return fail(t('tFog'), t('failFog'), true);
+    if (rw === RUNWAYS.destination && game.destBlocked === 'storm') return fail(t('tStorm'), t('failStormLanding'), true);
+    if (p.v > AC.maxLandingSpeed) {
+      return fail(t('tCrash'), t('failTooFast', kmh(p.v), kmh(AC.maxLandingSpeed)), true);
+    }
+    if (!p.flaps) return fail(t('tCrash'), t('failNoFlaps'), true);
+    if (rw.carrier && p.x - rw.start > CFG.wireEnd) {
+      // Missed the wires: the plane keeps rolling and must take off again
+      flash(t('bolterFlash'), 4);
+      say(t('sayBolter'), null, 0, true);
+    } else {
+      p.rollout = true;
+      game.hooked = !!rw.carrier;
+      game.touchdownSink = sink;
+      game.landedAt = rw;
+      game.goAround = null;
+      beep(300, 0.1, 'triangle', 0.3);
+      say(t(rw.carrier ? 'sayHooked' : 'sayTouchdown'), null, 0, true);
+    }
+  }
+  setAutopilot(false);
+  p.onGround = true;
+  p.vy = 0;
+  p.pitch = Math.max(0, p.pitch);
+  p.path = p.pitch;
+  p.heading = 0;
+  p.roll = 0;
+  p.belowStall = 0;
+}
+
+function startStall() {
+  const p = plane;
+  setAutopilot(false);
+  p.stalled = true;
+  p.vx = p.v * Math.cos(p.path * DEG);
+  game.warning = 'stalled';
+}
+
+function updateStalled(dt) {
+  const p = plane;
+  p.pitch = approach(p.pitch, -55, 40 * dt);
+  p.vx = Math.max(10, p.vx - 2 * dt);
+  p.vy -= G * 0.9 * dt;
+  p.x += p.vx * Math.cos(p.heading * DEG) * dt;
+  p.z += p.vx * Math.sin(p.heading * DEG) * dt;
+  p.alt += p.vy * dt;
+  p.v = Math.hypot(p.vx, p.vy);
+  if (Math.random() < 0.6) {
+    particles.push({ x: p.x, alt: p.alt + 4, vx: 0, vy: 2, life: 1.5, max: 1.5, r: 4, grow: 10, color: '#777' });
+  }
+  if (p.alt <= 0) {
+    p.alt = 0;
+    fail(t('tCrash'), t('failStall'), true);
+  }
+}
+
+function updateAlarm(dt) {
+  const inStorm = !!game.stormAlert && game.stormAlert.type === 'inside';
+  if (game.warning === 'lowspeed') say(t('sayLowSpeed'), 'lowspeed', 4, true);
+  else if (game.warning) say(t('sayStall'), 'stall', 3, true);
+  else if (inStorm) say(t('sayInStorm'), 'instorm', 4, true);
+  else if (game.stormAlert && game.stormAlert.storm.dest) say(t('sayStormDest'), 'stormdest', 12, true);
+  else if (game.stormAlert) say(t('sayStormAhead'), 'storm', 8, true);
+
+  if (!game.warning && !inStorm) {
+    game.alarmTimer = 0;
+    return;
+  }
+  game.alarmTimer -= dt;
+  if (game.alarmTimer <= 0) {
+    beep(game.warning === 'lowspeed' ? 880 : game.warning ? 1200 : 600, 0.12);
+    game.alarmTimer = game.warning === 'lowspeed' ? 0.5 : 0.22;
+  }
+}
+
+function fail(title, reason, explode) {
+  game.mode = 'over';
+  game.warning = null;
+  game.stormAlert = null;
+  game.result = { success: false, title, reason };
+  game.overlayAt = game.time + (explode ? 1.6 : 0.5);
+  cancelSpeech();
+  if (explode) {
+    game.hidePlane = true;
+    spawnExplosion(plane.x, plane.alt);
+    crashSound();
+  }
+}
+
+function win() {
+  const sink = game.touchdownSink;
+  const stars = sink < 1.5 ? 3 : sink < 3 ? 2 : 1;
+  game.mode = 'over';
+  game.warning = null;
+  game.stormAlert = null;
+  game.result = {
+    success: true, stars, sink, time: game.time,
+    alternate: game.landedAt === RUNWAYS.alternate, goArounds: game.goArounds,
+    carrier: !!game.landedAt.carrier,
+    fuel: game.veryHard ? plane.fuel : null,
+  };
+  game.overlayAt = game.time + 0.8;
+  [523, 659, 784, 1046].forEach((f, i) => beep(f, 0.18, 'triangle', 0.25, i * 0.15));
+  say(t(stars === 3 ? 'sayPerfect' : 'sayStopped'), null, 0, true);
+}
+
+// ===== Particles =====
+function spawnExplosion(x, alt) {
+  const colors = ['#ff6b00', '#ffd000', '#ff2e00', '#555', '#333'];
+  for (let i = 0; i < 70; i++) {
+    const a = Math.random() * Math.PI;
+    const s = 5 + Math.random() * 35;
+    const life = 0.8 + Math.random() * 1.8;
+    particles.push({
+      x, alt: alt + 2, vx: Math.cos(a) * s, vy: Math.sin(a) * s,
+      life, max: life, r: 3 + Math.random() * 6, grow: 4,
+      color: colors[Math.floor(Math.random() * colors.length)],
+    });
+  }
+}
+
+function updateParticles(dt) {
+  for (const q of particles) {
+    q.x += q.vx * dt;
+    q.alt += q.vy * dt;
+    q.vy -= 5 * dt;
+    if (q.alt < 0) { q.alt = 0; q.vy *= -0.3; q.vx *= 0.7; }
+    q.r += q.grow * dt;
+    q.life -= dt;
+  }
+  particles = particles.filter(q => q.life > 0);
+}
+
+// ===== Sound (Web Audio) =====
+const sound = { ctx: null, master: null, engine: null, engineGain: null, muted: false };
+
+function initAudio() {
+  if (sound.ctx) {
+    sound.ctx.resume();
+    return;
+  }
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  const ac = new AC();
+  sound.ctx = ac;
+  sound.master = ac.createGain();
+  sound.master.gain.value = sound.muted ? 0 : 0.6;
+  sound.master.connect(ac.destination);
+
+  const osc = ac.createOscillator();
+  osc.type = 'sawtooth';
+  osc.frequency.value = 50;
+  const filter = ac.createBiquadFilter();
+  filter.type = 'lowpass';
+  filter.frequency.value = 400;
+  const gain = ac.createGain();
+  gain.gain.value = 0;
+  osc.connect(filter).connect(gain).connect(sound.master);
+  osc.start();
+  sound.engine = osc;
+  sound.engineGain = gain;
+}
+
+function updateEngineSound() {
+  if (!sound.ctx) return;
+  const t = sound.ctx.currentTime;
+  const running = game.mode === 'playing' && !plane.engineOut;
+  sound.engine.frequency.setTargetAtTime(AC.engineHz[0] + plane.throttle * AC.engineHz[1], t, 0.1);
+  sound.engineGain.gain.setTargetAtTime(running ? 0.05 + plane.throttle * 0.08 : 0, t, 0.1);
+}
+
+function beep(freq, dur, type = 'square', vol = 0.12, delay = 0) {
+  if (!sound.ctx) return;
+  const ac = sound.ctx;
+  const t0 = ac.currentTime + delay;
+  const o = ac.createOscillator();
+  const g = ac.createGain();
+  o.type = type;
+  o.frequency.value = freq;
+  g.gain.setValueAtTime(vol, t0);
+  g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+  o.connect(g).connect(sound.master);
+  o.start(t0);
+  o.stop(t0 + dur);
+}
+
+function noiseBurst(dur, freq, vol, delay = 0) {
+  if (!sound.ctx) return;
+  const ac = sound.ctx;
+  const len = Math.floor(ac.sampleRate * dur);
+  const buf = ac.createBuffer(1, len, ac.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 2;
+  const src = ac.createBufferSource();
+  src.buffer = buf;
+  const f = ac.createBiquadFilter();
+  f.type = 'lowpass';
+  f.frequency.value = freq;
+  const g = ac.createGain();
+  g.gain.value = vol;
+  src.connect(f).connect(g).connect(sound.master);
+  src.start(ac.currentTime + delay);
+}
+
+function crashSound() {
+  noiseBurst(1.2, 700, 0.7);
+}
+
+function thunderSound(distance) {
+  noiseBurst(1.8, 220, clamp(0.6 - distance / 6000, 0.1, 0.6), distance / 1000);
+}
+
+function toggleMute() {
+  sound.muted = !sound.muted;
+  if (sound.master) sound.master.gain.value = sound.muted ? 0 : 0.6;
+  if (sound.muted) cancelSpeech();
+  flash(t(sound.muted ? 'soundOff' : 'soundOn'), 1.5);
+}
+
+// ===== Voice (Web Speech API) =====
+const speech = 'speechSynthesis' in window ? window.speechSynthesis : null;
+const voice = { all: [], last: {} };
+
+function loadVoices() {
+  voice.all = speech.getVoices();
+}
+if (speech) {
+  loadVoices();
+  speech.onvoiceschanged = loadVoices;
+}
+
+function voiceFor(code) {
+  const norm = v => (v.lang || '').toLowerCase().replace('_', '-');
+  const full = LANGUAGES[code].speech.toLowerCase();
+  return voice.all.find(v => norm(v) === full) || voice.all.find(v => norm(v).startsWith(code)) || null;
+}
+
+// key + cooldown (seconds) prevent repeating the same callout; urgent ones interrupt current speech
+function say(text, key = null, cooldown = 0, urgent = false) {
+  if (!speech || sound.muted) return;
+  const now = performance.now() / 1000;
+  if (key && voice.last[key] !== undefined && now - voice.last[key] < cooldown) return;
+  if (!urgent && speech.pending) return;
+  if (key) voice.last[key] = now;
+  if (urgent) speech.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = LANGUAGES[lang].speech;
+  const v = voiceFor(lang);
+  if (v) u.voice = v;
+  u.rate = 1.05;
+  speech.speak(u);
+}
+
+function cancelSpeech() {
+  if (speech) speech.cancel();
+  voice.last = {};
+}
+
+// ===== Camera =====
+const cam = { x: 0, alt: 0 };
+const groundLine = () => H - 110;
+const sx = x => (x - cam.x) * CFG.scale;
+const sy = a => groundLine() - (a - cam.alt) * CFG.scale;
+
+function updateCamera() {
+  cam.x = plane.x - (W * 0.3) / CFG.scale;
+  cam.alt = Math.max(0, plane.alt - (groundLine() - H * 0.45) / CFG.scale);
+}
+
+// ===== Rendering: world =====
+function roundRect(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function drawSky() {
+  const t = clamp(cam.alt / 3000, 0, 1);
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, mix([110, 190, 245], [25, 70, 160], t));
+  g.addColorStop(1, mix([215, 240, 255], [130, 185, 240], t));
+  ctx.fillStyle = g;
+  ctx.fillRect(-10, -10, W + 20, H + 20);
+
+  const glow = ctx.createRadialGradient(W - 130, 110, 10, W - 130, 110, 90);
+  glow.addColorStop(0, 'rgba(255, 245, 180, 0.9)');
+  glow.addColorStop(1, 'rgba(255, 245, 180, 0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(W - 230, 10, 200, 200);
+  ctx.fillStyle = '#fff6c2';
+  ctx.beginPath();
+  ctx.arc(W - 130, 110, 34, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawLayer(parallax, vParallax, color, amp, freq, seed) {
+  const base = groundLine() + cam.alt * CFG.scale * vParallax;
+  if (base - amp > H) return;
+  const bottom = Math.max(H, base);
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(0, bottom);
+  for (let px = 0; px <= W + 20; px += 20) {
+    const wx = px + cam.x * CFG.scale * parallax;
+    const n = 1 + 0.5 * Math.sin(wx * freq + seed) + 0.3 * Math.sin(wx * freq * 2.3 + seed * 1.7)
+      + 0.2 * Math.sin(wx * freq * 5.1 + seed * 0.3);
+    ctx.lineTo(px, base - (amp * n) / 2);
+  }
+  ctx.lineTo(W, bottom);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function drawCloud(px, py, s) {
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+  ctx.beginPath();
+  ctx.arc(px, py, s * 0.5, 0, Math.PI * 2);
+  ctx.arc(px + s * 0.45, py - s * 0.2, s * 0.45, 0, Math.PI * 2);
+  ctx.arc(px + s * 0.9, py, s * 0.4, 0, Math.PI * 2);
+  ctx.arc(px + s * 0.4, py + s * 0.12, s * 0.42, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawClouds() {
+  for (const c of clouds) {
+    const px = sx(c.x), py = sy(c.alt);
+    const s = c.size * CFG.scale;
+    if (px < -2 * s || px > W + s || py < -s || py > H + s) continue;
+    drawCloud(px, py, s);
+  }
+}
+
+function drawGround() {
+  const gy = sy(0);
+  if (gy > H) return;
+  ctx.fillStyle = '#6cbf4f';
+  ctx.fillRect(-10, gy, W + 20, H - gy + 10);
+  ctx.fillStyle = '#58a63f';
+  ctx.fillRect(-10, gy, W + 20, 5);
+  if (RUNWAYS.sea) drawSea(gy);
+}
+
+function drawSea(gy) {
+  const a = sx(RUNWAYS.sea.x1), b = sx(RUNWAYS.sea.x2);
+  if (b < -40 || a > W + 40) return;
+  ctx.fillStyle = '#e9c46a';
+  ctx.fillRect(a - 30, gy, b - a + 60, 6);
+  ctx.fillStyle = '#2a6f97';
+  ctx.fillRect(a, gy, b - a, H - gy + 10);
+  ctx.fillStyle = '#61a5c2';
+  ctx.fillRect(a, gy, b - a, 4);
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  const off = (game.time * 20) % 40;
+  for (let x = Math.max(a, -40) - off; x < Math.min(b, W) - 12; x += 40) {
+    if (x < a) continue;
+    for (const dy of [14, 34, 60]) {
+      const wx = x + (dy % 20);
+      ctx.moveTo(wx, gy + dy);
+      ctx.quadraticCurveTo(wx + 6, gy + dy - 4, wx + 12, gy + dy);
+    }
+  }
+  ctx.stroke();
+}
+
+function drawCarrier(rw) {
+  const deckY = sy(rw.elev), waterY = sy(0);
+  const x1 = sx(rw.start - 20), x2 = sx(rw.end + 10);
+  if (x2 < -100 || x1 > W + 100 || deckY > H + 50) return;
+
+  ctx.fillStyle = '#5c677d';
+  ctx.beginPath();
+  ctx.moveTo(x1, deckY);
+  ctx.lineTo(x2 + 25, deckY);
+  ctx.lineTo(x2, waterY + 8);
+  ctx.lineTo(x1 + 10, waterY + 8);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 16px "Trebuchet MS", Arial, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('74', sx(rw.start + 120), (deckY + waterY) / 2);
+
+  ctx.fillStyle = '#3d4451';
+  ctx.fillRect(x1, deckY, x2 + 25 - x1, 5);
+  ctx.fillStyle = '#fff';
+  for (let m = rw.start + 10; m < rw.end - 10; m += 25) ctx.fillRect(sx(m), deckY + 2, 10, 1.5);
+  ctx.fillStyle = '#ffd166';
+  for (let i = 0; i < 4; i++) {
+    const wx = sx(rw.start + CFG.wireStart + (i * (CFG.wireEnd - CFG.wireStart)) / 3);
+    ctx.fillRect(wx - 1, deckY - 2, 2, 5);
+  }
+
+  // Island
+  const ix = sx(rw.start + 220);
+  ctx.fillStyle = '#7d8597';
+  ctx.fillRect(ix - 12, deckY - 40, 24, 40);
+  ctx.fillStyle = '#a8dadc';
+  ctx.fillRect(ix - 9, deckY - 34, 18, 6);
+  ctx.fillStyle = '#5c677d';
+  ctx.fillRect(ix - 2, deckY - 58, 4, 18);
+
+  ctx.font = 'bold 16px "Trebuchet MS", Arial, sans-serif';
+  const label = t(rw.label);
+  const lw = ctx.measureText(label).width + 16;
+  ctx.fillStyle = '#1d3557';
+  roundRect(ix - lw / 2, deckY - 90, lw, 24, 6);
+  ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.fillText(label, ix, deckY - 78);
+}
+
+function drawTrees() {
+  const gy = sy(0);
+  if (gy > H + 40) return;
+  for (const t of trees) {
+    if (isSea(t.x)) continue;
+    const px = sx(t.x);
+    if (px < -40 || px > W + 40) continue;
+    const s = t.h * CFG.scale;
+    ctx.fillStyle = '#6b4226';
+    ctx.fillRect(px - 1.5, gy - s * 0.45, 3, s * 0.45 + 2);
+    ctx.fillStyle = t.shade > 0.5 ? '#2d8a3e' : '#3aa04a';
+    ctx.beginPath();
+    ctx.arc(px, gy - s * 0.65, s * 0.35, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+function drawAirport(rw) {
+  if (rw.carrier) return drawCarrier(rw);
+  const gy = sy(0);
+  const x1 = sx(rw.start), x2 = sx(rw.end);
+  if (x2 < -300 || x1 > W + 300 || gy > H + 80) return;
+
+  // Control tower
+  const tx = sx(rw.start + 420);
+  ctx.fillStyle = '#e9ecef';
+  ctx.fillRect(tx - 7, gy - 55, 14, 55);
+  ctx.fillStyle = '#457b9d';
+  ctx.fillRect(tx - 14, gy - 72, 28, 17);
+  ctx.fillStyle = '#a8dadc';
+  ctx.fillRect(tx - 11, gy - 69, 22, 9);
+  ctx.fillStyle = '#e63946';
+  ctx.fillRect(tx - 16, gy - 76, 32, 5);
+
+  // Hangar
+  const hx = sx(rw.start + 650);
+  ctx.fillStyle = '#adb5bd';
+  ctx.beginPath();
+  ctx.moveTo(hx - 40, gy);
+  ctx.lineTo(hx - 40, gy - 22);
+  ctx.quadraticCurveTo(hx, gy - 45, hx + 40, gy - 22);
+  ctx.lineTo(hx + 40, gy);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#6c757d';
+  ctx.fillRect(hx - 22, gy - 20, 44, 20);
+
+  // Windsock
+  const wx = sx(rw.start + 180);
+  ctx.fillStyle = '#555';
+  ctx.fillRect(wx - 1, gy - 30, 2, 30);
+  ctx.fillStyle = '#ff7b00';
+  ctx.beginPath();
+  ctx.moveTo(wx, gy - 30);
+  ctx.lineTo(wx + 22, gy - 26);
+  ctx.lineTo(wx, gy - 22);
+  ctx.closePath();
+  ctx.fill();
+
+  // Sign
+  ctx.font = 'bold 16px "Trebuchet MS", Arial, sans-serif';
+  const label = t(rw.label);
+  const lw = ctx.measureText(label).width + 16;
+  ctx.fillStyle = '#1d3557';
+  roundRect(tx - lw / 2, gy - 104, lw, 24, 6);
+  ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(label, tx, gy - 92);
+
+  // Runway strip
+  ctx.fillStyle = '#44464d';
+  ctx.fillRect(x1, gy, x2 - x1, 10);
+  ctx.fillStyle = '#fff';
+  for (let m = rw.start + 40; m < rw.end - 60; m += 60) {
+    const px = sx(m);
+    if (px > -40 && px < W + 40) ctx.fillRect(px, gy + 4, 30, 2);
+  }
+  ctx.fillStyle = '#3ddc84';
+  ctx.fillRect(x1 - 3, gy - 3, 6, 4);
+  ctx.fillStyle = '#ff4d4d';
+  ctx.fillRect(x2 - 3, gy - 3, 6, 4);
+}
+
+function drawApproachGuide(rw) {
+  const far = aimPoint(rw) - 9000;
+  if (plane.x < far - 3000 || plane.x > rw.end) return;
+
+  // Approach lights before the runway
+  const gy = sy(0);
+  for (let m = rw.start - 60; m >= rw.start - 600 && !rw.carrier; m -= 60) {
+    const px = sx(m);
+    if (px < -10 || px > W + 10) continue;
+    ctx.fillStyle = '#666';
+    ctx.fillRect(px - 1, gy - 8, 2, 8);
+    ctx.fillStyle = Math.floor(game.time * 3 + m / 60) % 4 === 0 ? '#fff' : '#ffe08a';
+    ctx.beginPath();
+    ctx.arc(px, gy - 9, 2.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  if (game.hard) return;
+  ctx.save();
+  ctx.setLineDash([12, 10]);
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(sx(far), sy(glideAlt(far, rw)));
+  ctx.lineTo(sx(aimPoint(rw)), sy(rw.elev || 0));
+  ctx.stroke();
+  ctx.restore();
+}
+
+function addCircle(x, y, r) {
+  ctx.moveTo(x + r, y);
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+}
+
+function drawStorms() {
+  for (const s of game.storms) {
+    const x1 = sx(s.x1), x2 = sx(s.x2), yT = sy(s.top), yB = sy(s.bottom);
+    if (x2 < -300 || x1 > W + 300 || yT > H + 100 || yB < -150) continue;
+    const r = clamp((x2 - x1) * 0.12, 20, 70);
+
+    ctx.strokeStyle = 'rgba(160, 180, 210, 0.55)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    const off = (game.time * 120) % 20;
+    for (let x = x1 + r; x < x2 - r; x += 12) {
+      for (let k = 0; k < 3; k++) {
+        const y = yB + off + k * 20 - 10;
+        ctx.moveTo(x, y);
+        ctx.lineTo(x - 4, y + 10);
+      }
+    }
+    ctx.stroke();
+
+    const g = ctx.createLinearGradient(0, yT - r, 0, yB);
+    g.addColorStop(0, '#8d8fa3');
+    g.addColorStop(1, '#2b2d42');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.rect(x1 + r * 0.5, yT + r * 0.5, x2 - x1 - r, yB - yT - r);
+    let i = 0;
+    for (let x = x1 + r; x <= x2 - r + 1; x += r * 0.9, i++) {
+      addCircle(x, yT + r * 0.6, r * (0.95 + 0.25 * Math.sin(i * 2.1 + s.x1)));
+      addCircle(x, yB - r * 0.5, r * 0.6);
+    }
+    for (let y = yT + r; y < yB - r; y += r * 0.9) {
+      addCircle(x1 + r * 0.6, y, r * 0.7);
+      addCircle(x2 - r * 0.6, y, r * 0.7);
+    }
+    ctx.fill();
+
+    if (s.bolt && game.time < s.boltUntil) {
+      ctx.save();
+      ctx.strokeStyle = '#fff7a8';
+      ctx.lineWidth = 4;
+      ctx.shadowColor = '#fff';
+      ctx.shadowBlur = 15;
+      ctx.beginPath();
+      s.bolt.forEach((pt, k) => (k ? ctx.lineTo(sx(pt.x), sy(pt.alt)) : ctx.moveTo(sx(pt.x), sy(pt.alt))));
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+}
+
+function drawFogs() {
+  for (const f of game.fogs) {
+    const ground = f.bottom === 0;
+    const x1 = sx(f.x1), x2 = sx(f.x2);
+    const yT = sy(f.top), yB = sy(f.bottom) + (ground ? 12 : 0);
+    if (x2 < -100 || x1 > W + 100 || yT > H + 50 || yB < -50) continue;
+    const r = clamp((yB - yT) * 0.35, 10, 60);
+    ctx.fillStyle = `rgba(236, 240, 244, ${f.density})`;
+    ctx.beginPath();
+    ctx.rect(x1 + r, yT + r, x2 - x1 - 2 * r, yB - yT - (ground ? r : 2 * r));
+    let i = 0;
+    for (let x = x1 + r; x <= x2 - r; x += r * 1.1, i++) {
+      addCircle(x, yT + r, r * (0.9 + 0.2 * Math.sin(i * 1.9 + f.x1)));
+      if (!ground) addCircle(x, yB - r, r * 0.9);
+    }
+    for (let y = yT + r; y <= yB - r; y += r) {
+      addCircle(x1 + r, y, r);
+      addCircle(x2 - r, y, r);
+    }
+    ctx.fill();
+  }
+}
+
+function drawLightningFlash() {
+  const active = game.storms.some(s => game.time < s.boltUntil && sx(s.x2) > -200 && sx(s.x1) < W + 200);
+  if (!active) return;
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.15)';
+  ctx.fillRect(-10, -10, W + 20, H + 20);
+}
+
+function drawFogVisibility() {
+  if (game.hidePlane) return;
+  const f = fogAt(plane.x, plane.alt + 3);
+  if (!f) return;
+  ctx.fillStyle = `rgba(236, 240, 244, ${f.density * 0.75})`;
+  ctx.fillRect(-10, -10, W + 20, H + 20);
+}
+
+function drawPlane() {
+  if (game.hidePlane) return;
+  const p = plane;
+  const s = AC.drawScale;
+  ctx.save();
+  ctx.translate(sx(p.x), sy(p.alt) - 17 * s);
+  ctx.rotate(-p.pitch * DEG);
+  ctx.scale(s, s);
+  ctx.lineWidth = 1.5 / s;
+  ctx.strokeStyle = '#2b2d42';
+  if (AC.kind === 'airliner') drawAirliner(p);
+  else if (AC.kind === 'jet') drawFighter(p);
+  else if (AC.kind === 'concorde') drawConcorde(p);
+  else drawPropPlane(p);
+  ctx.restore();
+}
+
+function drawPropPlane(p) {
+  // Tail fin
+  ctx.fillStyle = '#e63946';
+  ctx.beginPath();
+  ctx.moveTo(-30, -4);
+  ctx.lineTo(-42, -24);
+  ctx.lineTo(-32, -24);
+  ctx.lineTo(-16, -4);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Fuselage
+  ctx.fillStyle = '#f8f9fb';
+  ctx.beginPath();
+  ctx.moveTo(-44, -4);
+  ctx.quadraticCurveTo(-20, -10, 10, -9);
+  ctx.quadraticCurveTo(34, -8, 38, 0);
+  ctx.quadraticCurveTo(34, 7, 10, 8);
+  ctx.quadraticCurveTo(-20, 8, -44, 1);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = '#e63946';
+  ctx.fillRect(-36, 1, 66, 3);
+
+  // Windows
+  ctx.fillStyle = '#4cc9f0';
+  ctx.beginPath();
+  ctx.moveTo(14, -8);
+  ctx.quadraticCurveTo(26, -8, 31, -2);
+  ctx.lineTo(14, -2);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  for (let i = 0; i < 4; i++) {
+    ctx.beginPath();
+    ctx.arc(-18 + i * 8, -4, 2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Horizontal stabilizer
+  ctx.fillStyle = '#c9ccd6';
+  ctx.fillRect(-46, -3, 14, 3);
+
+  // Wing + flap
+  ctx.beginPath();
+  ctx.ellipse(-2, 2, 18, 3.5, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.save();
+  ctx.translate(-18, 2);
+  ctx.rotate(p.flaps ? -0.55 : 0);
+  ctx.fillStyle = p.flaps ? '#ffb703' : '#c9ccd6';
+  ctx.fillRect(-10, -1.5, 10, 3);
+  ctx.strokeRect(-10, -1.5, 10, 3);
+  ctx.restore();
+
+  // Landing gear
+  ctx.beginPath();
+  ctx.moveTo(-2, 7); ctx.lineTo(-4, 14);
+  ctx.moveTo(24, 7); ctx.lineTo(24, 14);
+  ctx.stroke();
+  ctx.fillStyle = '#2b2d42';
+  ctx.beginPath();
+  ctx.arc(-4, 14, 3.5, 0, Math.PI * 2);
+  ctx.arc(24, 14, 3, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Propeller
+  ctx.beginPath();
+  ctx.arc(39, 0, 3, 0, Math.PI * 2);
+  ctx.fill();
+  if (p.throttle > 0.05) {
+    ctx.fillStyle = 'rgba(80, 80, 80, 0.18)';
+    ctx.beginPath();
+    ctx.ellipse(41, 0, 3, 16, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  const blade = 16 * Math.abs(Math.cos(p.prop));
+  ctx.fillStyle = 'rgba(40, 40, 40, 0.85)';
+  ctx.fillRect(40, -blade, 3, blade * 2);
+}
+
+function drawFlap(p, x, y, length, color) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(p.flaps ? -0.5 : 0);
+  ctx.fillStyle = p.flaps ? '#ffb703' : color;
+  ctx.fillRect(-length, -1.5, length, 3);
+  ctx.strokeRect(-length, -1.5, length, 3);
+  ctx.restore();
+}
+
+function drawAirliner(p) {
+  ctx.fillStyle = '#1d3557';
+  ctx.beginPath();
+  ctx.moveTo(-36, -8);
+  ctx.lineTo(-50, -32);
+  ctx.lineTo(-42, -32);
+  ctx.lineTo(-24, -8);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Double-deck fuselage
+  ctx.fillStyle = '#f8f9fb';
+  ctx.beginPath();
+  ctx.moveTo(-52, -4);
+  ctx.quadraticCurveTo(-30, -12, 20, -12);
+  ctx.quadraticCurveTo(46, -11, 52, 0);
+  ctx.quadraticCurveTo(48, 8, 20, 8);
+  ctx.lineTo(-30, 8);
+  ctx.quadraticCurveTo(-46, 6, -52, -1);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#457b9d';
+  ctx.fillRect(-44, 2, 86, 2);
+
+  ctx.fillStyle = '#4cc9f0';
+  for (let x = -38; x < 36; x += 5) {
+    ctx.fillRect(x, -2, 2.4, 2.4);
+    if (x > -26 && x < 30) ctx.fillRect(x, -8, 2.4, 2.4);
+  }
+  ctx.fillStyle = '#2b2d42';
+  ctx.beginPath();
+  ctx.moveTo(40, -8);
+  ctx.quadraticCurveTo(47, -7, 49, -3);
+  ctx.lineTo(41, -3);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = '#c9ccd6';
+  ctx.fillRect(-52, -3, 16, 3);
+  ctx.beginPath();
+  ctx.ellipse(0, 5, 22, 3, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  drawFlap(p, -20, 5, 10, '#c9ccd6');
+
+  // Engines under the wing
+  ctx.fillStyle = '#adb5bd';
+  for (const ex of [-4, 12]) {
+    ctx.beginPath();
+    ctx.ellipse(ex, 9, 6, 2.6, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  ctx.beginPath();
+  ctx.moveTo(-6, 8); ctx.lineTo(-6, 14);
+  ctx.moveTo(34, 8); ctx.lineTo(34, 14);
+  ctx.stroke();
+  ctx.fillStyle = '#2b2d42';
+  ctx.beginPath();
+  addCircle(-10, 14, 3.5);
+  addCircle(-2, 14, 3.5);
+  addCircle(34, 14, 3);
+  ctx.fill();
+}
+
+function drawConcorde(p) {
+  if (!p.engineOut && p.throttle > 0.8) {
+    const len = 8 + (p.throttle - 0.8) * 80 + Math.random() * 5;
+    ctx.fillStyle = 'rgba(255, 140, 0, 0.85)';
+    ctx.beginPath();
+    ctx.moveTo(-30, 5); ctx.lineTo(-30 - len, 7); ctx.lineTo(-30, 9);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // Tall thin tail with Air France-style stripes
+  ctx.fillStyle = '#f8f9fb';
+  ctx.beginPath();
+  ctx.moveTo(-34, -3);
+  ctx.lineTo(-46, -24);
+  ctx.lineTo(-40, -24);
+  ctx.lineTo(-20, -3);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#1d3557';
+  ctx.fillRect(-42, -20, 6, 2);
+  ctx.fillStyle = '#e63946';
+  ctx.fillRect(-40, -16, 6, 2);
+
+  // Long slender fuselage
+  ctx.fillStyle = '#f8f9fb';
+  ctx.beginPath();
+  ctx.moveTo(-48, -3);
+  ctx.lineTo(30, -4);
+  ctx.quadraticCurveTo(38, -3.5, 40, -3);
+  ctx.lineTo(40, 3);
+  ctx.lineTo(-48, 2);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#4cc9f0';
+  for (let x = -32; x < 30; x += 4) ctx.fillRect(x, -1.5, 1.8, 1.8);
+
+  // Droop nose: lowered with the flaps so the pilots can see the runway
+  ctx.save();
+  ctx.translate(40, 0);
+  ctx.rotate(p.flaps ? 0.22 : 0);
+  ctx.fillStyle = '#f8f9fb';
+  ctx.beginPath();
+  ctx.moveTo(0, -3);
+  ctx.lineTo(18, 0);
+  ctx.lineTo(0, 3);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+  ctx.fillStyle = '#2b2d42';
+  ctx.fillRect(34, -3.5, 5, 2);
+
+  // Delta wing and engine nacelles
+  ctx.fillStyle = '#dee2e6';
+  ctx.beginPath();
+  ctx.moveTo(-36, 2);
+  ctx.lineTo(12, 2);
+  ctx.lineTo(-36, 5);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#adb5bd';
+  ctx.fillRect(-30, 4, 22, 5);
+  ctx.strokeRect(-30, 4, 22, 5);
+
+  ctx.beginPath();
+  ctx.moveTo(-12, 9); ctx.lineTo(-12, 14);
+  ctx.moveTo(26, 3); ctx.lineTo(26, 14);
+  ctx.stroke();
+  ctx.fillStyle = '#2b2d42';
+  ctx.beginPath();
+  addCircle(-15, 14, 3.5);
+  addCircle(-9, 14, 3.5);
+  addCircle(26, 14, 3);
+  ctx.fill();
+}
+
+function drawFighter(p) {
+  if (!p.engineOut && p.throttle > 0.7) {
+    const len = 10 + (p.throttle - 0.7) * 80 + Math.random() * 6;
+    ctx.fillStyle = 'rgba(255, 140, 0, 0.85)';
+    ctx.beginPath();
+    ctx.moveTo(-44, -3); ctx.lineTo(-44 - len, 0); ctx.lineTo(-44, 3);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255, 240, 150, 0.9)';
+    ctx.beginPath();
+    ctx.moveTo(-44, -1.5); ctx.lineTo(-44 - len * 0.5, 0); ctx.lineTo(-44, 1.5);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  ctx.fillStyle = '#6c757d';
+  ctx.beginPath();
+  ctx.moveTo(-38, -3);
+  ctx.lineTo(-44, -20);
+  ctx.lineTo(-36, -20);
+  ctx.lineTo(-22, -3);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = '#8d99ae';
+  ctx.beginPath();
+  ctx.moveTo(-42, -3);
+  ctx.lineTo(10, -5);
+  ctx.quadraticCurveTo(30, -4, 48, 0);
+  ctx.quadraticCurveTo(30, 4, 10, 4);
+  ctx.lineTo(-42, 3);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#495057';
+  ctx.fillRect(-45, -3, 4, 6);
+
+  ctx.fillStyle = '#4cc9f0';
+  ctx.beginPath();
+  ctx.moveTo(12, -5);
+  ctx.quadraticCurveTo(20, -11, 30, -4);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Delta wing
+  ctx.fillStyle = '#6c757d';
+  ctx.beginPath();
+  ctx.moveTo(-30, 1);
+  ctx.lineTo(4, 1);
+  ctx.lineTo(-30, 5);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  drawFlap(p, -30, 2, 7, '#6c757d');
+  ctx.fillStyle = '#e63946';
+  ctx.beginPath();
+  ctx.arc(-14, 0, 2.2, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.moveTo(-10, 3); ctx.lineTo(-10, 14);
+  ctx.moveTo(24, 3); ctx.lineTo(24, 14);
+  ctx.stroke();
+  ctx.fillStyle = '#2b2d42';
+  ctx.beginPath();
+  addCircle(-10, 14, 3.5);
+  addCircle(24, 14, 3);
+  ctx.fill();
+}
+
+function drawParticles() {
+  for (const q of particles) {
+    ctx.globalAlpha = clamp(q.life / q.max, 0, 1);
+    ctx.fillStyle = q.color;
+    ctx.beginPath();
+    ctx.arc(sx(q.x), sy(q.alt) - 10, q.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+// ===== Rendering: HUD =====
+function text(str, x, y, size, color, align = 'left', weight = 'bold') {
+  ctx.font = `${weight} ${size}px "Trebuchet MS", Arial, sans-serif`;
+  ctx.fillStyle = color;
+  ctx.textAlign = align;
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillText(str, x, y);
+}
+
+function panel(x, y, w, h, color = 'rgba(15, 30, 60, 0.65)') {
+  ctx.fillStyle = color;
+  roundRect(x, y, w, h, 12);
+  ctx.fill();
+}
+
+function badge(x, y, label, bg, fg) {
+  ctx.font = 'bold 13px "Trebuchet MS", Arial, sans-serif';
+  const w = ctx.measureText(label).width + 20;
+  panel(x, y, w, 26, bg);
+  text(label, x + 10, y + 18, 13, fg);
+  return w;
+}
+
+function drawHUD() {
+  const p = plane;
+  const stall = currentStallSpeed();
+  const warnLimit = stall + AC.warnMargin;
+
+  // Speed + power
+  panel(12, 12, 200, 134);
+  text(t('hudSpeed'), 26, 34, 13, '#a8c5ff');
+  let speedColor = '#7cfc9a';
+  if (!p.onGround && p.v < warnLimit) speedColor = p.v < stall ? '#ff4d4d' : '#ffb347';
+  text(t('speed', kmh(p.v)), 26, 68, 30, speedColor);
+  const bx = 26, by = 80, bw = 172, bh = 10, maxV = AC.hudMaxSpeed;
+  const zx = v => bx + bw * clamp(v / maxV, 0, 1);
+  ctx.fillStyle = '#ff4d4d';
+  ctx.fillRect(bx, by, zx(stall) - bx, bh);
+  ctx.fillStyle = '#ffb347';
+  ctx.fillRect(zx(stall), by, zx(warnLimit) - zx(stall), bh);
+  ctx.fillStyle = '#3fbf6a';
+  ctx.fillRect(zx(warnLimit), by, bx + bw - zx(warnLimit), bh);
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(zx(p.v) - 2, by - 4, 4, bh + 8);
+
+  text(t('hudPower'), 26, 120, 13, '#a8c5ff');
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.2)';
+  ctx.fillRect(84, 109, 76, 12);
+  ctx.fillStyle = '#ffd166';
+  ctx.fillRect(84, 109, 76 * p.throttle, 12);
+  text(`${Math.round(p.throttle * 100)}%`, 198, 120, 13, '#fff', 'right');
+
+  // Altitude + vertical speed + pitch (+ fuel in very hard mode)
+  const fuelRows = game.veryHard ? 50 : 0;
+  const rx = W - 212;
+  panel(rx, 12, 200, 134 + fuelRows);
+  text(t('hudAlt'), rx + 14, 34, 13, '#a8c5ff');
+  text(t('alt', Math.round(p.alt)), rx + 14, 68, 30, '#fff');
+  const vs = p.vy;
+  const vsText = Math.abs(vs) < 0.3 ? t('vsLevel') : vs > 0 ? t('vsClimb', vs.toFixed(1)) : t('vsDescend', (-vs).toFixed(1));
+  text(vsText, rx + 14, 96, 15, '#fff', 'left', 'normal');
+  text(t('nose', `${p.pitch >= 0 ? '+' : ''}${Math.round(p.pitch)}°`), rx + 14, 122, 15, '#fff', 'left', 'normal');
+  if (game.veryHard) drawFuel(rx, 150);
+
+  // Status badges
+  const dim = 'rgba(15, 30, 60, 0.65)';
+  let bxp = 12;
+  bxp += badge(bxp, 154, t(p.flaps ? 'badgeFlapsDown' : 'badgeFlapsUp'), p.flaps ? '#ffb703' : dim, p.flaps ? '#1d1d1d' : '#fff') + 8;
+  if (!game.hard) {
+    bxp += badge(bxp, 154,
+      p.autopilot ? t('badgeApOn', kmh(p.autopilot.speed), Math.round(p.autopilot.alt)) : t('badgeApOff'),
+      p.autopilot ? '#2a9d8f' : dim, '#fff') + 8;
+  }
+  if (game.goAround) badge(bxp, 154, t('badgeGoAround', game.goAround.targetAlt), '#e76f51', '#fff');
+
+  const wide = W >= 760;
+  const progressY = wide ? 30 : 196 + fuelRows;
+  drawProgress(progressY);
+  const lateral = drawLateral(progressY + 56);
+  drawHint(wide ? 214 + fuelRows * 0.3 : 250 + fuelRows + (lateral ? 56 : 0));
+  drawWarning();
+}
+
+// Top-down strip: where the runway is, left or right of the plane. Returns false when there is nothing to show.
+function drawLateral(y) {
+  const p = plane;
+  const rw = targetRunway(p.x);
+  const dz = (rw.z || 0) - p.z;
+  if (p.onGround || (Math.abs(dz) < 5 && Math.abs(p.heading) < 1)) return false;
+  const w = Math.min(260, W - 80);
+  const x = W / 2 - w / 2;
+  panel(x - 14, y - 16, w + 28, 46);
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.6)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.lineTo(x + w, y);
+  for (let k = -2; k <= 2; k++) {
+    ctx.moveTo(W / 2 + (k * w) / 4, y - 4);
+    ctx.lineTo(W / 2 + (k * w) / 4, y + 4);
+  }
+  ctx.stroke();
+  ctx.fillStyle = '#ffd166';
+  ctx.fillRect(W / 2 + clamp(dz / 1500, -1, 1) * (w / 2) - 4, y - 9, 8, 18);
+  ctx.save();
+  ctx.translate(W / 2, y);
+  ctx.rotate(p.heading * DEG);
+  ctx.fillStyle = '#fff';
+  ctx.beginPath();
+  ctx.moveTo(0, -9);
+  ctx.lineTo(6, 7);
+  ctx.lineTo(0, 3);
+  ctx.lineTo(-6, 7);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+  const m = Math.round(Math.abs(dz));
+  text(m < 15 ? t('latAligned') : t(dz < 0 ? 'latLeft' : 'latRight', m), W / 2, y + 24, 13, '#fff', 'center');
+  return true;
+}
+
+function drawFuel(x, y) {
+  const p = plane;
+  const color = p.fuel < 0.1 ? '#ff4d4d' : p.fuel < 0.25 ? '#ffb347' : '#7cfc9a';
+  text(t('hudFuel'), x + 14, y, 13, '#a8c5ff');
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.2)';
+  ctx.fillRect(x + 92, y - 11, 56, 12);
+  ctx.fillStyle = color;
+  ctx.fillRect(x + 92, y - 11, 56 * p.fuel, 12);
+  text(`${Math.round(p.fuel * 100)}%`, x + 186, y, 13, '#fff', 'right');
+  if (p.onGround || p.engineOut || p.v < 10) return;
+  const range = (p.fuel / fuelBurnRate(p)) * p.v * Math.cos(p.pitch * DEG);
+  const toGo = targetRunway(p.x).start - p.x;
+  text(t('fuelRange', Math.round(range / 1000)), x + 14, y + 24, 15, range > toGo ? '#fff' : '#ff4d4d', 'left', 'normal');
+}
+
+function drawProgress(y) {
+  const w = Math.min(340, W - 60);
+  const x = (W - w) / 2;
+  panel(x - 16, y - 18, w + 32, 54);
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.6)';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.lineTo(x + w, y);
+  ctx.stroke();
+  ctx.fillStyle = '#3ddc84';
+  ctx.fillRect(x - 5, y - 5, 10, 10);
+  ctx.fillStyle = '#ffd166';
+  ctx.fillRect(x + w - 5, y - 5, 10, 10);
+
+  const rw = targetRunway(plane.x);
+  for (const s of game.storms) {
+    const cx = x + w * clamp((s.x1 + s.x2) / 2 / rw.start, 0, 1);
+    ctx.fillStyle = '#2b2d42';
+    ctx.beginPath();
+    addCircle(cx - 5, y - 2, 6);
+    addCircle(cx + 4, y - 4, 7);
+    addCircle(cx + 2, y + 2, 6);
+    ctx.fill();
+    ctx.fillStyle = '#ffd60a';
+    ctx.beginPath();
+    ctx.moveTo(cx + 1, y - 1);
+    ctx.lineTo(cx - 3, y + 6);
+    ctx.lineTo(cx, y + 6);
+    ctx.lineTo(cx - 2, y + 12);
+    ctx.lineTo(cx + 4, y + 3);
+    ctx.lineTo(cx + 1, y + 3);
+    ctx.closePath();
+    ctx.fill();
+  }
+  if (rw === RUNWAYS.destination && game.destBlocked === 'fog') {
+    ctx.fillStyle = 'rgba(240, 240, 240, 0.95)';
+    ctx.beginPath();
+    addCircle(x + w - 6, y - 6, 7);
+    addCircle(x + w + 4, y - 7, 8);
+    addCircle(x + w, y - 2, 7);
+    ctx.fill();
+  }
+
+  const px = x + w * clamp(plane.x / rw.start, 0, 1);
+  ctx.fillStyle = '#fff';
+  ctx.beginPath();
+  ctx.moveTo(px + 9, y);
+  ctx.lineTo(px - 7, y - 6);
+  ctx.lineTo(px - 4, y);
+  ctx.lineTo(px - 7, y + 6);
+  ctx.closePath();
+  ctx.fill();
+
+  const toGo = Math.max(0, rw.start - plane.x);
+  const km = (toGo / 1000).toFixed(1);
+  const where = rw === RUNWAYS.alternate ? 'toAlternate' : rw.carrier ? 'toCarrier' : 'toAirport';
+  const label = toGo <= 0 ? t('airportBelow') : t(where, km);
+  text(label, W / 2, y + 26, 14, '#fff', 'center');
+}
+
+function currentHint() {
+  const p = plane;
+  if (game.flash && game.time < game.flash.until) return game.flash.text;
+  if (p.stalled) return t('hStalled');
+  if (game.warning) return t('hTooSlow');
+  if (game.stormAlert) {
+    if (game.stormAlert.type === 'inside') return t('hInStorm');
+    const s = game.stormAlert.storm;
+    const above = Math.ceil((s.top + 80) / 50) * 50;
+    const below = Math.floor((s.bottom - 80) / 50) * 50;
+    if (s.dest) return t('hStormDest', above);
+    return below >= 150 ? t('hStormBoth', above, below) : t('hStormAbove', above);
+  }
+
+  const stall = currentStallSpeed();
+  const rotate = stall + AC.rotateMargin;
+  const rw = targetRunway(p.x);
+  const toRw = rw.start - p.x;
+
+  if (p.rollout) return t('hRollout');
+  if (p.onGround) {
+    if (p.v < rotate && p.throttle < 0.5) return t('hPowerUp');
+    if (p.v < rotate) return t('hAccelerating', kmh(rotate));
+    return t('hRotate');
+  }
+  if (game.goAround) return t('hGoAround', game.goAround.targetAlt);
+  if (game.minimums) return t('hMinimums');
+  if (isTooLow()) return t('hTooLow');
+  if (rw === RUNWAYS.destination && game.destBlocked === 'fog' && toRw < CFG.approachDistance) return t('hFogDest');
+  if (toRw <= 0 && p.x <= rw.end) return t(rw.carrier ? 'hCarrier' : p.alt < 40 ? 'hFlare' : 'hRunwayBelow');
+  if (p.x > rw.end) return t('hPassed');
+  const lat = lateralGuidance(rw);
+  if (lat) return t(lat.turn === 'left' ? 'hTurnLeft' : 'hTurnRight', lat.off);
+  if (isDescentDue()) return t('hStartDescent');
+  if (toRw < CFG.approachDistance) {
+    const above = p.alt - glideAlt(p.x, rw);
+    if (p.autopilot) return t('hApOff');
+    if (p.v > AC.maxLandingSpeed) return t('hTooFast', kmh(AC.maxLandingSpeed));
+    if (!p.flaps) return t('hFlaps');
+    if (viewMode === 'cockpit' && !(p.alt - (rw.elev || 0) < 40 && toRw < 400)) {
+      if (rw.carrier && toRw < 1500) return t('hCarrier');
+      const whites = papiWhites(rw);
+      if (whites !== null) return t(whites >= 3 ? 'hPapiHigh' : whites <= 1 ? 'hPapiLow' : 'hPapiGood');
+    }
+    if (above > 80) return t(game.hard ? 'hHighHard' : 'hHigh');
+    if (above < -60) return t('hLow');
+    if (rw.carrier && toRw < 1500) return t('hCarrier');
+    if (p.alt < 40 && toRw < 400) return t('hAlmost');
+    return t(game.hard ? 'hGoodHard' : 'hGood');
+  }
+  if (p.alt >= CFG.maxAltitude - 1) return t('hMaxAlt');
+  if (p.alt < 200 && p.x < 3000) return t('hClimb');
+  if (game.veryHard && p.alt < CFG.fuelEfficientAlt && toRw > CFG.approachDistance + 2000) return t('hClimbForFuel', CFG.fuelEfficientAlt);
+  if (game.hard) return t('hCruiseHard');
+  if (!p.autopilot) return t('hCruise');
+  return t('hAutopilot');
+}
+
+function drawHint(y) {
+  const hint = currentHint();
+  if (!hint) return;
+  ctx.font = 'bold 17px "Trebuchet MS", Arial, sans-serif';
+  const w = Math.min(W - 20, ctx.measureText(hint).width + 30);
+  panel((W - w) / 2, y - 22, w, 34, 'rgba(255, 255, 255, 0.85)');
+  text(hint, W / 2, y + 1, 17, '#1d3557', 'center');
+}
+
+function drawWarning() {
+  if (game.mode !== 'playing') return;
+  let label = null, color = null;
+  if (game.warning === 'lowspeed') [label, color] = [t('wLowSpeed'), '#ff8c00'];
+  else if (game.warning) [label, color] = [t('wStall'), '#e00000'];
+  else if (game.stormAlert) [label, color] = [t(game.stormAlert.type === 'inside' ? 'wInStorm' : 'wStormAhead'), '#5a189a'];
+  else if (game.minimums) [label, color] = [t('wNoRunway'), '#6c757d'];
+  else if (plane.engineOut) [label, color] = [t('wNoFuel'), '#e00000'];
+  else if (game.veryHard && plane.fuel < 0.1) [label, color] = [t('wFuelLow'), '#ff8c00'];
+  if (!label || Math.floor(game.time * 4) % 2 === 1) return;
+  const y = H * 0.32 + 40;
+  ctx.font = 'bold 40px "Trebuchet MS", Arial, sans-serif';
+  const w = ctx.measureText(label).width + 50;
+  panel((W - w) / 2, y - 44, w, 60, color);
+  text(label, W / 2, y, 40, '#fff', 'center');
+}
+
+function render() {
+  updateCamera();
+  const shake = game.mode === 'playing' && game.stormAlert && game.stormAlert.type === 'inside';
+  const cockpit = viewMode === 'cockpit' && game.mode !== 'title' && !game.hidePlane;
+  ctx.save();
+  if (shake) ctx.translate((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8);
+  if (cockpit) {
+    drawCockpitScene();
+  } else {
+    drawSky();
+    drawLayer(0.08, 0.12, '#9db8d8', 320, 0.004, 1.3);
+    drawClouds();
+    drawLayer(0.3, 0.4, '#82c47a', 90, 0.011, 4.1);
+    drawGround();
+    drawTrees();
+    activeRunways().forEach(drawAirport);
+    drawApproachGuide(targetRunway(plane.x));
+    drawStorms();
+    drawFogs();
+    drawLightningFlash();
+    drawFogVisibility();
+    drawPlane();
+    drawParticles();
+  }
+  ctx.restore();
+  if (game.time < game.fadeUntil) {
+    ctx.fillStyle = `rgba(255, 255, 255, ${(game.fadeUntil - game.time) / 1.2})`;
+    ctx.fillRect(0, 0, W, H);
+  }
+  if (game.mode !== 'title') {
+    if (cockpit) drawCockpitPanel();
+    else drawHUD();
+  }
+
+  btnFlaps.classList.toggle('active', plane.flaps);
+  btnAP.classList.toggle('active', !!plane.autopilot);
+  btnGA.classList.toggle('active', !!game.goAround);
+}
+
+// ===== Screens =====
+function showOverlay(html, buttons) {
+  const btns = buttons
+    .map((b, i) => `<button class="big${b.secondary ? ' secondary' : ''}${b.danger ? ' danger' : ''}" data-i="${i}">${b.label}</button>`)
+    .join('');
+  card.innerHTML = `${html}<div class="buttons">${btns}</div>`;
+  overlay.classList.remove('hidden');
+  card.querySelectorAll('button[data-i]').forEach(el => {
+    el.addEventListener('click', () => buttons[Number(el.dataset.i)].onClick());
+  });
+}
+
+function hideOverlay() {
+  overlay.classList.add('hidden');
+}
+
+function showTitle() {
+  const langButtons = Object.entries(LANGUAGES)
+    .map(([code, info]) => `<button class="lang${code === lang ? ' active' : ''}" data-lang="${code}">${info.name}</button>`)
+    .join('');
+  const aircraftButtons = Object.entries(AIRCRAFT)
+    .map(([id, ac]) => `<button class="lang${id === selectedAircraft ? ' active' : ''}" data-aircraft="${id}">${t(ac.name)}</button>`)
+    .join('');
+  showOverlay(`
+    <div class="langs">${t('language')}: ${langButtons}</div>
+    <h1>${t('title')}</h1>
+    <p>${t('subtitle')}</p>
+    <div class="langs">${t('aircraft')}: ${aircraftButtons}</div>
+    <p class="tip">${t(AIRCRAFT[selectedAircraft].desc)}</p>
+    <table class="keys">
+      <tr><td><kbd>W</kbd> / <kbd>S</kbd></td><td>${t('kPower')}</td></tr>
+      <tr><td><kbd>&uarr;</kbd> / <kbd>&darr;</kbd></td><td>${t('kNose')}</td></tr>
+      <tr><td><kbd>F</kbd></td><td>${t('kFlaps')}</td></tr>
+      <tr><td><kbd>A</kbd></td><td>${t('kAutopilot')}</td></tr>
+      <tr><td><kbd>G</kbd></td><td>${t('kGoAround')}</td></tr>
+      <tr><td><kbd>V</kbd></td><td>${t('kView')}</td></tr>
+      <tr><td><kbd>&larr;</kbd> / <kbd>&rarr;</kbd></td><td>${t('kTurn')}</td></tr>
+      <tr><td><kbd>P</kbd> / <kbd>M</kbd></td><td>${t('kPauseMute')}</td></tr>
+    </table>
+    <p class="tip">${t('tipSpeed')}</p>
+    <p class="tip">${t('tipStorm')}</p>
+    <p class="tip">${t('tipLanding')}</p>
+    <p class="tip">${t('tipPapi')}</p>
+    <p class="tip">${t('tipTurn')}</p>
+    <p class="tip">${t('tipHard')}</p>
+    <p class="tip">${t('tipVeryHard')}</p>`,
+  [
+    { label: t('modeNormal'), onClick: () => startGame('normal') },
+    { label: t('modeHard'), onClick: () => startGame('hard'), secondary: true },
+    { label: t('modeVeryHard'), onClick: () => startGame('veryhard'), danger: true },
+  ]);
+  card.querySelectorAll('button[data-lang]').forEach(el => {
+    el.addEventListener('click', () => {
+      setLanguage(el.dataset.lang);
+      showTitle();
+    });
+  });
+  card.querySelectorAll('button[data-aircraft]').forEach(el => {
+    el.addEventListener('click', () => {
+      selectedAircraft = el.dataset.aircraft;
+      newGame('title');
+      showTitle();
+    });
+  });
+}
+
+function goToMenu() {
+  cancelSpeech();
+  newGame('title');
+  showTitle();
+}
+
+function showEnd() {
+  game.overlayShown = true;
+  const r = game.result;
+  const buttons = [
+    { label: t(r.success ? 'again' : 'retry'), onClick: () => startGame(game.difficulty) },
+    { label: t('menu'), onClick: goToMenu, secondary: true },
+  ];
+  if (r.success) {
+    const mins = Math.floor(r.time / 60);
+    const secs = String(Math.floor(r.time % 60)).padStart(2, '0');
+    const praise = t('praise')[r.stars - 1];
+    const extra = [];
+    if (r.alternate) extra.push(`<p>${t('endAlternate')}</p>`);
+    if (r.carrier) extra.push(`<p>${t('endCarrier')}</p>`);
+    if (r.goArounds) extra.push(`<p>${t('endGoArounds', r.goArounds)}</p>`);
+    if (r.fuel !== null) extra.push(`<p>${t('endFuel', Math.round(r.fuel * 100))}</p>`);
+    showOverlay(`
+      <h1>${t('landedTitle')}</h1>
+      <div class="stars">${'&#9733;'.repeat(r.stars)}${'&#9734;'.repeat(3 - r.stars)}</div>
+      <p>${praise}</p>
+      ${extra.join('')}
+      <p class="tip">${t('endStats', r.sink.toFixed(1), `${mins}:${secs}`)}</p>`,
+    buttons);
+  } else {
+    showOverlay(`<h1>${r.title}</h1><p>${r.reason}</p>`, buttons);
+  }
+}
+
+function startGame(difficulty) {
+  cancelSpeech();
+  newGame('playing', difficulty);
+  for (const k in keys) keys[k] = false;
+  hideOverlay();
+  initAudio();
+  say(t({ normal: 'sayStartNormal', hard: 'sayStartHard', veryhard: 'sayStartVeryHard' }[difficulty]));
+}
+
+function togglePause() {
+  if (game.mode === 'playing') {
+    game.mode = 'paused';
+    cancelSpeech();
+    showOverlay(`<h1>${t('pauseTitle')}</h1><p>${t('pauseText')}</p>`, [
+      { label: t('resume'), onClick: togglePause },
+      { label: t('menu'), onClick: goToMenu, secondary: true },
+    ]);
+  } else if (game.mode === 'paused') {
+    game.mode = 'playing';
+    for (const k in keys) keys[k] = false;
+    hideOverlay();
+  }
+}
+
+// ===== Input =====
+const KEYMAP = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', KeyW: 'thrUp', KeyS: 'thrDown' };
+const LETTER_CODES = { w: 'KeyW', s: 'KeyS', a: 'KeyA', f: 'KeyF', g: 'KeyG', p: 'KeyP', m: 'KeyM', r: 'KeyR', v: 'KeyV' };
+// Letters match by printed label (AZERTY) first, then by physical position (Cyrillic layouts)
+const keyCode = e => LETTER_CODES[(e.key || '').toLowerCase()] || e.code;
+
+window.addEventListener('keydown', e => {
+  const code = keyCode(e);
+  if (KEYMAP[code]) {
+    keys[KEYMAP[code]] = true;
+    e.preventDefault();
+    return;
+  }
+  if (e.repeat) return;
+  switch (code) {
+    case 'KeyF': toggleFlaps(); break;
+    case 'KeyA': toggleAutopilot(); break;
+    case 'KeyP':
+    case 'Escape': togglePause(); break;
+    case 'KeyG': startGoAround(); break;
+    case 'KeyV': toggleView(); break;
+    case 'KeyM': toggleMute(); break;
+    case 'KeyR': if (game.mode !== 'title') startGame(game.difficulty); break;
+    case 'Enter':
+    case 'Space':
+      if (!overlay.classList.contains('hidden')) {
+        e.preventDefault();
+        const first = card.querySelector('button[data-i]');
+        if (first) first.click();
+      }
+      break;
+  }
+});
+
+window.addEventListener('keyup', e => {
+  const code = keyCode(e);
+  if (KEYMAP[code]) keys[KEYMAP[code]] = false;
+});
+
+window.addEventListener('blur', () => {
+  for (const k in keys) keys[k] = false;
+});
+
+document.querySelectorAll('[data-hold]').forEach(btn => {
+  const k = btn.dataset.hold;
+  btn.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    keys[k] = true;
+    btn.classList.add('pressed');
+  });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => btn.addEventListener(ev, () => {
+    keys[k] = false;
+    btn.classList.remove('pressed');
+  }));
+});
+btnFlaps.addEventListener('pointerdown', e => { e.preventDefault(); toggleFlaps(); });
+btnAP.addEventListener('pointerdown', e => { e.preventDefault(); toggleAutopilot(); });
+btnGA.addEventListener('pointerdown', e => { e.preventDefault(); startGoAround(); });
+btnView.addEventListener('pointerdown', e => { e.preventDefault(); toggleView(); });
+
+// ===== Main loop =====
+let last = performance.now();
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  if (game.mode === 'playing' || game.mode === 'over') update(dt);
+  if (game.mode === 'over' && !game.overlayShown && game.time >= game.overlayAt) showEnd();
+  updateEngineSound();
+  render();
+}
+
+// cockpit.js loads after this file, so start only once every script is ready
+window.addEventListener('DOMContentLoaded', () => {
+  applyStaticTexts();
+  newGame('title');
+  showTitle();
+  requestAnimationFrame(frame);
+});
+
+</script>
+<script>
+'use strict';
+
+// Pilot's-eye view: a simple perspective projection drawn on the 2D canvas.
+// World axes: x = forward along the route, alt = up, z = sideways (decorative only, the plane never turns).
+
+let viewMode = 'side';
+const COCKPIT_FOV = 55;
+const NEAR = 2;
+// PAPI light angles relative to the glide path, from the outer light to the one next to the runway
+const PAPI_OFFSETS = [-1.2, -0.4, 0.4, 1.2];
+const PAPI_CALLS = ['sayPapiLow', 'sayPapiSlightLow', 'sayPapiOn', 'sayPapiSlightHigh', 'sayPapiHigh'];
+const ALTITUDE_CALLOUTS = [100, 50, 30, 20, 10];
+const FRAME_COLORS = { prop: '#2b2d42', airliner: '#3d4451', concorde: '#343a40', jet: '#15171f' };
+
+const hash01 = i => (((i + 1) * 2654435761) >>> 0) / 4294967296;
+const treeSide = trees.map((tr, i) => (hash01(i) < 0.5 ? -1 : 1) * (70 + hash01(i + 7777) * 1400));
+const cloudSide = clouds.map((c, i) => (hash01(i + 333) - 0.5) * 6000);
+
+function toggleView() {
+  viewMode = viewMode === 'cockpit' ? 'side' : 'cockpit';
+  btnView.dataset.i18n = viewMode === 'cockpit' ? 'btnSideView' : 'btnPilotView';
+  btnView.textContent = t(btnView.dataset.i18n);
+  btnView.classList.toggle('active', viewMode === 'cockpit');
+}
+
+// Number of white PAPI lights (0-4) seen from the plane, or null when not approaching this runway
+function papiWhites(rw) {
+  const d = aimPoint(rw) - plane.x;
+  if (d < 30 || d > 10000) return null;
+  const angle = Math.atan2(plane.alt - (rw.elev || 0), d) / DEG;
+  const glide = rw.glide || GLIDE_ANGLE;
+  return PAPI_OFFSETS.filter(o => angle > glide + o).length;
+}
+
+function updateCockpitCallouts(rw) {
+  const p = plane;
+  if (viewMode !== 'cockpit' || p.onGround || game.goAround) return;
+  if (rw === RUNWAYS.destination && game.destBlocked) return;
+  const toRw = rw.start - p.x;
+  const key = `${rw.label}-${game.goArounds}`;
+  if (toRw > 0 && toRw < 6000 && !game.said.has(`insight-${key}`)) {
+    game.said.add(`insight-${key}`);
+    say(t('sayRunwayInSight'));
+  }
+
+  // Speak the PAPI colours once they have been stable for a moment
+  const whites = toRw < CFG.approachDistance ? papiWhites(rw) : null;
+  if (whites !== null) {
+    if (whites !== game.papiSeen) {
+      game.papiSeen = whites;
+      game.papiSince = game.time;
+    } else if (whites !== game.papiSaid && game.time - game.papiSince > 0.8) {
+      game.papiSaid = whites;
+      say(t(PAPI_CALLS[whites]), 'papi', 2.5, whites === 0 || whites === 4);
+    }
+  }
+
+  const height = p.alt - (rw.elev || 0);
+  if (height > 150) game.calloutAlt = Infinity;
+  else if (toRw < 2500 && p.vy < 0) {
+    const h = ALTITUDE_CALLOUTS.find(v => height <= v && v < game.calloutAlt);
+    if (h) {
+      game.calloutAlt = h;
+      say(String(h), null, 0, true);
+    }
+  }
+}
+
+// ===== Projection =====
+function cockpitLayout() {
+  const dashTop = Math.round(H * 0.66);
+  const r = Math.min(clamp((H - dashTop - 70) / 2.4, 20, 52), W / 13);
+  return { dashTop, r, gy: dashTop + 14 + r };
+}
+
+function cockpitCamera(lay) {
+  const pitch = plane.pitch * DEG, heading = plane.heading * DEG;
+  return {
+    x: plane.x,
+    z: plane.z,
+    eye: plane.alt + 2 + 3 * AC.drawScale,
+    cos: Math.cos(pitch),
+    sin: Math.sin(pitch),
+    hcos: Math.cos(heading),
+    hsin: Math.sin(heading),
+    heading,
+    cx: W / 2,
+    cy: lay.dashTop * 0.55,
+    f: W / 2 / Math.tan((COCKPIT_FOV / 2) * DEG),
+  };
+}
+
+// World point in camera space: l = to the right, up, fwd = depth (roll is applied by rotating the canvas)
+function toCamera(cam, x, alt, z) {
+  const dx = x - cam.x, dz = z - cam.z, h = alt - cam.eye;
+  const d = dx * cam.hcos + dz * cam.hsin;
+  return { l: -dx * cam.hsin + dz * cam.hcos, up: -d * cam.sin + h * cam.cos, fwd: d * cam.cos + h * cam.sin };
+}
+
+const toScreen = (cam, c) => ({ x: cam.cx + (cam.f * c.l) / c.fwd, y: cam.cy - (cam.f * c.up) / c.fwd, s: cam.f / c.fwd });
+
+// Screen position and pixels-per-meter of a world point, or null if it is behind the pilot
+function project(cam, x, alt, z) {
+  const c = toCamera(cam, x, alt, z);
+  return c.fwd < NEAR ? null : toScreen(cam, c);
+}
+
+const horizonY = cam => cam.cy + (cam.f * cam.sin) / cam.cos;
+
+// Cut a camera-space polygon where it passes behind the pilot
+function clipNear(poly) {
+  const out = [];
+  poly.forEach((a, i) => {
+    const b = poly[(i + 1) % poly.length];
+    if (a.fwd >= NEAR) out.push(a);
+    if ((a.fwd >= NEAR) !== (b.fwd >= NEAR)) {
+      const k = (NEAR - a.fwd) / (b.fwd - a.fwd);
+      out.push({ l: a.l + (b.l - a.l) * k, up: a.up + (b.up - a.up) * k, fwd: NEAR });
+    }
+  });
+  return out;
+}
+
+function drawPoly3D(cam, points, style) {
+  const poly = clipNear(points.map(([x, alt, z]) => toCamera(cam, x, alt, z)));
+  if (poly.length < 3) return;
+  ctx.fillStyle = style;
+  ctx.beginPath();
+  poly.forEach((c, i) => {
+    const s = toScreen(cam, c);
+    if (i) ctx.lineTo(s.x, s.y);
+    else ctx.moveTo(s.x, s.y);
+  });
+  ctx.closePath();
+  ctx.fill();
+}
+
+// Adds a world-space segment to the current path
+function line3D(cam, a, b) {
+  let ca = toCamera(cam, ...a), cb = toCamera(cam, ...b);
+  if (ca.fwd < NEAR && cb.fwd < NEAR) return;
+  if (ca.fwd < NEAR || cb.fwd < NEAR) {
+    const k = (NEAR - ca.fwd) / (cb.fwd - ca.fwd);
+    const cut = { l: ca.l + (cb.l - ca.l) * k, up: ca.up + (cb.up - ca.up) * k, fwd: NEAR };
+    if (ca.fwd < NEAR) ca = cut;
+    else cb = cut;
+  }
+  const sa = toScreen(cam, ca), sb = toScreen(cam, cb);
+  ctx.moveTo(sa.x, sa.y);
+  ctx.lineTo(sb.x, sb.y);
+}
+
+const groundQuad = (cam, x1, x2, z1, z2, alt, style) =>
+  drawPoly3D(cam, [[x1, alt, z1], [x1, alt, z2], [x2, alt, z2], [x2, alt, z1]], style);
+
+const box3D = (cam, x, z1, z2, a1, a2, color) =>
+  drawPoly3D(cam, [[x, a1, z1], [x, a1, z2], [x, a2, z2], [x, a2, z1]], color);
+
+function light(cam, x, alt, z, color, size = 1.2, minPx = 1.5) {
+  const pt = project(cam, x, alt, z);
+  if (!pt) return;
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.arc(pt.x, pt.y, Math.max(minPx, size * pt.s), 0, Math.PI * 2);
+  ctx.fill();
+}
+
+// ===== Outside view =====
+function drawCockpitScene() {
+  const cam = cockpitCamera(cockpitLayout());
+  ctx.save();
+  // Banking tilts the whole outside world around the centre of the windshield
+  ctx.translate(cam.cx, cam.cy);
+  ctx.rotate(-plane.roll * DEG);
+  ctx.translate(-cam.cx, -cam.cy);
+  drawSkyAndGround(cam);
+  if (cam.cos > 0.05) {
+    drawGroundDetail(cam);
+    activeRunways().forEach(rw => drawRunway3D(cam, rw));
+    drawBillboards(cam);
+  }
+  ctx.restore();
+  if (game.stormAlert && game.stormAlert.type === 'inside') {
+    ctx.fillStyle = 'rgba(40, 42, 60, 0.75)';
+    ctx.fillRect(-10, -10, W + 20, H + 20);
+  }
+  drawLightningFlash();
+  drawFogVisibility();
+}
+
+function drawSkyAndGround(cam) {
+  const k = clamp(plane.alt / 3000, 0, 1);
+  const skyTop = mix([90, 170, 235], [25, 70, 160], k);
+  const skyLow = mix([215, 240, 255], [150, 200, 245], k);
+  // Oversized fills so the corners stay covered when the view is tilted
+  const L = -W, T = -H, FW = W * 3, FH = H * 3;
+  if (Math.abs(cam.cos) < 0.02) {
+    ctx.fillStyle = cam.sin > 0 ? skyTop : '#5aa843';
+    ctx.fillRect(L, T, FW, FH);
+    return;
+  }
+  const hy = horizonY(cam);
+  const upright = cam.cos > 0;
+  const sky = ctx.createLinearGradient(0, upright ? hy - H : hy + H, 0, hy);
+  sky.addColorStop(0, skyTop);
+  sky.addColorStop(1, skyLow);
+  ctx.fillStyle = sky;
+  ctx.fillRect(L, T, FW, FH);
+
+  const ground = ctx.createLinearGradient(0, hy, 0, upright ? hy + H * 0.6 : hy - H * 0.6);
+  ground.addColorStop(0, '#9ad47a');
+  ground.addColorStop(1, '#3f8f2e');
+  ctx.fillStyle = ground;
+  if (upright) ctx.fillRect(L, hy, FW, T + FH - hy);
+  else ctx.fillRect(L, T, FW, hy - T);
+  if (!upright) return;
+
+  // Distant hills slide sideways when the plane turns
+  const shift = cam.f * cam.heading;
+  ctx.fillStyle = '#9db8d8';
+  ctx.beginPath();
+  ctx.moveTo(L, hy);
+  for (let x = L; x <= L + FW; x += 20) {
+    const u = x + shift;
+    ctx.lineTo(x, hy - 6 - 8 * (1 + Math.sin(u * 0.013 + 1.3)) - 5 * Math.sin(u * 0.031));
+  }
+  ctx.lineTo(L + FW, hy);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
+  ctx.fillRect(L, hy - 2, FW, 4);
+}
+
+function drawGroundDetail(cam) {
+  const wide = 8000;
+  // Stripes rushing towards the pilot give the feeling of speed
+  const stripe = 120;
+  for (let k = Math.floor((cam.x - 300) / stripe); k * stripe < cam.x + 4000; k++) {
+    if (k % 2) groundQuad(cam, k * stripe, (k + 1) * stripe, cam.z - wide, cam.z + wide, 0, 'rgba(0, 0, 0, 0.05)');
+  }
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  const z0 = Math.round(cam.z / 300) * 300;
+  for (let j = -6; j <= 6; j++) line3D(cam, [cam.x - 500, 0, z0 + j * 300], [cam.x + 6000, 0, z0 + j * 300]);
+  ctx.stroke();
+
+  const sea = RUNWAYS.sea;
+  if (!sea || sea.x2 < cam.x) return;
+  groundQuad(cam, sea.x1, sea.x2, cam.z - wide, cam.z + wide, 0, '#2a6f97');
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+  ctx.beginPath();
+  const end = Math.min(sea.x2, cam.x + 3000);
+  for (let k = Math.ceil(Math.max(sea.x1, cam.x) / 60); k * 60 < end; k++) {
+    const pt = project(cam, k * 60, 0, cam.z + (hash01(k) - 0.5) * 400);
+    if (!pt) continue;
+    const len = Math.max(2, pt.s * 6);
+    ctx.moveTo(pt.x - len, pt.y);
+    ctx.lineTo(pt.x + len, pt.y);
+  }
+  ctx.stroke();
+}
+
+function drawRunway3D(cam, rw) {
+  if (rw.end < cam.x - 50 || rw.start - cam.x > 15000) return;
+  const elev = rw.elev || 0;
+  const oz = rw.z || 0;
+  const half = runwayHalf(rw);
+  const quad = (x1, x2, z1, z2, style) => groundQuad(cam, x1, x2, oz + z1, oz + z2, elev, style);
+  const lamp = (x, alt, z, color, size, minPx) => light(cam, x, alt, oz + z, color, size, minPx);
+
+  if (rw.carrier) {
+    const stern = rw.start - 20, bow = rw.end + 25;
+    // Hull sides: the far one first so the near one covers it
+    const sides = cam.z < oz ? [half, -half] : [-half, half];
+    for (const s of sides) {
+      drawPoly3D(cam, [[stern, 0, oz + s], [bow, 0, oz + s], [bow, elev, oz + s], [stern, elev, oz + s]], '#4f596d');
+    }
+    box3D(cam, stern, oz - half, oz + half, 0, elev, '#5c677d');
+    quad(stern, bow, -half, half, '#3d4451');
+    for (let i = 0; i < 4; i++) {
+      const wx = rw.start + CFG.wireStart + (i * (CFG.wireEnd - CFG.wireStart)) / 3;
+      quad(wx, wx + 1, -half, half, '#ffd166');
+    }
+  } else {
+    quad(rw.start, rw.end, -half, half, '#4a4c54');
+    quad(rw.start, rw.end, -half, -half + 0.8, '#fff');
+    quad(rw.start, rw.end, half - 0.8, half, '#fff');
+    for (let i = 0; i < 4; i++) {
+      const z = half - 3 - i * 4.5;
+      quad(rw.start + 6, rw.start + 36, z - 2.5, z, '#fff');
+      quad(rw.start + 6, rw.start + 36, -z, -z + 2.5, '#fff');
+    }
+  }
+  for (let m = rw.start + 40; m < rw.end - 30; m += 50) quad(m, m + 25, -0.6, 0.6, '#fff');
+
+  if (!rw.carrier) {
+    for (let m = rw.start; m <= rw.end; m += 60) {
+      lamp(m, 0.3, -half - 1, '#fff7d6', 0.4, 1);
+      lamp(m, 0.3, half + 1, '#fff7d6', 0.4, 1);
+    }
+    for (let z = -half; z <= half; z += 5) {
+      lamp(rw.start, 0.3, z, '#3ddc84', 0.5, 1);
+      lamp(rw.end, 0.3, z, '#ff4d4d', 0.5, 1);
+    }
+    for (let m = 30; m <= 600; m += 30) lamp(rw.start - m, 0.5, 0, '#fff7d6', 0.5, 1.2);
+    for (let z = -25; z <= 25; z += 5) lamp(rw.start - 300, 0.5, z, '#fff7d6', 0.5, 1.2);
+  }
+  drawPapi(cam, rw, half);
+
+  if (rw.carrier) box3D(cam, rw.start + 200, oz + half - 8, oz + half, elev, elev + 28, '#7d8597');
+}
+
+function drawPapi(cam, rw, half) {
+  const whites = papiWhites(rw);
+  if (whites === null) return;
+  const gap = rw.carrier ? 2 : 12;
+  const spacing = rw.carrier ? 2 : 9;
+  ctx.save();
+  ctx.shadowBlur = 10;
+  for (let i = 0; i < 4; i++) {
+    const color = i < whites ? '#ffffff' : '#ff3b3b';
+    ctx.shadowColor = color;
+    light(cam, aimPoint(rw), (rw.elev || 0) + 0.5, (rw.z || 0) - (half + gap + (3 - i) * spacing), color, 1.6, 3.2);
+  }
+  ctx.restore();
+}
+
+// Upright objects, drawn from the farthest to the nearest
+function drawBillboards(cam) {
+  const items = [];
+  trees.forEach((tr, i) => {
+    const d = tr.x - cam.x;
+    if (d > 10 && d < 2500 && !isSea(tr.x)) items.push({ d, draw: () => drawTree3D(cam, tr, treeSide[i]) });
+  });
+  clouds.forEach((c, i) => {
+    const d = c.x - cam.x;
+    if (d > 30 && d < 9000) items.push({ d, draw: () => drawCloud3D(cam, c, cloudSide[i]) });
+  });
+  for (const s of game.storms) {
+    const x = Math.max(s.x1, cam.x + 40);
+    if (s.x2 > cam.x && x - cam.x < 15000) items.push({ d: x - cam.x, draw: () => drawStorm3D(cam, s, x) });
+  }
+  const insideFog = fogAt(plane.x, plane.alt + 3);
+  for (const f of game.fogs) {
+    const x = Math.max(f.x1, cam.x + 30);
+    if (f.x2 > cam.x && f !== insideFog) items.push({ d: x - cam.x, draw: () => drawFogWall(cam, f, x) });
+  }
+  for (const rw of activeRunways()) {
+    if (rw.carrier) continue;
+    const tx = rw.start + 420, hx = rw.start + 650, oz = rw.z || 0;
+    if (tx > cam.x - 500) items.push({ d: tx - cam.x, draw: () => drawTower3D(cam, tx, oz) });
+    if (hx > cam.x - 500) items.push({ d: hx - cam.x, draw: () => drawHangar3D(cam, hx, oz) });
+  }
+  items.sort((a, b) => b.d - a.d).forEach(item => item.draw());
+}
+
+function drawTree3D(cam, tr, z) {
+  const base = project(cam, tr.x, 0, z);
+  if (!base || base.x < -50 || base.x > W + 50) return;
+  const hpx = tr.h * base.s;
+  if (hpx < 0.8) return;
+  ctx.fillStyle = '#6b4226';
+  ctx.fillRect(base.x - Math.max(0.5, 0.15 * hpx), base.y - hpx * 0.45, Math.max(1, 0.3 * hpx), hpx * 0.45);
+  ctx.fillStyle = tr.shade > 0.5 ? '#2d8a3e' : '#3aa04a';
+  ctx.beginPath();
+  ctx.arc(base.x, base.y - hpx * 0.65, hpx * 0.35, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawCloud3D(cam, c, z) {
+  const pt = project(cam, c.x, c.alt, z);
+  if (!pt) return;
+  const r = c.size * 2.5 * pt.s;
+  if (r < 1 || pt.x < -r * 3 || pt.x > W + r * 3 || pt.y < -r * 2 || pt.y > H + r * 2) return;
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+  ctx.beginPath();
+  addCircle(pt.x - r, pt.y, r * 0.8);
+  addCircle(pt.x, pt.y - r * 0.35, r);
+  addCircle(pt.x + r, pt.y, r * 0.75);
+  addCircle(pt.x, pt.y + r * 0.1, r * 0.85);
+  ctx.fill();
+}
+
+// Storms are fronts across the whole route in the game rules, so they are drawn as wide walls
+function drawStorm3D(cam, s, x) {
+  const w = 6000;
+  const h = s.top - s.bottom;
+  const top = s.top - h * 0.15;
+  ctx.strokeStyle = 'rgba(160, 180, 210, 0.5)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  for (let k = -20; k <= 20; k++) {
+    const z = Math.round(cam.z / 150) * 150 + k * 150;
+    line3D(cam, [x, s.bottom, z], [x, Math.max(0, s.bottom - h * 0.5), z - 20]);
+  }
+  ctx.stroke();
+
+  const ptTop = project(cam, x, top, cam.z), ptBottom = project(cam, x, s.bottom, cam.z);
+  let fill = '#3d405b';
+  if (ptTop && ptBottom) {
+    fill = ctx.createLinearGradient(0, ptTop.y, 0, ptBottom.y);
+    fill.addColorStop(0, '#8d8fa3');
+    fill.addColorStop(1, '#2b2d42');
+  }
+  drawPoly3D(cam, [[x, s.bottom, cam.z - w], [x, s.bottom, cam.z + w], [x, top, cam.z + w], [x, top, cam.z - w]], fill);
+  ctx.fillStyle = '#8d8fa3';
+  ctx.beginPath();
+  const z0 = Math.round(cam.z / 240) * 240;
+  for (let k = -25; k <= 25; k++) {
+    const pt = project(cam, x, top, z0 + k * 240);
+    if (!pt) continue;
+    const r = h * 0.17 * pt.s;
+    if (r > 0.5) addCircle(pt.x, pt.y, r);
+  }
+  ctx.fill();
+
+  if (s.bolt && game.time < s.boltUntil) {
+    const pt = project(cam, x, s.bottom + h * 0.65, cam.z + (hash01(Math.floor(s.boltUntil * 10)) - 0.5) * 800);
+    if (!pt) return;
+    const step = h * 0.1 * pt.s;
+    ctx.strokeStyle = '#fff7a8';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(pt.x, pt.y);
+    for (let k = 1; k <= 5; k++) ctx.lineTo(pt.x + (k % 2 ? -1 : 1) * step * 0.6, pt.y + k * step);
+    ctx.stroke();
+  }
+}
+
+function drawFogWall(cam, f, x) {
+  const w = 4000;
+  drawPoly3D(cam, [[x, f.bottom, cam.z - w], [x, f.bottom, cam.z + w], [x, f.top, cam.z + w], [x, f.top, cam.z - w]],
+    `rgba(236, 240, 244, ${f.density * 0.85})`);
+}
+
+function drawTower3D(cam, x, oz) {
+  box3D(cam, x, oz + 90, oz + 98, 0, 28, '#e9ecef');
+  box3D(cam, x, oz + 86, oz + 102, 28, 35, '#457b9d');
+  box3D(cam, x, oz + 85, oz + 103, 35, 37, '#e63946');
+}
+
+function drawHangar3D(cam, x, oz) {
+  box3D(cam, x, oz + 140, oz + 210, 0, 16, '#adb5bd');
+  box3D(cam, x, oz + 160, oz + 190, 0, 11, '#6c757d');
+}
+
+// ===== Cockpit frame and instruments =====
+function drawCockpitPanel() {
+  const lay = cockpitLayout();
+  drawCockpitFrame(lay);
+  drawInstruments(lay);
+
+  let bx = W * 0.1;
+  if (plane.autopilot) {
+    bx += badge(bx, lay.dashTop - 40, t('badgeApOn', kmh(plane.autopilot.speed), Math.round(plane.autopilot.alt)), '#2a9d8f', '#fff') + 8;
+  }
+  if (game.goAround) badge(bx, lay.dashTop - 40, t('badgeGoAround', game.goAround.targetAlt), '#e76f51', '#fff');
+
+  drawProgress(30);
+  drawHint(drawLateral(86) ? 156 : 100);
+  drawWarning();
+}
+
+function drawCockpitFrame(lay) {
+  const d = lay.dashTop;
+  ctx.fillStyle = FRAME_COLORS[AC.kind] || '#2b2d42';
+  ctx.beginPath();
+  ctx.rect(0, 0, W, H);
+  if (AC.kind === 'jet') {
+    ctx.moveTo(W * 0.03, d);
+    ctx.lineTo(W * 0.03, H * 0.3);
+    ctx.quadraticCurveTo(W / 2, -H * 0.22, W * 0.97, H * 0.3);
+    ctx.lineTo(W * 0.97, d);
+  } else {
+    ctx.moveTo(W * 0.06, d);
+    ctx.lineTo(W * 0.07, H * 0.12);
+    ctx.quadraticCurveTo(W / 2, H * 0.03, W * 0.93, H * 0.12);
+    ctx.lineTo(W * 0.94, d);
+  }
+  ctx.closePath();
+  ctx.fill('evenodd');
+
+  const bulge = d - H * 0.05;
+  ctx.fillStyle = '#363b50';
+  ctx.beginPath();
+  ctx.moveTo(0, H);
+  ctx.lineTo(0, d + 6);
+  ctx.quadraticCurveTo(W / 2, bulge, W, d + 6);
+  ctx.lineTo(W, H);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#1d2030';
+  ctx.beginPath();
+  ctx.moveTo(0, d + 6);
+  ctx.quadraticCurveTo(W / 2, bulge, W, d + 6);
+  ctx.lineTo(W, d + 18);
+  ctx.quadraticCurveTo(W / 2, bulge + 12, 0, d + 18);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function gaugeFace(x, y, r, label) {
+  const g = ctx.createRadialGradient(x, y - r * 0.2, r * 0.1, x, y, r);
+  g.addColorStop(0, '#3a3f52');
+  g.addColorStop(1, '#15171f');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#9aa0b5';
+  ctx.lineWidth = Math.max(2, r * 0.06);
+  ctx.stroke();
+  if (label) text(label, x, y - r * 0.38, Math.max(8, r * 0.19), '#a8c5ff', 'center');
+}
+
+// angle 0 = straight up, clockwise
+function needle(x, y, len, angle, color, width) {
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.lineTo(x + Math.sin(angle) * len, y - Math.cos(angle) * len);
+  ctx.stroke();
+  ctx.lineCap = 'butt';
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.arc(x, y, width * 1.2, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function arcZone(x, y, r, a1, a2, color) {
+  ctx.strokeStyle = color;
+  ctx.lineWidth = r * 0.1;
+  ctx.beginPath();
+  ctx.arc(x, y, r * 0.82, a1 - Math.PI / 2, a2 - Math.PI / 2);
+  ctx.stroke();
+}
+
+function drawInstruments(lay) {
+  const p = plane;
+  const { r, gy } = lay;
+  const step = r * 2.5;
+  const xs = [0, 1, 2, 3].map(i => W / 2 + (i - 2) * step);
+  const valueSize = Math.max(9, r * 0.24);
+
+  // Airspeed with coloured stall zones
+  const stall = currentStallSpeed();
+  const warn = stall + AC.warnMargin;
+  const speedAngle = v => (-135 + 270 * clamp(v / AC.hudMaxSpeed, 0, 1)) * DEG;
+  gaugeFace(xs[0], gy, r, t('hudSpeed'));
+  arcZone(xs[0], gy, r, speedAngle(0), speedAngle(stall), '#ff4d4d');
+  arcZone(xs[0], gy, r, speedAngle(stall), speedAngle(warn), '#ffb347');
+  arcZone(xs[0], gy, r, speedAngle(warn), speedAngle(AC.hudMaxSpeed), '#3fbf6a');
+  needle(xs[0], gy, r * 0.7, speedAngle(p.v), '#ffd166', Math.max(2, r * 0.07));
+  const speedColor = !p.onGround && p.v < warn ? (p.v < stall ? '#ff4d4d' : '#ffb347') : '#7cfc9a';
+  text(t('speed', kmh(p.v)), xs[0], gy + r * 0.6, valueSize, speedColor, 'center');
+
+  drawAttitude(xs[1], gy, r);
+
+  gaugeFace(xs[2], gy, r, t('hudAlt'));
+  for (let i = 0; i < 10; i++) {
+    const a = (i / 10) * Math.PI * 2;
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(xs[2] + Math.sin(a) * r * 0.78, gy - Math.cos(a) * r * 0.78);
+    ctx.lineTo(xs[2] + Math.sin(a) * r * 0.9, gy - Math.cos(a) * r * 0.9);
+    ctx.stroke();
+  }
+  needle(xs[2], gy, r * 0.45, (p.alt / 10000) * Math.PI * 2, '#adb5bd', Math.max(2, r * 0.08));
+  needle(xs[2], gy, r * 0.72, ((p.alt % 1000) / 1000) * Math.PI * 2, '#fff', Math.max(2, r * 0.06));
+  text(t('alt', Math.round(p.alt)), xs[2], gy + r * 0.6, valueSize, '#fff', 'center');
+
+  if (game.veryHard) {
+    gaugeFace(xs[3], gy, r, t('hudFuel'));
+    const start = -135 * DEG, sweep = 270 * DEG;
+    arcZone(xs[3], gy, r, start, start + sweep, '#4a4f63');
+    const color = p.fuel < 0.1 ? '#ff4d4d' : p.fuel < 0.25 ? '#ffb347' : '#7cfc9a';
+    if (p.fuel > 0) arcZone(xs[3], gy, r, start, start + sweep * p.fuel, color);
+    text(`${Math.round(p.fuel * 100)}%`, xs[3], gy + r * 0.2, valueSize * 1.2, '#fff', 'center');
+  } else {
+    gaugeFace(xs[3], gy, r, t('hudClimb'));
+    needle(xs[3], gy, r * 0.72, (-90 + clamp(p.vy / 20, -1, 1) * 150) * DEG, '#fff', Math.max(2, r * 0.06));
+    text(t('vsValue', `${p.vy > 0 ? '+' : ''}${p.vy.toFixed(1)}`), xs[3], gy + r * 0.6, valueSize, '#fff', 'center');
+  }
+
+  const leverH = r * 2;
+  drawLever(xs[3] + r * 2.1, gy, leverH, p.throttle, t('hudPower'), '#111');
+  drawLever(xs[3] + r * 3.1, gy, leverH, p.flaps ? 0 : 1, t('hudFlaps'), '#ffb703');
+}
+
+function drawAttitude(x, y, r) {
+  const pitch = plane.pitch * DEG;
+  const upright = Math.cos(pitch) >= 0;
+  const hy = y + clamp(Math.tan(pitch), -1.6, 1.6) * r * 0.6;
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.clip();
+  ctx.translate(x, y);
+  ctx.rotate(-plane.roll * DEG);
+  ctx.translate(-x, -y);
+  ctx.fillStyle = upright ? '#3a86d4' : '#a0673a';
+  ctx.fillRect(x - 2 * r, y - 3 * r, r * 4, hy - (y - 3 * r));
+  ctx.fillStyle = upright ? '#a0673a' : '#3a86d4';
+  ctx.fillRect(x - 2 * r, hy, r * 4, y + 3 * r - hy);
+  ctx.strokeStyle = '#fff';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(x - 2 * r, hy);
+  ctx.lineTo(x + 2 * r, hy);
+  for (const k of [-2, -1, 1, 2]) {
+    const ly = hy + k * r * 0.2;
+    ctx.moveTo(x - r * 0.25, ly);
+    ctx.lineTo(x + r * 0.25, ly);
+  }
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+  ctx.restore();
+  ctx.strokeStyle = '#9aa0b5';
+  ctx.lineWidth = Math.max(2, r * 0.06);
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.strokeStyle = '#ffd60a';
+  ctx.lineWidth = Math.max(2, r * 0.07);
+  ctx.beginPath();
+  ctx.moveTo(x - r * 0.6, y);
+  ctx.lineTo(x - r * 0.2, y);
+  ctx.lineTo(x, y + r * 0.18);
+  ctx.lineTo(x + r * 0.2, y);
+  ctx.lineTo(x + r * 0.6, y);
+  ctx.stroke();
+}
+
+function drawLever(x, y, h, value, label, knobColor) {
+  const w = Math.max(18, h * 0.32);
+  panel(x - w / 2, y - h / 2, w, h, '#1d2030');
+  ctx.fillStyle = '#4a4f63';
+  ctx.fillRect(x - 2, y - h / 2 + 8, 4, h - 16);
+  ctx.fillStyle = knobColor;
+  ctx.beginPath();
+  ctx.arc(x, y + h / 2 - 8 - value * (h - 16), w * 0.34, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#adb5bd';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  text(label, x, y + h / 2 + Math.max(10, h * 0.13), Math.max(8, h * 0.11), '#a8c5ff', 'center');
+}
+
+</script>
+</body>
+</html>
