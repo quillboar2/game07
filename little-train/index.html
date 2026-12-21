@@ -465,7 +465,7 @@ function setLanguage(code) {
     keyDrive: '→ go, ← brake',
     keySwitch: '↑ / ↓ choose the way',
     keyWhistle: 'H or Space: horn',
-    keyOther: 'G: shop (at home), P: pause, M: sound, F: driver\'s view',
+    keyOther: 'G: shop (at home), P: pause, M: sound, V: driver\'s view',
 
     pauseTitle: 'Pause',
     resume: 'Continue',
@@ -759,7 +759,7 @@ function setLanguage(code) {
     keyDrive: '→ вперёд, ← тормоз',
     keySwitch: '↑ / ↓ выбрать путь',
     keyWhistle: 'H или Пробел: гудок',
-    keyOther: 'G: магазин (дома), P: пауза, M: звук, F: вид из кабины',
+    keyOther: 'G: магазин (дома), P: пауза, M: звук, V: вид из кабины',
 
     pauseTitle: 'Пауза',
     resume: 'Продолжить',
@@ -1047,7 +1047,7 @@ function setLanguage(code) {
     keyDrive: '→ avancer, ← freiner',
     keySwitch: '↑ / ↓ choisir la voie',
     keyWhistle: 'H ou Espace : klaxon',
-    keyOther: 'G : boutique (à la maison), P : pause, M : son, F : vue du conducteur',
+    keyOther: 'G : boutique (à la maison), P : pause, M : son, V : vue du conducteur',
 
     pauseTitle: 'Pause',
     resume: 'Continuer',
@@ -6967,9 +6967,13 @@ function setupCabCam() {
   const here = cabPath(cabCam.x), ahead = cabPath(cabCam.x + 500);
   cabCam.lat = here.lat;
   cabCam.h = here.h + CAB.camH;
-  cabCam.yaw = ((ahead.lat - here.lat) / 500) * 0.6;
-  // Looking up a little on the uphill challenge
-  cabCam.pitch = ((ahead.h - here.h) / 500) * 0.6 - view.tilt * 0.04;
+  // Turning and tilting follow the track smoothly, so pressing UP / DOWN before a fork does not jerk the view
+  const yaw = ((ahead.lat - here.lat) / 500) * 0.6;
+  const pitch = ((ahead.h - here.h) / 500) * 0.6 - view.tilt * 0.04;
+  const now = performance.now(), k = cabCam.t ? 1 - Math.exp(-Math.min(now - cabCam.t, 60) / 180) : 1;
+  cabCam.t = now;
+  cabCam.yaw = lerp(cabCam.yaw, yaw, k);
+  cabCam.pitch = lerp(cabCam.pitch, pitch, k);
   cabCam.cx = W / 2;
   cabCam.hy = cabCam.top + (cabCam.bottom - cabCam.top) * 0.42;
   cabCam.F = ((cabCam.bottom - cabCam.hy) * CAB.near) / CAB.camH;
@@ -7003,8 +7007,10 @@ function cabSamples(xa, xb) {
   return out;
 }
 
-// A surface between two edges along the line; each edge gives [lat, h] for a world x
-function cabSurface(xa, xb, fa, fb, fill, stroke = null) {
+// A surface between two edges along the line; each edge gives [lat, h] for a world x.
+// fa is the left edge and fb the right one (seen from above): with cull, a surface seen from
+// below (e.g. a hilltop higher than the eye) is skipped, the hill's slope hides it.
+function cabSurface(xa, xb, fa, fb, fill, stroke = null, cull = false) {
   xa = Math.max(xa, cabNear());
   if (xb <= xa) return;
   const A = [], B = [];
@@ -7016,7 +7022,16 @@ function cabSurface(xa, xb, fa, fb, fill, stroke = null) {
       B.push(q);
     }
   }
-  cabPoly([...A, ...B.reverse()], fill, stroke, 1);
+  const pts = [...A, ...B.reverse()];
+  if (cull) {
+    let area = 0;
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i], q = pts[(i + 1) % pts.length];
+      area += p.x * q.y - q.x * p.y;
+    }
+    if (area <= 0) return;
+  }
+  cabPoly(pts, fill, stroke, 1);
 }
 
 // A quad standing across the line at x (faces the camera)
@@ -7048,12 +7063,14 @@ function cabBill(wx, lat, h, k, fn) {
 // ----- Track -----
 function cabTrack(xa, xb, side, o = {}) {
   const P = x => cabPath(x, side);
+  // A track on a hilltop higher than the eye is hidden behind the hill
+  if (P(xa).h > cabCam.h - 4 && P(xb).h > cabCam.h - 4) return;
   const off = (d, dh = 0) => x => {
     const p = P(x);
     return [p.lat + d, p.h + dh];
   };
-  cabSurface(xa, xb, off(-CAB.ballast), off(CAB.ballast), o.ballast || '#b9a17d');
-  if (o.band) cabSurface(xa, xb, off(-CAB.rail), off(CAB.rail), o.band);
+  cabSurface(xa, xb, off(-CAB.ballast), off(CAB.ballast), o.ballast || '#b9a17d', null, true);
+  if (o.band) cabSurface(xa, xb, off(-CAB.rail), off(CAB.rail), o.band, null, true);
   // Sleepers, only where they are big enough to see
   const zMax = Math.min(xb, cabCam.x + 2600);
   ctx.fillStyle = '#6b4226';
@@ -7069,7 +7086,7 @@ function cabTrack(xa, xb, side, o = {}) {
     ctx.lineTo(d.x, d.y);
     ctx.fill();
   }
-  for (const sg of [-1, 1]) cabSurface(xa, xb, off(sg * CAB.rail - 3, 3), off(sg * CAB.rail + 3, 3), o.rail || '#8d99ae');
+  for (const sg of [-1, 1]) cabSurface(xa, xb, off(sg * CAB.rail - 3, 3), off(sg * CAB.rail + 3, 3), o.rail || '#8d99ae', null, true);
 }
 
 // Track pieces as depth-sorted items. A river span is drawn with the bridge (it can lift).
@@ -7111,11 +7128,11 @@ function cabJunctionTerrain(items, j, xa, xb) {
       draw: () => {
         const up = x => cabPath(x, 'up'), dn = x => cabPath(x, 'down');
         const w = CAB.ballast + 12;
-        cabSurface(from, e, x => [dn(x).lat - w - 1.8 * -dn(x).h, 0], x => [dn(x).lat - w, dn(x).h], B.ground[0]);
-        cabSurface(from, e, x => [dn(x).lat - w, dn(x).h], x => [dn(x).lat + 700, dn(x).h], B.ground[1]);
-        cabSurface(from, e, x => [dn(x).lat + 700, dn(x).h], x => [dn(x).lat + 700 + 1.8 * -dn(x).h, 0], B.edge);
-        cabSurface(from, e, x => [up(x).lat - 700, up(x).h], x => [up(x).lat + w, up(x).h], B.ground[0]);
-        cabSurface(from, e, x => [up(x).lat + w, up(x).h], x => [up(x).lat + w + 1.8 * up(x).h, 0], B.edge);
+        cabSurface(from, e, x => [dn(x).lat - w - 1.8 * -dn(x).h, 0], x => [dn(x).lat - w, dn(x).h], B.ground[0], null, true);
+        cabSurface(from, e, x => [dn(x).lat - w, dn(x).h], x => [dn(x).lat + 700, dn(x).h], B.ground[1], null, true);
+        cabSurface(from, e, x => [dn(x).lat + 700, dn(x).h], x => [dn(x).lat + 700 + 1.8 * -dn(x).h, 0], B.edge, null, true);
+        cabSurface(from, e, x => [up(x).lat - 700, up(x).h], x => [up(x).lat + w, up(x).h], B.ground[0], null, true);
+        cabSurface(from, e, x => [up(x).lat + w, up(x).h], x => [up(x).lat + w + 1.8 * up(x).h, 0], B.edge, null, true);
       },
     });
     a = e;
@@ -7349,7 +7366,7 @@ const cabPlatformSide = st => (st.branch && st.branch.side === 'up' ? -1 : 1);
 
 // Platform beside the track, with a stripe of the station's colour along the edge.
 // In this view it goes on past the station, so the house and the passengers stand in front of the engine.
-function cabPlatform(xa, xb, side, dir, top, stripe, flat = null) {
+function cabPlatform(xa, xb, side, dir, top, stripe, flat = null, cap = true) {
   const P = x => flat || cabPath(x, side);
   const inner = 70, outer = 250;
   const e = (d, dh) => x => {
@@ -7357,10 +7374,28 @@ function cabPlatform(xa, xb, side, dir, top, stripe, flat = null) {
     return [p.lat + dir * d, p.h + dh];
   };
   const p0 = P(xa);
-  if (xa > cabNear()) cabFront(xa, p0.lat + dir * inner, p0.lat + dir * outer, p0.h, p0.h + 26, '#aeb4bd');
-  cabSurface(xa, xb, e(inner, 0), e(inner, 26), '#c3c8cf', OUTLINE);
-  cabSurface(xa, xb, e(inner, 26), e(outer, 26), top, OUTLINE);
-  cabSurface(xa, xb, e(inner + 4, 26.5), e(inner + 18, 26.5), stripe);
+  // Seen from the other branch, a platform on a hilltop higher than the eye is hidden behind the hill
+  if (p0.h + 26 > cabCam.h && Math.abs(cabCam.lat - p0.lat) > 200) return;
+  if (cap && xa > cabNear()) cabFront(xa, p0.lat + dir * inner, p0.lat + dir * outer, p0.h, p0.h + 26, '#aeb4bd');
+  // Edges go left to right (seen from above), so faces turned away from the eye are skipped
+  const lr = (a, b) => (dir > 0 ? [a, b] : [b, a]);
+  cabSurface(xa, xb, ...lr(e(inner, 0), e(inner, 26)), '#b4bac3', null, true);
+  cabSurface(xa, xb, ...lr(e(inner, 26), e(outer, 26)), top, null, true);
+  cabSurface(xa, xb, ...lr(e(inner + 4, 26.5), e(inner + 18, 26.5)), stripe, null, true);
+  // Outline along the long edges only, so the pieces join without seams
+  cabSurface(xa, xb, ...lr(e(inner - 1, 26), e(inner + 1, 26)), OUTLINE, null, true);
+  cabSurface(xa, xb, ...lr(e(outer - 1.5, 26), e(outer + 1.5, 26)), OUTLINE, null, true);
+}
+
+// A platform as depth-sorted pieces, so the hill and the track around it are drawn in the right order.
+// The pieces follow the same cuts as the track and the ground of the block (starting at x0).
+function cabPlatformItems(items, xa, xb, x0, ...args) {
+  for (let a = Math.max(x0, cabNear()); a < xb;) {
+    const e = a + clamp((a - cabCam.x) * 0.3, 160, 900);
+    const from = Math.max(a, xa), to = Math.min(e, xb);
+    if (to > from) items.push({ z: e - cabCam.x - 0.5, draw: () => cabPlatform(from, to, ...args, from === xa) });
+    a = e;
+  }
 }
 
 // Where a station's people and house stand: past the platform, and when the train stops there,
@@ -7382,7 +7417,7 @@ function cabStationItems(items, st) {
   const stripe = color === 'home' ? HOME_COLOR.fill : COLORS[color].fill;
   const a = st.home ? st.px1 : cabAnchor(st, st.px1);
   const end = Math.max(st.px1 + 300, a + 330);
-  items.push({ z: end - cabCam.x + 2, draw: () => cabPlatform(st.px0, end, side, dir, '#e9ecef', stripe, flat) });
+  cabPlatformItems(items, st.px0, end, j ? j.x0 : blockAt(st.px0).x0, side, dir, '#e9ecef', stripe, flat);
   const at = (x, d, k, fn) => {
     const p = P(x);
     items.push(cabBill(x, p.lat + dir * d, p.h, k, fn));
@@ -7620,7 +7655,7 @@ function cabCritterItems(items, b) {
 
 function cabDockItems(items, b) {
   const d = b.dock, a = cabAnchor(d, d.px1), end = Math.max(d.px1 + 260, a + 300);
-  items.push({ z: end - cabCam.x + 2, draw: () => cabPlatform(d.px0, end, null, 1, '#c08552', '#8d5a3b') });
+  cabPlatformItems(items, d.px0, end, b.x0, null, 1, '#c08552', '#8d5a3b', null);
   const place = d.kind === 'source' ? CARGO[d.item].source : CARGO[d.item].target;
   items.push(cabBill(a + 520, 480, 0, 1.6, g => PLACE_ART[place](g)));
   for (let i = 0; i < d.crates; i++) {
@@ -7962,8 +7997,8 @@ function renderCab() {
     cabSceneryItems(items, b, cabNear(), x1);
     if (b.type === 'junction') {
       cabJunctionTerrain(items, b, cabNear(), x1);
-      const x = b.x0 + b.ramp * 0.8;
-      items.push(cabBill(x, 0, 0, 2.2, g => cabJunctionSign(g, b)));
+      // The sign stands on the left just before the fork, like a real railway sign
+      items.push(cabBill(b.x0 - 260, -170, 0, 1.4, g => cabJunctionSign(g, b)));
     } else if (b.type === 'tunnel') {
       items.push(cabBill(b.bore0, 0, 0, 1, g => cabPortal(g, b)));
     } else if (b.type === 'crossing') {
@@ -10029,11 +10064,10 @@ window.addEventListener('keydown', e => {
     case 'ArrowDown': case 'KeyS': setSwitch('down'); e.preventDefault(); break;
     case 'Space': case 'KeyH': horn(); e.preventDefault(); break;
     case 'KeyC': buyCoal(); break;
-    case 'KeyV': buyWagon(); break;
+    case 'KeyV': toggleCabView(); break;
     case 'KeyG': if (atHome()) openShop(); break;
     case 'KeyP': case 'Escape': togglePause(); break;
     case 'KeyM': toggleMute(); break;
-    case 'KeyF': toggleCabView(); break;
   }
 });
 
