@@ -108,6 +108,12 @@
     cursor: pointer;
   }
   .lang.active { background: #ffd166; border-color: #1d3557; }
+  .night-toggle {
+    display: inline-flex; align-items: center; gap: 8px; margin: 4px 0 12px;
+    font: bold 16px "Trebuchet MS", Arial, sans-serif; color: #fff;
+    background: #1d2b53; border-radius: 12px; padding: 8px 16px; cursor: pointer;
+  }
+  .night-toggle input { width: 20px; height: 20px; cursor: pointer; }
 
   @media (max-width: 760px) {
     .btn { font-size: 14px; padding: 10px 8px; min-width: 70px; }
@@ -319,6 +325,8 @@ const STRINGS = {
     tipLanding: 'To land: slow down, lower the flaps, point the nose a little down and touch the runway gently.',
     tipHard: '<b>Hard flight:</b> no autopilot, and fog may close the airport. Then go around or fly to the alternate airport.',
     tipVeryHard: '<b>Very hard flight:</b> a long trip with limited fuel. Fly high to save fuel! Storms can be anywhere, even over the airport.',
+    nightFlight: 'Night flight',
+    nightFlash: 'Night flight: the runway is dark. Follow its edge lights and the PAPI lights!',
     modeNormal: 'Normal flight',
     modeHard: 'Hard flight',
     modeVeryHard: 'Very hard flight',
@@ -543,6 +551,8 @@ const STRINGS = {
     tipLanding: 'Для посадки: снизьте скорость, выпустите закрылки, слегка опустите нос и мягко коснитесь полосы.',
     tipHard: '<b>Сложный полёт:</b> без автопилота, а аэропорт может закрыть туман. Тогда уходите на второй круг или летите на запасной аэродром.',
     tipVeryHard: '<b>Очень сложный полёт:</b> долгий путь и ограниченное топливо. Летите высоко, чтобы экономить топливо! Грозы могут быть где угодно, даже над аэропортом.',
+    nightFlight: 'Ночной полёт',
+    nightFlash: 'Ночной полёт: полосу почти не видно. Следите за огнями по краям полосы и за огнями PAPI!',
     modeNormal: 'Обычный полёт',
     modeHard: 'Сложный полёт',
     modeVeryHard: 'Очень сложный полёт',
@@ -765,6 +775,8 @@ const STRINGS = {
     tipLanding: 'Pour atterrir : ralentis, sors les volets, baisse un peu le nez et touche la piste en douceur.',
     tipHard: '<b>Vol difficile :</b> pas de pilote automatique, et le brouillard peut fermer l\'aéroport. Remets alors les gaz ou va à l\'aéroport de dégagement.',
     tipVeryHard: '<b>Vol très difficile :</b> un long voyage avec peu de carburant. Vole haut pour l\'économiser ! Les orages peuvent être partout, même sur l\'aéroport.',
+    nightFlight: 'Vol de nuit',
+    nightFlash: 'Vol de nuit : la piste est sombre. Suis ses feux de bord et les feux PAPI !',
     modeNormal: 'Vol normal',
     modeHard: 'Vol difficile',
     modeVeryHard: 'Vol très difficile',
@@ -1028,6 +1040,7 @@ const AIRCRAFT = {
 };
 let AC = AIRCRAFT.light;
 let selectedAircraft = 'light';
+let selectedNight = false;
 
 const RUNWAY_LAYOUTS = {
   short: {
@@ -1238,7 +1251,7 @@ function newGame(mode, difficulty = 'normal', aircraft = selectedAircraft) {
   };
   particles = [];
   game = {
-    mode, difficulty, hard, veryHard, time: 0, warning: null, alarmTimer: 0, flash: null,
+    mode, difficulty, hard, veryHard, night: selectedNight, time: 0, warning: null, alarmTimer: 0, flash: null,
     hidePlane: false, overlayAt: 0, overlayShown: false, result: null,
     stormAlert: null, stormTime: 0, minimums: false,
     goAround: null, goArounds: 0, fadeUntil: 0, touchdownSink: 0, landedAt: null, hooked: false,
@@ -1940,6 +1953,15 @@ function roundRect(x, y, w, h, r) {
 function drawSky() {
   const t = clamp(cam.alt / 3000, 0, 1);
   const g = ctx.createLinearGradient(0, 0, 0, H);
+  if (game.night) {
+    g.addColorStop(0, mix([10, 16, 48], [3, 5, 22], t));
+    g.addColorStop(1, mix([40, 52, 100], [16, 24, 64], t));
+    ctx.fillStyle = g;
+    ctx.fillRect(-10, -10, W + 20, H + 20);
+    ctx.fillStyle = '#fff';
+    for (const s of STARS) ctx.fillRect(s.u * W, s.v * H * 0.7, s.r * 1.6, s.r * 1.6);
+    return;
+  }
   g.addColorStop(0, mix([110, 190, 245], [25, 70, 160], t));
   g.addColorStop(1, mix([215, 240, 255], [130, 185, 240], t));
   ctx.fillStyle = g;
@@ -2049,7 +2071,7 @@ function drawCarrier(rw) {
   ctx.fillStyle = '#3d4451';
   ctx.fillRect(x1, deckY, x2 + 25 - x1, 5);
   ctx.fillStyle = '#fff';
-  for (let m = rw.start + 10; m < rw.end - 10; m += 25) ctx.fillRect(sx(m), deckY + 2, 10, 1.5);
+  if (!game.night) for (let m = rw.start + 10; m < rw.end - 10; m += 25) ctx.fillRect(sx(m), deckY + 2, 10, 1.5);
   ctx.fillStyle = '#ffd166';
   for (let i = 0; i < 4; i++) {
     const wx = sx(rw.start + CFG.wireStart + (i * (CFG.wireEnd - CFG.wireStart)) / 3);
@@ -2146,9 +2168,11 @@ function drawAirport(rw) {
   ctx.textBaseline = 'middle';
   ctx.fillText(label, tx, gy - 92);
 
-  // Runway strip
-  ctx.fillStyle = '#44464d';
+  // Runway strip: at night the arrival runway is unmarked, only its lights show
+  const dark = isDarkRunway(rw);
+  ctx.fillStyle = dark ? '#26272c' : '#44464d';
   ctx.fillRect(x1, gy, x2 - x1, 10);
+  if (game.night) return;
   ctx.fillStyle = '#fff';
   for (let m = rw.start + 40; m < rw.end - 60; m += 60) {
     const px = sx(m);
@@ -2166,7 +2190,7 @@ function drawApproachGuide(rw) {
 
   // Approach lights before the runway
   const gy = sy(0);
-  for (let m = rw.start - 60; m >= rw.start - 600 && !rw.carrier; m -= 60) {
+  for (let m = rw.start - 60; m >= rw.start - 600 && !rw.carrier && !game.night; m -= 60) {
     const px = sx(m);
     if (px < -10 || px > W + 10) continue;
     ctx.fillStyle = '#666';
@@ -2278,8 +2302,129 @@ function drawFogVisibility() {
   if (game.hidePlane) return;
   const f = fogAt(plane.x, plane.alt + 3);
   if (!f) return;
-  ctx.fillStyle = `rgba(236, 240, 244, ${f.density * 0.75})`;
+  ctx.fillStyle = game.night ? `rgba(62, 68, 86, ${f.density * 0.8})` : `rgba(236, 240, 244, ${f.density * 0.75})`;
   ctx.fillRect(-10, -10, W + 20, H + 20);
+}
+
+// ===== Night flight =====
+const STARS = Array.from({ length: 110 }, () => ({
+  u: Math.random(), v: Math.random(), r: 0.5 + Math.random() * 0.9,
+  az: (Math.random() * 2 - 1) * Math.PI, el: 0.04 + Math.random() * 0.9,
+}));
+// Plane light positions in drawing units: nose, top of the tail fin, wing, top of the fuselage
+const PLANE_LIGHTS = {
+  prop: { nose: 38, tail: [-42, -24], wing: [-2, 2], top: -9 },
+  airliner: { nose: 52, tail: [-50, -32], wing: [0, 5], top: -12 },
+  a320: { nose: 49, tail: [-48, -30], wing: [0, 4], top: -10 },
+  concorde: { nose: 56, tail: [-46, -24], wing: [-10, 3], top: -4 },
+  jet: { nose: 48, tail: [-44, -20], wing: [-5, 2], top: -5 },
+};
+const isDarkRunway = rw => game.night && rw !== RUNWAYS.departure;
+const landingLightOn = () => !plane.engineOut && (plane.flaps || plane.alt < 400);
+// Runway lights fade out when the airport is covered by fog
+function runwayLightAlpha(rw) {
+  const f = fogAt(aimPoint(rw), (rw.elev || 0) + 5);
+  return f ? 1 - f.density * 0.85 : 1;
+}
+
+function drawNightOverlay() {
+  ctx.fillStyle = 'rgba(4, 8, 30, 0.72)';
+  ctx.fillRect(-W, -H, W * 3, H * 3);
+}
+
+function glowDot(x, y, r, color, blur = 8) {
+  ctx.shadowColor = color;
+  ctx.shadowBlur = blur;
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawMoon(x, y) {
+  const glow = ctx.createRadialGradient(x, y, 8, x, y, 70);
+  glow.addColorStop(0, 'rgba(220, 230, 255, 0.35)');
+  glow.addColorStop(1, 'rgba(220, 230, 255, 0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(x - 70, y - 70, 140, 140);
+  ctx.fillStyle = '#eef1ff';
+  ctx.beginPath();
+  ctx.arc(x, y, 24, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(160, 170, 200, 0.45)';
+  ctx.beginPath();
+  ctx.arc(x - 8, y - 5, 5, 0, Math.PI * 2);
+  ctx.arc(x + 7, y + 7, 3.5, 0, Math.PI * 2);
+  ctx.arc(x + 6, y - 9, 2.5, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+// Side view: only lights shine through the darkness
+function drawNightLights() {
+  ctx.save();
+  drawMoon(W - 300, 150);
+  for (const rw of activeRunways()) {
+    const gy = sy(rw.elev || 0);
+    const x1 = sx(rw.start), x2 = sx(rw.end);
+    if (x2 < -100 || x1 > W + 100 || gy > H + 40 || gy < -40) continue;
+    ctx.globalAlpha = runwayLightAlpha(rw);
+    const step = rw.carrier ? 25 : 60;
+    for (let m = rw.start; m <= rw.end; m += step) {
+      const px = sx(m);
+      if (px > -10 && px < W + 10) glowDot(px, gy - 1, 1.6, '#fff4c2', 6);
+    }
+    glowDot(x1, gy - 2, 2.6, '#3ddc84', 10);
+    glowDot(x2, gy - 2, 2.6, '#ff4d4d', 10);
+
+    const whites = papiWhites(rw);
+    if (whites !== null) {
+      const px = sx(aimPoint(rw)) - 15;
+      for (let i = 0; i < 4; i++) glowDot(px + i * 10, gy - 6, 2.8, i < whites ? '#ffffff' : '#ff3b3b', 12);
+    }
+
+    if (rw === RUNWAYS.departure) {
+      // Lit control tower windows and approach lights at the home airport
+      const tx = sx(rw.start + 420);
+      ctx.shadowColor = '#ffd27a';
+      ctx.shadowBlur = 12;
+      ctx.fillStyle = '#ffd27a';
+      ctx.fillRect(tx - 11, gy - 69, 22, 9);
+      glowDot(tx, gy - 79, 2, Math.floor(game.time * 1.5) % 2 ? '#ff4d4d' : '#5a1010', 10);
+    }
+  }
+  ctx.restore();
+}
+
+function drawPlaneLights() {
+  if (game.hidePlane) return;
+  const p = plane;
+  const s = AC.drawScale;
+  const L = PLANE_LIGHTS[AC.kind];
+  ctx.save();
+  ctx.translate(sx(p.x), sy(p.alt) - 17 * s);
+  ctx.rotate(-p.pitch * DEG);
+  if (landingLightOn()) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const nx = L.nose * s, len = 280;
+    const beam = ctx.createLinearGradient(nx, 0, nx + len, 0);
+    beam.addColorStop(0, 'rgba(255, 246, 210, 0.45)');
+    beam.addColorStop(1, 'rgba(255, 246, 210, 0)');
+    ctx.fillStyle = beam;
+    ctx.beginPath();
+    ctx.moveTo(nx, 1);
+    ctx.lineTo(nx + len, len * 0.05 - 30);
+    ctx.lineTo(nx + len, len * 0.15 + 30);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+    glowDot(nx, 1, 2.5, '#fffbe6', 14);
+  }
+  glowDot(L.wing[0] * s, L.wing[1] * s, 2.2, '#ff3b3b', 10);
+  glowDot(L.tail[0] * s, L.tail[1] * s, 1.8, '#ffffff', 10);
+  if (Math.floor(game.time * 1.2) % 2 === 0) glowDot(0, L.top * s, 2.2, '#ff2020', 14);
+  if (game.time % 1.5 < 0.08) glowDot(L.wing[0] * s, L.wing[1] * s, 4, '#ffffff', 20);
+  ctx.restore();
 }
 
 function drawPlane() {
@@ -3000,9 +3145,18 @@ function render() {
     drawApproachGuide(targetRunway(plane.x));
     drawStorms();
     drawFogs();
-    drawLightningFlash();
-    drawFogVisibility();
-    drawPlane();
+    if (game.night) {
+      drawPlane();
+      drawNightOverlay();
+      drawNightLights();
+      drawPlaneLights();
+      drawFogVisibility();
+      drawLightningFlash();
+    } else {
+      drawLightningFlash();
+      drawFogVisibility();
+      drawPlane();
+    }
     drawParticles();
   }
   ctx.restore();
@@ -3065,12 +3219,17 @@ function showTitle() {
     <p class="tip">${t('tipPapi')}</p>
     <p class="tip">${t('tipTurn')}</p>
     <p class="tip">${t('tipHard')}</p>
-    <p class="tip">${t('tipVeryHard')}</p>`,
+    <p class="tip">${t('tipVeryHard')}</p>
+    <label class="night-toggle"><input type="checkbox" id="nightToggle"${selectedNight ? ' checked' : ''}> &#9790; ${t('nightFlight')}</label>`,
   [
     { label: t('modeNormal'), onClick: () => startGame('normal') },
     { label: t('modeHard'), onClick: () => startGame('hard'), secondary: true },
     { label: t('modeVeryHard'), onClick: () => startGame('veryhard'), danger: true },
   ]);
+  card.querySelector('#nightToggle').addEventListener('change', e => {
+    selectedNight = e.target.checked;
+    newGame('title');
+  });
   card.querySelectorAll('button[data-lang]').forEach(el => {
     el.addEventListener('click', () => {
       setLanguage(el.dataset.lang);
@@ -3126,7 +3285,9 @@ function startGame(difficulty) {
   for (const k in keys) keys[k] = false;
   hideOverlay();
   initAudio();
-  say(t({ normal: 'sayStartNormal', hard: 'sayStartHard', veryhard: 'sayStartVeryHard' }[difficulty]));
+  const start = t({ normal: 'sayStartNormal', hard: 'sayStartHard', veryhard: 'sayStartVeryHard' }[difficulty]);
+  say(game.night ? `${start} ${t('nightFlash')}` : start);
+  if (game.night) flash(t('nightFlash'), 5);
 }
 
 function togglePause() {
@@ -3238,7 +3399,7 @@ const NEAR = 2;
 const PAPI_OFFSETS = [-1.2, -0.4, 0.4, 1.2];
 const PAPI_CALLS = ['sayPapiLow', 'sayPapiSlightLow', 'sayPapiOn', 'sayPapiSlightHigh', 'sayPapiHigh'];
 const ALTITUDE_CALLOUTS = [100, 50, 30, 20, 10];
-const FRAME_COLORS = { prop: '#2b2d42', airliner: '#3d4451', concorde: '#343a40', jet: '#15171f' };
+const FRAME_COLORS = { prop: '#2b2d42', airliner: '#3d4451', a320: '#3d4451', concorde: '#343a40', jet: '#15171f' };
 
 const hash01 = i => (((i + 1) * 2654435761) >>> 0) / 4294967296;
 const treeSide = trees.map((tr, i) => (hash01(i) < 0.5 ? -1 : 1) * (70 + hash01(i + 7777) * 1400));
@@ -3407,6 +3568,7 @@ function drawCockpitScene() {
     activeRunways().forEach(rw => drawRunway3D(cam, rw));
     drawBillboards(cam);
   }
+  if (game.night) drawCockpitNight(cam);
   ctx.restore();
   if (game.stormAlert && game.stormAlert.type === 'inside') {
     ctx.fillStyle = 'rgba(40, 42, 60, 0.75)';
@@ -3418,8 +3580,9 @@ function drawCockpitScene() {
 
 function drawSkyAndGround(cam) {
   const k = clamp(plane.alt / 3000, 0, 1);
-  const skyTop = mix([90, 170, 235], [25, 70, 160], k);
-  const skyLow = mix([215, 240, 255], [150, 200, 245], k);
+  const night = game.night;
+  const skyTop = night ? mix([10, 16, 48], [3, 5, 22], k) : mix([90, 170, 235], [25, 70, 160], k);
+  const skyLow = night ? mix([40, 52, 100], [16, 24, 64], k) : mix([215, 240, 255], [150, 200, 245], k);
   // Oversized fills so the corners stay covered when the view is tilted
   const L = -W, T = -H, FW = W * 3, FH = H * 3;
   if (Math.abs(cam.cos) < 0.02) {
@@ -3445,6 +3608,14 @@ function drawSkyAndGround(cam) {
 
   // Distant hills slide sideways when the plane turns
   const shift = cam.f * cam.heading;
+  if (night) {
+    ctx.fillStyle = '#fff';
+    for (const s of STARS) {
+      const da = wrapAngle((s.az - cam.heading) / DEG) * DEG;
+      if (Math.abs(da) > 1.2) continue;
+      ctx.fillRect(cam.cx + cam.f * da, hy - cam.f * s.el, s.r * 1.6, s.r * 1.6);
+    }
+  }
   ctx.fillStyle = '#9db8d8';
   ctx.beginPath();
   ctx.moveTo(L, hy);
@@ -3495,7 +3666,7 @@ function drawRunway3D(cam, rw) {
   const oz = rw.z || 0;
   const half = runwayHalf(rw);
   const quad = (x1, x2, z1, z2, style) => groundQuad(cam, x1, x2, oz + z1, oz + z2, elev, style);
-  const lamp = (x, alt, z, color, size, minPx) => light(cam, x, alt, oz + z, color, size, minPx);
+  const dark = isDarkRunway(rw);
 
   if (rw.carrier) {
     const stern = rw.start - 20, bow = rw.end + 25;
@@ -3510,6 +3681,8 @@ function drawRunway3D(cam, rw) {
       const wx = rw.start + CFG.wireStart + (i * (CFG.wireEnd - CFG.wireStart)) / 3;
       quad(wx, wx + 1, -half, half, '#ffd166');
     }
+  } else if (dark) {
+    quad(rw.start, rw.end, -half, half, '#3a3d42');
   } else {
     quad(rw.start, rw.end, -half, half, '#4a4c54');
     quad(rw.start, rw.end, -half, -half + 0.8, '#fff');
@@ -3520,23 +3693,85 @@ function drawRunway3D(cam, rw) {
       quad(rw.start + 6, rw.start + 36, -z, -z + 2.5, '#fff');
     }
   }
-  for (let m = rw.start + 40; m < rw.end - 30; m += 50) quad(m, m + 25, -0.6, 0.6, '#fff');
+  if (!dark) for (let m = rw.start + 40; m < rw.end - 30; m += 50) quad(m, m + 25, -0.6, 0.6, '#fff');
+  if (!game.night) drawRunwayLights3D(cam, rw);
+
+  if (rw.carrier) box3D(cam, rw.start + 200, oz + half - 8, oz + half, elev, elev + 28, '#7d8597');
+}
+
+function drawRunwayLights3D(cam, rw) {
+  if (rw.end < cam.x - 50 || rw.start - cam.x > 15000) return;
+  const elev = rw.elev || 0;
+  const oz = rw.z || 0;
+  const half = runwayHalf(rw);
+  const lamp = (x, alt, z, color, size, minPx) => light(cam, x, elev + alt, oz + z, color, size, minPx);
+  const night = game.night;
 
   if (!rw.carrier) {
     for (let m = rw.start; m <= rw.end; m += 60) {
-      lamp(m, 0.3, -half - 1, '#fff7d6', 0.4, 1);
-      lamp(m, 0.3, half + 1, '#fff7d6', 0.4, 1);
+      lamp(m, 0.3, -half - 1, '#fff7d6', 0.4, night ? 1.4 : 1);
+      lamp(m, 0.3, half + 1, '#fff7d6', 0.4, night ? 1.4 : 1);
     }
     for (let z = -half; z <= half; z += 5) {
-      lamp(rw.start, 0.3, z, '#3ddc84', 0.5, 1);
-      lamp(rw.end, 0.3, z, '#ff4d4d', 0.5, 1);
+      lamp(rw.start, 0.3, z, '#3ddc84', 0.5, night ? 1.6 : 1);
+      lamp(rw.end, 0.3, z, '#ff4d4d', 0.5, night ? 1.6 : 1);
     }
-    for (let m = 30; m <= 600; m += 30) lamp(rw.start - m, 0.5, 0, '#fff7d6', 0.5, 1.2);
-    for (let z = -25; z <= 25; z += 5) lamp(rw.start - 300, 0.5, z, '#fff7d6', 0.5, 1.2);
+    // At night only the home airport keeps its approach lights
+    if (!night || rw === RUNWAYS.departure) {
+      for (let m = 30; m <= 600; m += 30) lamp(rw.start - m, 0.5, 0, '#fff7d6', 0.5, 1.2);
+      for (let z = -25; z <= 25; z += 5) lamp(rw.start - 300, 0.5, z, '#fff7d6', 0.5, 1.2);
+    }
+  } else if (night) {
+    for (let m = rw.start; m <= rw.end; m += 25) {
+      lamp(m, 0.3, -half, '#fff7d6', 0.3, 1.3);
+      lamp(m, 0.3, half, '#fff7d6', 0.3, 1.3);
+    }
+    for (let z = -half; z <= half; z += 4) {
+      lamp(rw.start, 0.3, z, '#3ddc84', 0.4, 1.5);
+      lamp(rw.end, 0.3, z, '#ff4d4d', 0.4, 1.5);
+    }
   }
   drawPapi(cam, rw, half);
+}
 
-  if (rw.carrier) box3D(cam, rw.start + 200, oz + half - 8, oz + half, elev, elev + 28, '#7d8597');
+function drawCockpitNight(cam) {
+  drawNightOverlay();
+  const upright = cam.cos > 0.05;
+  if (upright) {
+    const hy = horizonY(cam);
+    const da = wrapAngle((0.35 - cam.heading) / DEG) * DEG;
+    if (Math.abs(da) < 1.3) drawMoon(cam.cx + cam.f * da, hy - cam.f * 0.17);
+  }
+  if (!upright) return;
+  ctx.save();
+  ctx.shadowColor = '#fff7d6';
+  ctx.shadowBlur = 6;
+  activeRunways().forEach(rw => {
+    ctx.globalAlpha = runwayLightAlpha(rw);
+    drawRunwayLights3D(cam, rw);
+  });
+  ctx.restore();
+
+  // Landing lights brighten the ground just ahead
+  const ground = runwayAt(plane.x)?.elev || 0;
+  const h = plane.alt - ground;
+  if (landingLightOn() && h < 150) {
+    const pt = project(cam, cam.x + 90 + h * 0.6, ground, cam.z);
+    if (pt) {
+      const r = clamp(12 * pt.s, 30, 240);
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = 0.4 * (1 - h / 150);
+      const g = ctx.createRadialGradient(pt.x, pt.y, 0, pt.x, pt.y, r);
+      g.addColorStop(0, 'rgba(255, 244, 200, 0.8)');
+      g.addColorStop(1, 'rgba(255, 244, 200, 0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.ellipse(pt.x, pt.y, r * 1.6, r * 0.6, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
 }
 
 function drawPapi(cam, rw, half) {
