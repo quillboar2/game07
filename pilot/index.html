@@ -299,11 +299,13 @@ const STRINGS = {
     language: 'Language',
     aircraft: 'Aircraft',
     acLight: 'Light plane',
+    acA320: 'Airbus A320',
     acA380: 'Airbus A380',
     acFighter: 'Fighter jet',
     acConcorde: 'Concorde',
     acDescConcorde: '<b>Concorde:</b> the famous supersonic airliner! Faster than the light plane and able to climb steeply, but no loops. It lands fast: when you lower the flaps, its famous nose drops so the pilots can see the runway.',
     acDescLight: '<b>Light plane:</b> slow, gentle and easy to fly. Perfect to learn!',
+    acDescA320: '<b>Airbus A320:</b> a medium-sized passenger jet. It accelerates and turns more slowly than the light plane, but is easier to handle than the giant A380.',
     acDescA380: '<b>Airbus A380:</b> a giant! It is heavy, so it speeds up slowly, reacts late to the controls and needs a long runway. Take off with flaps, and plan your landing early.',
     acDescFighter: '<b>Fighter jet:</b> very fast and light. It can climb straight up and even loop! You land on an aircraft carrier with a tiny deck: catch the wires with your hook. Too hard? Fly on to the normal airport.',
     kPower: 'More / less engine power',
@@ -521,11 +523,13 @@ const STRINGS = {
     language: 'Язык',
     aircraft: 'Самолёт',
     acLight: 'Лёгкий самолёт',
+    acA320: 'Airbus A320',
     acA380: 'Airbus A380',
     acFighter: 'Истребитель',
     acConcorde: 'Конкорд',
     acDescConcorde: '<b>Конкорд:</b> знаменитый сверхзвуковой лайнер! Быстрее лёгкого самолёта и умеет круто набирать высоту, но без петель. Садится на большой скорости: когда выпускаете закрылки, его знаменитый нос опускается, чтобы пилоты видели полосу.',
     acDescLight: '<b>Лёгкий самолёт:</b> медленный, послушный и простой. Идеален для обучения!',
+    acDescA320: '<b>Airbus A320:</b> пассажирский самолёт среднего размера. Он разгоняется и поворачивает медленнее лёгкого самолёта, но им проще управлять, чем гигантом A380.',
     acDescA380: '<b>Airbus A380:</b> настоящий гигант! Он тяжёлый: медленно разгоняется, с опозданием слушается рулей и нуждается в длинной полосе. Взлетайте с закрылками и готовьтесь к посадке заранее.',
     acDescFighter: '<b>Истребитель:</b> очень быстрый и лёгкий. Может лететь вертикально вверх и даже делать мёртвую петлю! Садится на авианосец с крошечной палубой: поймайте трос гаком. Слишком сложно? Летите дальше в обычный аэропорт.',
     kPower: 'Больше / меньше тяги',
@@ -741,11 +745,13 @@ const STRINGS = {
     language: 'Langue',
     aircraft: 'Avion',
     acLight: 'Avion léger',
+    acA320: 'Airbus A320',
     acA380: 'Airbus A380',
     acFighter: 'Avion de chasse',
     acConcorde: 'Concorde',
     acDescConcorde: '<b>Concorde :</b> le célèbre avion de ligne supersonique ! Plus rapide que l\'avion léger et capable de monter très fort, mais sans looping. Il atterrit vite : quand tu sors les volets, son célèbre nez s\'abaisse pour que les pilotes voient la piste.',
     acDescLight: '<b>Avion léger :</b> lent, doux et facile à piloter. Parfait pour apprendre !',
+    acDescA320: '<b>Airbus A320 :</b> un avion de ligne de taille moyenne. Il accélère et tourne plus lentement que l\'avion léger, mais il est plus facile à piloter que le géant A380.',
     acDescA380: '<b>Airbus A380 :</b> un géant ! Il est lourd : il accélère lentement, réagit en retard aux commandes et a besoin d\'une longue piste. Décolle avec les volets et prépare ton atterrissage tôt.',
     acDescFighter: '<b>Avion de chasse :</b> très rapide et léger. Il peut monter à la verticale et même faire un looping ! Tu te poses sur un porte-avions au pont minuscule : attrape les brins avec ta crosse. Trop difficile ? Continue jusqu\'à l\'aéroport normal.',
     kPower: 'Plus / moins de gaz',
@@ -944,6 +950,30 @@ const AIRCRAFT = {
     rollRate: 10,
     maxBank: 25,
     fuelEndurance: 135,
+  },
+  a320: {
+    name: 'acA320', desc: 'acDescA320', kind: 'a320', drawScale: 1.55, engineHz: [65, 65], hudMaxSpeed: 600 * KMH,
+    maxThrust: 3.1,
+    dragCoef: 0.00018,
+    flapsDragFactor: 1.7,
+    rollingResistance: 0.28,
+    brakeDecel: 3.2,
+    throttleRate: 0.35,
+    pitchRate: 8,
+    pitchMin: -16,
+    pitchMax: 22,
+    groundPitchMax: 11,
+    stallSpeedClean: 170 * KMH,
+    stallSpeedFlaps: 135 * KMH,
+    warnMargin: 28 * KMH,
+    rotateMargin: 25 * KMH,
+    stallGrace: 2.2,
+    maxTouchdownSink: 4,
+    maxLandingSpeed: 235 * KMH,
+    inertia: 0.8,
+    rollRate: 17,
+    maxBank: 28,
+    fuelEndurance: 120,
   },
   concorde: {
     name: 'acConcorde', desc: 'acDescConcorde', kind: 'concorde', drawScale: 1.5, engineHz: [90, 120], hudMaxSpeed: 800 * KMH,
@@ -2263,6 +2293,7 @@ function drawPlane() {
   ctx.lineWidth = 1.5 / s;
   ctx.strokeStyle = '#2b2d42';
   if (AC.kind === 'airliner') drawAirliner(p);
+  else if (AC.kind === 'a320') drawA320(p);
   else if (AC.kind === 'jet') drawFighter(p);
   else if (AC.kind === 'concorde') drawConcorde(p);
   else drawPropPlane(p);
@@ -2429,6 +2460,80 @@ function drawAirliner(p) {
   addCircle(-10, 14, 3.5);
   addCircle(-2, 14, 3.5);
   addCircle(34, 14, 3);
+  ctx.fill();
+}
+
+function drawA320(p) {
+  if (!p.engineOut && p.throttle > 0.75) {
+    const len = 5 + (p.throttle - 0.75) * 45;
+    ctx.fillStyle = 'rgba(255, 140, 0, 0.55)';
+    ctx.beginPath();
+    ctx.moveTo(-43, -2); ctx.lineTo(-43 - len, 0); ctx.lineTo(-43, 2);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  ctx.fillStyle = '#1d3557';
+  ctx.beginPath();
+  ctx.moveTo(-36, -6);
+  ctx.lineTo(-48, -30);
+  ctx.lineTo(-40, -30);
+  ctx.lineTo(-23, -6);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = '#f8f9fb';
+  ctx.beginPath();
+  ctx.moveTo(-48, -4);
+  ctx.quadraticCurveTo(-25, -10, 17, -10);
+  ctx.quadraticCurveTo(42, -9, 49, 0);
+  ctx.quadraticCurveTo(43, 8, 17, 8);
+  ctx.lineTo(-28, 7);
+  ctx.quadraticCurveTo(-44, 5, -48, -1);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = '#e63946';
+  ctx.fillRect(-39, 2, 79, 2.5);
+  ctx.fillStyle = '#4cc9f0';
+  for (let x = -36; x < 34; x += 6) ctx.fillRect(x, -5, 2.5, 2.5);
+  ctx.beginPath();
+  ctx.moveTo(37, -8);
+  ctx.quadraticCurveTo(44, -7, 47, -3);
+  ctx.lineTo(39, -3);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = '#c9ccd6';
+  ctx.fillRect(-50, -3, 16, 3);
+  ctx.beginPath();
+  ctx.moveTo(-29, 2);
+  ctx.lineTo(8, 2);
+  ctx.lineTo(29, 10);
+  ctx.lineTo(-26, 6);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  drawFlap(p, 8, 7, 12, '#c9ccd6');
+
+  ctx.fillStyle = '#adb5bd';
+  for (const ex of [-8, 14]) {
+    ctx.beginPath();
+    ctx.ellipse(ex, 9, 5.5, 2.8, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
+  ctx.beginPath();
+  ctx.moveTo(-9, 8); ctx.lineTo(-9, 14);
+  ctx.moveTo(32, 7); ctx.lineTo(32, 14);
+  ctx.stroke();
+  ctx.fillStyle = '#2b2d42';
+  ctx.beginPath();
+  addCircle(-12, 14, 3.2);
+  addCircle(-5, 14, 3.2);
+  addCircle(32, 14, 2.8);
   ctx.fill();
 }
 
