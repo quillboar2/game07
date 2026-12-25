@@ -351,8 +351,12 @@ const STRINGS = {
     btnPilotView: 'Pilot view',
     btnSideView: 'Side view',
     kView: 'Pilot view / side view',
-    tipPapi: 'In pilot view, watch the <b>PAPI</b> lights left of the runway: 2 white + 2 red = perfect descent.',
+    tipPapi: 'In pilot view, watch the <b>PAPI</b> lights left of the runway: 2 white + 2 red = perfect descent. On the <b>landing guide</b>, fly towards the bars: both green in the middle = on course.',
     hudClimb: 'CLIMB',
+    hudGuide: 'LANDING GUIDE',
+    guideOff: 'OFF',
+    guideClosed: 'CLOSED',
+    guideDist: km => `${km} km`,
     hudFlaps: 'FLAPS',
     vsValue: v => `${v} m/s`,
     sayRunwayInSight: 'Runway in sight, straight ahead.',
@@ -577,8 +581,12 @@ const STRINGS = {
     btnPilotView: 'Вид из кабины',
     btnSideView: 'Вид сбоку',
     kView: 'Вид из кабины / вид сбоку',
-    tipPapi: 'В виде из кабины следите за огнями <b>PAPI</b> слева от полосы: 2 белых + 2 красных = идеальное снижение.',
+    tipPapi: 'В виде из кабины следите за огнями <b>PAPI</b> слева от полосы: 2 белых + 2 красных = идеальное снижение. На приборе <b>«курс-глиссада»</b> летите в сторону планок: обе зелёные в центре = вы на верном пути.',
     hudClimb: 'ВАРИОМЕТР',
+    hudGuide: 'КУРС-ГЛИССАДА',
+    guideOff: 'ВЫКЛ',
+    guideClosed: 'ЗАКРЫТО',
+    guideDist: km => `${km} км`,
     hudFlaps: 'ЗАКРЫЛКИ',
     vsValue: v => `${v} м/с`,
     sayRunwayInSight: 'Полоса прямо по курсу.',
@@ -801,8 +809,12 @@ const STRINGS = {
     btnPilotView: 'Vue pilote',
     btnSideView: 'Vue de côté',
     kView: 'Vue pilote / vue de côté',
-    tipPapi: 'En vue pilote, regarde les lumières <b>PAPI</b> à gauche de la piste : 2 blanches + 2 rouges = descente parfaite.',
+    tipPapi: 'En vue pilote, regarde les lumières <b>PAPI</b> à gauche de la piste : 2 blanches + 2 rouges = descente parfaite. Sur le <b>guidage piste</b>, vole vers les barres : les deux vertes au centre = bonne trajectoire.',
     hudClimb: 'VARIO',
+    hudGuide: 'GUIDAGE PISTE',
+    guideOff: 'ARRÊT',
+    guideClosed: 'FERMÉ',
+    guideDist: km => `${km} km`,
     hudFlaps: 'VOLETS',
     vsValue: v => `${v} m/s`,
     sayRunwayInSight: 'Piste en vue, droit devant.',
@@ -3399,6 +3411,10 @@ const NEAR = 2;
 const PAPI_OFFSETS = [-1.2, -0.4, 0.4, 1.2];
 const PAPI_CALLS = ['sayPapiLow', 'sayPapiSlightLow', 'sayPapiOn', 'sayPapiSlightHigh', 'sayPapiHigh'];
 const ALTITUDE_CALLOUTS = [100, 50, 30, 20, 10];
+// Landing guidance gauge: reception range in meters, degrees off course for a full needle swing
+const GUIDE_RANGE = 10000;
+const GUIDE_SIDE_FULL = 4;
+const GUIDE_GLIDE_FULL = 2;
 const FRAME_COLORS = { prop: '#2b2d42', airliner: '#3d4451', a320: '#3d4451', concorde: '#343a40', jet: '#15171f' };
 
 const hash01 = i => (((i + 1) * 2654435761) >>> 0) / 4294967296;
@@ -3419,6 +3435,25 @@ function papiWhites(rw) {
   const angle = Math.atan2(plane.alt - (rw.elev || 0), d) / DEG;
   const glide = rw.glide || GLIDE_ANGLE;
   return PAPI_OFFSETS.filter(o => angle > glide + o).length;
+}
+
+// Needle deflections from -1 to 1 (right and up are positive), or null when there is no signal
+function landingGuidance() {
+  const p = plane;
+  const rw = targetRunway(p.x);
+  const toRw = rw.start - p.x;
+  if (p.onGround || game.goAround || toRw > GUIDE_RANGE || p.x > rw.end) return null;
+  const near = toRw < CFG.approachDistance;
+  if (near && rw === RUNWAYS.destination && game.destBlocked) return { closed: true };
+
+  const side = Math.atan2((rw.z || 0) - p.z, Math.max(600, rw.end - p.x)) / DEG;
+  const d = aimPoint(rw) - p.x;
+  let glide = null;
+  if (near && d >= 30) {
+    const angle = Math.atan2(p.alt - (rw.elev || 0), d) / DEG;
+    glide = clamp(((rw.glide || GLIDE_ANGLE) - angle) / GUIDE_GLIDE_FULL, -1, 1);
+  }
+  return { side: clamp(side / GUIDE_SIDE_FULL, -1, 1), glide, km: Math.max(0, toRw) / 1000 };
 }
 
 function updateCockpitCallouts(rw) {
@@ -3458,7 +3493,7 @@ function updateCockpitCallouts(rw) {
 // ===== Projection =====
 function cockpitLayout() {
   const dashTop = Math.round(H * 0.66);
-  const r = Math.min(clamp((H - dashTop - 70) / 2.4, 20, 52), W / 13);
+  const r = Math.min(clamp((H - dashTop - 70) / 2.4, 20, 52), W / 15.5);
   return { dashTop, r, gy: dashTop + 14 + r };
 }
 
@@ -4005,7 +4040,7 @@ function drawInstruments(lay) {
   const p = plane;
   const { r, gy } = lay;
   const step = r * 2.5;
-  const xs = [0, 1, 2, 3].map(i => W / 2 + (i - 2) * step);
+  const xs = [0, 1, 3, 4].map(i => W / 2 + (i - 2.5) * step);
   const valueSize = Math.max(9, r * 0.24);
 
   // Airspeed with coloured stall zones
@@ -4021,6 +4056,7 @@ function drawInstruments(lay) {
   text(t('speed', kmh(p.v)), xs[0], gy + r * 0.6, valueSize, speedColor, 'center');
 
   drawAttitude(xs[1], gy, r);
+  drawGuidance(xs[1] + step, gy, r);
 
   gaugeFace(xs[2], gy, r, t('hudAlt'));
   for (let i = 0; i < 10; i++) {
@@ -4096,6 +4132,42 @@ function drawAttitude(x, y, r) {
   ctx.lineTo(x + r * 0.2, y);
   ctx.lineTo(x + r * 0.6, y);
   ctx.stroke();
+}
+
+function drawGuidance(x, y, r) {
+  const g = landingGuidance();
+  const reach = r * 0.5;
+  gaugeFace(x, y, r);
+  text(t('hudGuide'), x, y + r + Math.max(10, r * 0.26), Math.max(8, r * 0.19), '#a8c5ff', 'center');
+
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+  for (const k of [-1, -0.5, 0.5, 1]) {
+    ctx.beginPath();
+    ctx.arc(x + k * reach, y, r * 0.045, 0, Math.PI * 2);
+    ctx.arc(x, y + k * reach, r * 0.045, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  const bar = (dx, dy, w, h, off) => {
+    ctx.fillStyle = Math.abs(off) < 0.2 ? '#7cfc9a' : '#ffb347';
+    ctx.fillRect(x + dx - w / 2, y + dy - h / 2, w, h);
+  };
+  const thick = Math.max(2.5, r * 0.08);
+  if (g && !g.closed) {
+    bar(g.side * reach, 0, thick, r * 1.15, g.side);
+    if (g.glide !== null) bar(0, -g.glide * reach, r * 1.15, thick, g.glide);
+  }
+
+  ctx.strokeStyle = '#fff';
+  ctx.lineWidth = Math.max(1.5, r * 0.04);
+  ctx.beginPath();
+  ctx.arc(x, y, r * 0.11, 0, Math.PI * 2);
+  ctx.stroke();
+
+  const size = Math.max(8, r * 0.21);
+  if (!g) text(t('guideOff'), x, y + r * 0.84, size, '#9aa0b5', 'center');
+  else if (g.closed) text(t('guideClosed'), x, y + r * 0.84, size, '#ff6b6b', 'center');
+  else text(t('guideDist', g.km.toFixed(1)), x, y + r * 0.84, size, '#fff', 'center');
 }
 
 function drawLever(x, y, h, value, label, knobColor) {
