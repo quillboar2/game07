@@ -115,9 +115,18 @@
   }
   .night-toggle input { width: 20px; height: 20px; cursor: pointer; }
 
-  @media (max-width: 760px) {
-    .btn { font-size: 14px; padding: 10px 8px; min-width: 70px; }
-    .group { flex-direction: column; }
+  @media (max-width: 1450px) {
+    .btn { font-size: 15px; padding: 10px; min-width: 48px; }
+    .group { flex-shrink: 0; }
+    .group:nth-child(2) { flex-shrink: 1; flex-wrap: wrap; justify-content: center; }
+  }
+  @media (max-width: 1000px) {
+    #controls { gap: 6px; padding: 0 6px; bottom: 8px; }
+    .group { gap: 6px; }
+    .btn { font-size: 13px; padding: 8px 6px; min-width: 42px; border-width: 2px; border-radius: 12px; }
+  }
+  @media (max-width: 760px) and (orientation: portrait) {
+    .group, .group:nth-child(2) { flex-direction: column; flex-wrap: nowrap; }
   }
 </style>
 </head>
@@ -131,6 +140,7 @@
   </div>
   <div class="group">
     <button class="btn" tabindex="-1" id="btnFlaps" data-i18n="btnFlaps"></button>
+    <button class="btn" tabindex="-1" id="btnGear" data-i18n="btnGear"></button>
     <button class="btn" tabindex="-1" id="btnAP" data-i18n="btnAP"></button>
     <button class="btn" tabindex="-1" id="btnGA" data-i18n="btnGA"></button>
     <button class="btn" tabindex="-1" id="btnView" data-i18n="btnPilotView"></button>
@@ -161,7 +171,7 @@ const STRINGS = {
     rwDest: 'AIRPORT',
     rwAlt: 'ALTERNATE',
     rwCarrier: 'CARRIER',
-    sayCarrierApproach: 'Aircraft carrier ahead. Lower the flaps and aim for the wires.',
+    sayCarrierApproach: 'Aircraft carrier ahead. Lower the flaps and the landing gear, and aim for the wires.',
     sayHooked: 'Trapped! The hook caught the wire.',
     sayBolter: 'Bolter! Full power and take off again!',
     bolterFlash: 'Bolter! You missed the wires: full power and lift the nose before the end of the deck!',
@@ -177,6 +187,23 @@ const STRINGS = {
     flapsUpFlash: 'Flaps UP',
     sayFlapsDown: 'Flaps down',
     sayFlapsUp: 'Flaps up',
+    gearDownFlash: 'Landing gear DOWN: ready to land, but it slows you down',
+    gearUpFlash: 'Landing gear UP: now you can fly faster',
+    gearAirOnly: 'The wheels must stay down on the ground!',
+    sayGearDown: 'Gear down',
+    sayGearUp: 'Gear up',
+    sayRaiseGear: 'Raise the landing gear.',
+    sayGearWarning: 'Landing gear is not down! Lower the gear!',
+    wGear: 'GEAR NOT DOWN!',
+    hGearUp: 'Raise the landing gear (L): the wheels slow the plane down.',
+    hGearDown: 'Lower the landing gear (L) before landing!',
+    failNoGear: 'The wheels were not fully down! Press L early, before landing.',
+    badgeGearDown: 'GEAR DOWN',
+    badgeGearUp: 'GEAR UP',
+    badgeGearMoving: 'GEAR MOVING...',
+    btnGear: 'Gear',
+    hudGear: 'GEAR',
+    kGear: 'Landing gear (wheels) up / down',
     apAirOnly: 'The autopilot only works in the air',
     apUnavailable: 'No autopilot in hard modes: you are the pilot!',
     apOnFlash: (s, a) => `Autopilot ON: keeping ${s} km/h at ${a} m`,
@@ -205,8 +232,8 @@ const STRINGS = {
     sayLiftoff: 'Takeoff! Climbing.',
     sayRotate: 'Rotate! Lift the nose!',
     sayFogApproach: 'Attention! The airport is closed by fog. Go around or fly to the alternate airport.',
-    sayAltApproach: 'Alternate airport ahead. Descend and lower the flaps.',
-    sayApproach: 'Airport ahead. Descend and lower the flaps.',
+    sayAltApproach: 'Alternate airport ahead. Descend, lower the flaps and the landing gear.',
+    sayApproach: 'Airport ahead. Descend, lower the flaps and the landing gear.',
     sayMinimums: 'Runway not in sight! Go around!',
     sayGround: 'Ground is close! Raise the nose!',
     sayTouchdown: 'Touchdown! Braking.',
@@ -328,7 +355,7 @@ const STRINGS = {
     kPauseMute: 'Pause / sound on-off',
     tipSpeed: 'Watch your speed! If the <b>LOW SPEED</b> alarm rings, push the nose down and add power.',
     tipStorm: 'Storm ahead? Fly above or below the cloud.',
-    tipLanding: 'To land: slow down, lower the flaps, point the nose a little down and touch the runway gently.',
+    tipLanding: 'To land: slow down, lower the flaps and the landing gear, point the nose a little down and touch the runway gently.',
     tipHard: '<b>Hard flight:</b> no autopilot, and fog may close the airport. Then go around or fly to the alternate airport.',
     tipVeryHard: '<b>Very hard flight:</b> a long trip with limited fuel. Fly high to save fuel! Storms can be anywhere, even over the airport.',
     nightFlight: 'Night flight',
@@ -397,7 +424,7 @@ const STRINGS = {
     rwDest: 'АЭРОПОРТ',
     rwAlt: 'ЗАПАСНОЙ',
     rwCarrier: 'АВИАНОСЕЦ',
-    sayCarrierApproach: 'Авианосец впереди. Выпускайте закрылки и цельтесь в тросы.',
+    sayCarrierApproach: 'Авианосец впереди. Выпускайте закрылки и шасси и цельтесь в тросы.',
     sayHooked: 'Зацеп! Гак поймал трос.',
     sayBolter: 'Промах! Полная тяга, взлетайте снова!',
     bolterFlash: 'Промах! Тросы пропущены: полная тяга и поднимите нос до конца палубы!',
@@ -413,6 +440,23 @@ const STRINGS = {
     flapsUpFlash: 'Закрылки УБРАНЫ',
     sayFlapsDown: 'Закрылки выпущены',
     sayFlapsUp: 'Закрылки убраны',
+    gearDownFlash: 'Шасси ВЫПУЩЕНО: можно садиться, но оно тормозит самолёт',
+    gearUpFlash: 'Шасси УБРАНО: теперь можно лететь быстрее',
+    gearAirOnly: 'На земле шасси убирать нельзя!',
+    sayGearDown: 'Шасси выпущено',
+    sayGearUp: 'Шасси убрано',
+    sayRaiseGear: 'Уберите шасси.',
+    sayGearWarning: 'Шасси не выпущено! Выпустите шасси!',
+    wGear: 'ШАССИ НЕ ВЫПУЩЕНО!',
+    hGearUp: 'Уберите шасси (L): колёса тормозят самолёт.',
+    hGearDown: 'Выпустите шасси (L) перед посадкой!',
+    failNoGear: 'Шасси не было полностью выпущено! Нажимайте L заранее, до посадки.',
+    badgeGearDown: 'ШАССИ ВЫПУЩЕНО',
+    badgeGearUp: 'ШАССИ УБРАНО',
+    badgeGearMoving: 'ШАССИ ДВИЖЕТСЯ...',
+    btnGear: 'Шасси',
+    hudGear: 'ШАССИ',
+    kGear: 'Шасси (колёса): убрать / выпустить',
     apAirOnly: 'Автопилот работает только в воздухе',
     apUnavailable: 'В сложных режимах автопилота нет: пилот — вы!',
     apOnFlash: (s, a) => `Автопилот ВКЛ: держим ${s} км/ч на высоте ${a} м`,
@@ -441,8 +485,8 @@ const STRINGS = {
     sayLiftoff: 'Взлёт! Набираем высоту.',
     sayRotate: 'Скорость отрыва! Поднимайте нос!',
     sayFogApproach: 'Внимание! Аэропорт закрыт туманом. Уходите на второй круг или летите на запасной аэродром.',
-    sayAltApproach: 'Запасной аэродром впереди. Снижайтесь и выпускайте закрылки.',
-    sayApproach: 'Аэропорт впереди. Снижайтесь и выпускайте закрылки.',
+    sayAltApproach: 'Запасной аэродром впереди. Снижайтесь, выпускайте закрылки и шасси.',
+    sayApproach: 'Аэропорт впереди. Снижайтесь, выпускайте закрылки и шасси.',
     sayMinimums: 'Полосу не видно! Уходите на второй круг!',
     sayGround: 'Земля близко! Поднимите нос!',
     sayTouchdown: 'Касание! Тормозим.',
@@ -564,7 +608,7 @@ const STRINGS = {
     kPauseMute: 'Пауза / звук вкл-выкл',
     tipSpeed: 'Следите за скоростью! Если звучит сигнал <b>НИЗКАЯ СКОРОСТЬ</b>, опустите нос и добавьте тягу.',
     tipStorm: 'Гроза впереди? Облетите её выше или ниже облака.',
-    tipLanding: 'Для посадки: снизьте скорость, выпустите закрылки, слегка опустите нос и мягко коснитесь полосы.',
+    tipLanding: 'Для посадки: снизьте скорость, выпустите закрылки и шасси, слегка опустите нос и мягко коснитесь полосы.',
     tipHard: '<b>Сложный полёт:</b> без автопилота, а аэропорт может закрыть туман. Тогда уходите на второй круг или летите на запасной аэродром.',
     tipVeryHard: '<b>Очень сложный полёт:</b> долгий путь и ограниченное топливо. Летите высоко, чтобы экономить топливо! Грозы могут быть где угодно, даже над аэропортом.',
     nightFlight: 'Ночной полёт',
@@ -631,7 +675,7 @@ const STRINGS = {
     rwDest: 'AÉROPORT',
     rwAlt: 'DÉGAGEMENT',
     rwCarrier: 'PORTE-AVIONS',
-    sayCarrierApproach: 'Porte-avions droit devant. Sors les volets et vise les brins d\'arrêt.',
+    sayCarrierApproach: 'Porte-avions droit devant. Sors les volets et le train, et vise les brins d\'arrêt.',
     sayHooked: 'Appontage ! La crosse a attrapé le brin.',
     sayBolter: 'Bolter ! Plein gaz et redécolle !',
     bolterFlash: 'Bolter ! Tu as raté les brins : plein gaz et lève le nez avant le bout du pont !',
@@ -647,6 +691,23 @@ const STRINGS = {
     flapsUpFlash: 'Volets RENTRÉS',
     sayFlapsDown: 'Volets sortis',
     sayFlapsUp: 'Volets rentrés',
+    gearDownFlash: 'Train SORTI : prêt à atterrir, mais il te freine',
+    gearUpFlash: 'Train RENTRÉ : tu peux voler plus vite',
+    gearAirOnly: 'Au sol, les roues doivent rester sorties !',
+    sayGearDown: 'Train sorti',
+    sayGearUp: 'Train rentré',
+    sayRaiseGear: 'Rentre le train d\'atterrissage.',
+    sayGearWarning: 'Le train n\'est pas sorti ! Sors le train d\'atterrissage !',
+    wGear: 'TRAIN NON SORTI !',
+    hGearUp: 'Rentre le train d\'atterrissage (L) : les roues freinent l\'avion.',
+    hGearDown: 'Sors le train d\'atterrissage (L) avant de te poser !',
+    failNoGear: 'Les roues n\'étaient pas complètement sorties ! Appuie sur L assez tôt, avant d\'atterrir.',
+    badgeGearDown: 'TRAIN SORTI',
+    badgeGearUp: 'TRAIN RENTRÉ',
+    badgeGearMoving: 'TRAIN EN MOUVEMENT...',
+    btnGear: 'Train',
+    hudGear: 'TRAIN',
+    kGear: 'Train d\'atterrissage (roues) : rentrer / sortir',
     apAirOnly: 'Le pilote automatique ne marche qu\'en vol',
     apUnavailable: 'Pas de pilote automatique en mode difficile : c\'est toi le pilote !',
     apOnFlash: (s, a) => `Pilote automatique ACTIVÉ : ${s} km/h à ${a} m`,
@@ -675,8 +736,8 @@ const STRINGS = {
     sayLiftoff: 'Décollage ! On monte.',
     sayRotate: 'Rotation ! Lève le nez !',
     sayFogApproach: 'Attention ! L\'aéroport est fermé à cause du brouillard. Remets les gaz ou va à l\'aéroport de dégagement.',
-    sayAltApproach: 'Aéroport de dégagement droit devant. Descends et sors les volets.',
-    sayApproach: 'Aéroport droit devant. Descends et sors les volets.',
+    sayAltApproach: 'Aéroport de dégagement droit devant. Descends, sors les volets et le train d\'atterrissage.',
+    sayApproach: 'Aéroport droit devant. Descends, sors les volets et le train d\'atterrissage.',
     sayMinimums: 'Piste non visible ! Remets les gaz !',
     sayGround: 'Le sol est proche ! Lève le nez !',
     sayTouchdown: 'Toucher ! On freine.',
@@ -798,7 +859,7 @@ const STRINGS = {
     kPauseMute: 'Pause / son activé-coupé',
     tipSpeed: 'Surveille ta vitesse ! Si l\'alarme <b>VITESSE FAIBLE</b> sonne, baisse le nez et remets des gaz.',
     tipStorm: 'Orage devant ? Passe au-dessus ou en dessous du nuage.',
-    tipLanding: 'Pour atterrir : ralentis, sors les volets, baisse un peu le nez et touche la piste en douceur.',
+    tipLanding: 'Pour atterrir : ralentis, sors les volets et le train d\'atterrissage, baisse un peu le nez et touche la piste en douceur.',
     tipHard: '<b>Vol difficile :</b> pas de pilote automatique, et le brouillard peut fermer l\'aéroport. Remets alors les gaz ou va à l\'aéroport de dégagement.',
     tipVeryHard: '<b>Vol très difficile :</b> un long voyage avec peu de carburant. Vole haut pour l\'économiser ! Les orages peuvent être partout, même sur l\'aéroport.',
     nightFlight: 'Vol de nuit',
@@ -942,6 +1003,10 @@ const CFG = {
   bankSink: 0.2,                 // banking costs lift: extra sink in turns
   sideOffsetMin: 500,            // hard modes: arrival runways lie this far off to the side
   sideOffsetMax: 1200,
+  gearTime: 3,                   // seconds to raise or lower the landing gear
+  gearDrag: 0.5,                 // extra drag with the gear down, relative to the clean plane
+  gearWarnDistance: 2500,
+  gearWarnHeight: 350,
 };
 
 const AIRCRAFT = {
@@ -967,7 +1032,7 @@ const AIRCRAFT = {
     inertia: 0.25,               // seconds for the flight path to follow the nose (mass / momentum)
     rollRate: 30,                // deg/s
     maxBank: 35,
-    fuelEndurance: 108,          // seconds of full power near the ground on a full tank
+    fuelEndurance: 114,          // seconds of full power near the ground on a full tank
   },
   a380: {
     name: 'acA380', desc: 'acDescA380', kind: 'airliner', drawScale: 2, engineHz: [70, 50], hudMaxSpeed: 650 * KMH,
@@ -1111,7 +1176,7 @@ const AIRCRAFT = {
     inertia: 0.6,
     rollRate: 22,
     maxBank: 30,
-    fuelEndurance: 60,
+    fuelEndurance: 64,
   },
   fighter: {
     name: 'acFighter', desc: 'acDescFighter', kind: 'jet', drawScale: 1, engineHz: [110, 170], hudMaxSpeed: 1000 * KMH,
@@ -1137,7 +1202,7 @@ const AIRCRAFT = {
     inertia: 0.08,
     rollRate: 90,
     maxBank: 60,
-    fuelEndurance: 48,
+    fuelEndurance: 51,
   },
 };
 let AC = AIRCRAFT.light;
@@ -1317,6 +1382,7 @@ const ctx = canvas.getContext('2d');
 const overlay = document.getElementById('overlay');
 const card = document.getElementById('card');
 const btnFlaps = document.getElementById('btnFlaps');
+const btnGear = document.getElementById('btnGear');
 const btnAP = document.getElementById('btnAP');
 const btnGA = document.getElementById('btnGA');
 const btnView = document.getElementById('btnView');
@@ -1346,6 +1412,7 @@ function newGame(mode, difficulty = 'normal', aircraft = selectedAircraft) {
   plane = {
     x: 40, z: 0, alt: 0, v: 0, vy: 0, vx: 0,
     pitch: 0, path: 0, heading: 0, roll: 0, throttle: 0, flaps: false,
+    gearDown: true, gear: 1,     // lever position, actual position (0 = up, 1 = down and locked)
     onGround: true, rollout: false, stalled: false, belowStall: 0,
     autopilot: null,
     fuel: 1, engineOut: false,
@@ -1379,6 +1446,28 @@ function toggleFlaps() {
   flash(t(plane.flaps ? 'flapsDownFlash' : 'flapsUpFlash'));
   say(t(plane.flaps ? 'sayFlapsDown' : 'sayFlapsUp'));
   beep(plane.flaps ? 500 : 650, 0.08);
+}
+
+function toggleGear() {
+  const p = plane;
+  if (game.mode !== 'playing' || p.stalled) return;
+  if (p.onGround) {
+    flash(t('gearAirOnly'));
+    return;
+  }
+  p.gearDown = !p.gearDown;
+  flash(t(p.gearDown ? 'gearDownFlash' : 'gearUpFlash'));
+  say(t(p.gearDown ? 'sayGearDown' : 'sayGearUp'), null, 0, true);
+  noiseBurst(CFG.gearTime, 350, 0.25);
+}
+
+// Close to a runway where the plane could land, with the gear lever still up
+function isGearForgotten() {
+  const p = plane;
+  if (p.onGround || p.gearDown || game.goAround) return false;
+  const rw = targetRunway(p.x);
+  if (rw === RUNWAYS.destination && game.destBlocked) return false;
+  return rw.start - p.x < CFG.gearWarnDistance && p.x < rw.end && p.alt - (rw.elev || 0) < CFG.gearWarnHeight;
 }
 
 function setAutopilot(on) {
@@ -1476,7 +1565,7 @@ function runAutopilot(dt) {
 
 // ===== Physics =====
 function dragAccel(p) {
-  return AC.dragCoef * p.v * p.v * (p.flaps ? AC.flapsDragFactor : 1);
+  return AC.dragCoef * p.v * p.v * ((p.flaps ? AC.flapsDragFactor : 1) + p.gear * CFG.gearDrag);
 }
 
 // Thinner air higher up: the same flight costs less fuel
@@ -1550,6 +1639,7 @@ function updateFlight(dt) {
 
   updateFuel(dt);
   if (p.engineOut) p.throttle = 0;
+  p.gear = approach(p.gear, p.gearDown ? 1 : 0, dt / CFG.gearTime);
 
   // Heavy planes keep going where they were going for a while after the nose moves
   if (p.onGround) p.path = p.pitch;
@@ -1705,6 +1795,10 @@ function updateCallouts() {
   const rw = targetRunway(p.x);
   const dest = RUNWAYS.destination;
   const descentKey = `descent-${rw.label}-${game.goArounds}`;
+  if (p.gearDown && p.alt > 40 && p.vy > 0 && !game.said.has('gearup')) {
+    game.said.add('gearup');
+    say(t('sayRaiseGear'));
+  }
   if (isDescentDue() && !game.said.has(descentKey)) {
     game.said.add(descentKey);
     say(t('sayStartDescent'));
@@ -1770,6 +1864,7 @@ function touchdown() {
   if (Math.abs(p.heading) > CFG.maxLandingHeading || Math.abs(p.roll) > CFG.maxLandingBank) {
     return fail(t('tCrash'), t('failAlign'), true);
   }
+  if (p.gear < 1) return fail(t('tCrash'), t('failNoGear'), true);
   if (sink > (rw.carrier ? CFG.carrierMaxSink : AC.maxTouchdownSink)) return fail(t('tCrash'), t('failHard'), true);
   if (landableRunways().includes(rw)) {
     if (rw === RUNWAYS.destination && game.destBlocked === 'fog') return fail(t('tFog'), t('failFog'), true);
@@ -1830,20 +1925,23 @@ function updateStalled(dt) {
 
 function updateAlarm(dt) {
   const inStorm = !!game.stormAlert && game.stormAlert.type === 'inside';
+  const noGear = isGearForgotten();
   if (game.warning === 'lowspeed') say(t('sayLowSpeed'), 'lowspeed', 4, true);
   else if (game.warning) say(t('sayStall'), 'stall', 3, true);
   else if (inStorm) say(t('sayInStorm'), 'instorm', 4, true);
+  else if (noGear) say(t('sayGearWarning'), 'gear', 5, true);
   else if (game.stormAlert && game.stormAlert.storm.dest) say(t('sayStormDest'), 'stormdest', 12, true);
   else if (game.stormAlert) say(t('sayStormAhead'), 'storm', 8, true);
 
-  if (!game.warning && !inStorm) {
+  if (!game.warning && !inStorm && !noGear) {
     game.alarmTimer = 0;
     return;
   }
   game.alarmTimer -= dt;
   if (game.alarmTimer <= 0) {
-    beep(game.warning === 'lowspeed' ? 880 : game.warning ? 1200 : 600, 0.12);
-    game.alarmTimer = game.warning === 'lowspeed' ? 0.5 : 0.22;
+    const gearOnly = !game.warning && !inStorm;
+    beep(gearOnly ? 440 : game.warning === 'lowspeed' ? 880 : game.warning ? 1200 : 600, 0.12);
+    game.alarmTimer = gearOnly ? 0.8 : game.warning === 'lowspeed' ? 0.5 : 0.22;
   }
 }
 
@@ -2553,7 +2651,24 @@ function drawPlane() {
   ctx.restore();
 }
 
+// Drawn before the fuselage, so the wheels disappear behind it as they fold up
+function drawGear(p, legs, wheels) {
+  if (p.gear <= 0) return;
+  const up = (1 - p.gear) * 13;
+  ctx.beginPath();
+  for (const [x1, y1, x2] of legs) {
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, 14 - up);
+  }
+  ctx.stroke();
+  ctx.fillStyle = '#2b2d42';
+  ctx.beginPath();
+  for (const [x, y, r] of wheels) addCircle(x, y - up, r);
+  ctx.fill();
+}
+
 function drawPropPlane(p) {
+  drawGear(p, [[-2, 7, -4], [24, 5, 24]], [[-4, 14, 3.5], [24, 14, 3]]);
   // Tail fin
   ctx.fillStyle = '#e63946';
   ctx.beginPath();
@@ -2612,18 +2727,8 @@ function drawPropPlane(p) {
   ctx.strokeRect(-10, -1.5, 10, 3);
   ctx.restore();
 
-  // Landing gear
-  ctx.beginPath();
-  ctx.moveTo(-2, 7); ctx.lineTo(-4, 14);
-  ctx.moveTo(24, 7); ctx.lineTo(24, 14);
-  ctx.stroke();
-  ctx.fillStyle = '#2b2d42';
-  ctx.beginPath();
-  ctx.arc(-4, 14, 3.5, 0, Math.PI * 2);
-  ctx.arc(24, 14, 3, 0, Math.PI * 2);
-  ctx.fill();
-
   // Propeller
+  ctx.fillStyle = '#2b2d42';
   ctx.beginPath();
   ctx.arc(39, 0, 3, 0, Math.PI * 2);
   ctx.fill();
@@ -2649,6 +2754,7 @@ function drawFlap(p, x, y, length, color) {
 }
 
 function drawAirliner(p) {
+  drawGear(p, [[-6, 6, -6], [34, 5, 34]], [[-10, 14, 3.5], [-2, 14, 3.5], [34, 14, 3]]);
   ctx.fillStyle = '#1d3557';
   ctx.beginPath();
   ctx.moveTo(-36, -8);
@@ -2703,20 +2809,10 @@ function drawAirliner(p) {
     ctx.fill();
     ctx.stroke();
   }
-
-  ctx.beginPath();
-  ctx.moveTo(-6, 8); ctx.lineTo(-6, 14);
-  ctx.moveTo(34, 8); ctx.lineTo(34, 14);
-  ctx.stroke();
-  ctx.fillStyle = '#2b2d42';
-  ctx.beginPath();
-  addCircle(-10, 14, 3.5);
-  addCircle(-2, 14, 3.5);
-  addCircle(34, 14, 3);
-  ctx.fill();
 }
 
 function drawA320(p) {
+  drawGear(p, [[-9, 6, -9], [32, 5, 32]], [[-12, 14, 3.2], [-5, 14, 3.2], [32, 14, 2.8]]);
   if (!p.engineOut && p.throttle > 0.75) {
     const len = 5 + (p.throttle - 0.75) * 45;
     ctx.fillStyle = 'rgba(255, 140, 0, 0.55)';
@@ -2778,19 +2874,10 @@ function drawA320(p) {
     ctx.fill();
     ctx.stroke();
   }
-  ctx.beginPath();
-  ctx.moveTo(-9, 8); ctx.lineTo(-9, 14);
-  ctx.moveTo(32, 7); ctx.lineTo(32, 14);
-  ctx.stroke();
-  ctx.fillStyle = '#2b2d42';
-  ctx.beginPath();
-  addCircle(-12, 14, 3.2);
-  addCircle(-5, 14, 3.2);
-  addCircle(32, 14, 2.8);
-  ctx.fill();
 }
 
 function drawB737(p) {
+  drawGear(p, [[-8, 6, -8], [34, 5, 34]], [[-8, 14, 3.4], [34, 14, 2.8]]);
   // Tail fin with the 737's long fillet in front
   ctx.fillStyle = '#f77f00';
   ctx.beginPath();
@@ -2857,19 +2944,10 @@ function drawB737(p) {
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
-
-  ctx.beginPath();
-  ctx.moveTo(-8, 8); ctx.lineTo(-8, 14);
-  ctx.moveTo(34, 7); ctx.lineTo(34, 14);
-  ctx.stroke();
-  ctx.fillStyle = '#2b2d42';
-  ctx.beginPath();
-  addCircle(-8, 14, 3.4);
-  addCircle(34, 14, 2.8);
-  ctx.fill();
 }
 
 function drawTu154(p) {
+  drawGear(p, [[-9, 5, -9], [35, 4, 35]], [[-15, 14.5, 3], [-9, 14.5, 3], [-3, 14.5, 3], [35, 14.5, 2.8]]);
   // T-tail: the small wing sits on top of the fin
   ctx.fillStyle = '#f8f9fb';
   ctx.beginPath();
@@ -2956,21 +3034,11 @@ function drawTu154(p) {
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
-
-  ctx.beginPath();
-  ctx.moveTo(-9, 8); ctx.lineTo(-9, 14);
-  ctx.moveTo(35, 5); ctx.lineTo(35, 14);
-  ctx.stroke();
-  ctx.fillStyle = '#2b2d42';
-  ctx.beginPath();
-  addCircle(-15, 14.5, 3);
-  addCircle(-9, 14.5, 3);
-  addCircle(-3, 14.5, 3);
-  addCircle(35, 14.5, 2.8);
-  ctx.fill();
 }
 
 function drawB747(p) {
+  drawGear(p, [[-15, 6, -15], [-6, 6, -6], [37, 5, 37]],
+    [[-18.5, 14.5, 2.9], [-12.5, 14.5, 2.9], [-7.5, 14.5, 2.9], [-1.5, 14.5, 2.9], [37, 14.5, 2.8]]);
   ctx.fillStyle = '#0077b6';
   ctx.beginPath();
   ctx.moveTo(-38, -8);
@@ -3039,20 +3107,10 @@ function drawB747(p) {
     ctx.fill();
     ctx.stroke();
   }
-
-  ctx.beginPath();
-  ctx.moveTo(-15, 8); ctx.lineTo(-15, 14);
-  ctx.moveTo(-6, 8); ctx.lineTo(-6, 14);
-  ctx.moveTo(37, 7); ctx.lineTo(37, 14);
-  ctx.stroke();
-  ctx.fillStyle = '#2b2d42';
-  ctx.beginPath();
-  for (const wx of [-18.5, -12.5, -7.5, -1.5]) addCircle(wx, 14.5, 2.9);
-  addCircle(37, 14.5, 2.8);
-  ctx.fill();
 }
 
 function drawConcorde(p) {
+  drawGear(p, [[-12, 7, -12], [26, 1, 26]], [[-15, 14, 3.5], [-9, 14, 3.5], [26, 14, 3]]);
   if (!p.engineOut && p.throttle > 0.8) {
     const len = 8 + (p.throttle - 0.8) * 80 + Math.random() * 5;
     ctx.fillStyle = 'rgba(255, 140, 0, 0.85)';
@@ -3119,20 +3177,10 @@ function drawConcorde(p) {
   ctx.fillStyle = '#adb5bd';
   ctx.fillRect(-30, 4, 22, 5);
   ctx.strokeRect(-30, 4, 22, 5);
-
-  ctx.beginPath();
-  ctx.moveTo(-12, 9); ctx.lineTo(-12, 14);
-  ctx.moveTo(26, 3); ctx.lineTo(26, 14);
-  ctx.stroke();
-  ctx.fillStyle = '#2b2d42';
-  ctx.beginPath();
-  addCircle(-15, 14, 3.5);
-  addCircle(-9, 14, 3.5);
-  addCircle(26, 14, 3);
-  ctx.fill();
 }
 
 function drawFighter(p) {
+  drawGear(p, [[-10, 1, -10], [24, 1, 24]], [[-10, 14, 3.5], [24, 14, 3]]);
   if (!p.engineOut && p.throttle > 0.7) {
     const len = 10 + (p.throttle - 0.7) * 80 + Math.random() * 6;
     ctx.fillStyle = 'rgba(255, 140, 0, 0.85)';
@@ -3191,16 +3239,6 @@ function drawFighter(p) {
   ctx.fillStyle = '#e63946';
   ctx.beginPath();
   ctx.arc(-14, 0, 2.2, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.beginPath();
-  ctx.moveTo(-10, 3); ctx.lineTo(-10, 14);
-  ctx.moveTo(24, 3); ctx.lineTo(24, 14);
-  ctx.stroke();
-  ctx.fillStyle = '#2b2d42';
-  ctx.beginPath();
-  addCircle(-10, 14, 3.5);
-  addCircle(24, 14, 3);
   ctx.fill();
 }
 
@@ -3281,20 +3319,31 @@ function drawHUD() {
 
   // Status badges
   const dim = 'rgba(15, 30, 60, 0.65)';
-  let bxp = 12;
-  bxp += badge(bxp, 154, t(p.flaps ? 'badgeFlapsDown' : 'badgeFlapsUp'), p.flaps ? '#ffb703' : dim, p.flaps ? '#1d1d1d' : '#fff') + 8;
+  let bxp = 12, byp = 154;
+  const addBadge = (label, bg, fg) => {
+    ctx.font = 'bold 13px "Trebuchet MS", Arial, sans-serif';
+    if (bxp > 12 && bxp + ctx.measureText(label).width + 20 > W - 12) {
+      bxp = 12;
+      byp += 32;
+    }
+    bxp += badge(bxp, byp, label, bg, fg) + 8;
+  };
+  addBadge(t(p.flaps ? 'badgeFlapsDown' : 'badgeFlapsUp'), p.flaps ? '#ffb703' : dim, p.flaps ? '#1d1d1d' : '#fff');
+  if (p.gear === 1) addBadge(t('badgeGearDown'), '#3ddc84', '#1d1d1d');
+  else if (p.gear === 0) addBadge(t('badgeGearUp'), isGearForgotten() ? '#e00000' : dim, '#fff');
+  else addBadge(t('badgeGearMoving'), '#e76f51', '#fff');
   if (!game.hard) {
-    bxp += badge(bxp, 154,
-      p.autopilot ? t('badgeApOn', kmh(p.autopilot.speed), Math.round(p.autopilot.alt)) : t('badgeApOff'),
-      p.autopilot ? '#2a9d8f' : dim, '#fff') + 8;
+    addBadge(p.autopilot ? t('badgeApOn', kmh(p.autopilot.speed), Math.round(p.autopilot.alt)) : t('badgeApOff'),
+      p.autopilot ? '#2a9d8f' : dim, '#fff');
   }
-  if (game.goAround) badge(bxp, 154, t('badgeGoAround', game.goAround.targetAlt), '#e76f51', '#fff');
+  if (game.goAround) addBadge(t('badgeGoAround', game.goAround.targetAlt), '#e76f51', '#fff');
 
   const wide = W >= 760;
-  const progressY = wide ? 30 : 196 + fuelRows;
+  const extraRows = byp - 154;
+  const progressY = wide ? 30 : 196 + Math.max(fuelRows, extraRows);
   drawProgress(progressY);
   const lateral = drawLateral(progressY + 56);
-  drawHint(wide ? 214 + fuelRows * 0.3 : 250 + fuelRows + (lateral ? 56 : 0));
+  drawHint(wide ? 214 + fuelRows * 0.3 + extraRows : progressY + 54 + (lateral ? 56 : 0));
   drawWarning();
 }
 
@@ -3441,6 +3490,7 @@ function currentHint() {
   if (game.minimums) return t('hMinimums');
   if (isTooLow()) return t('hTooLow');
   if (rw === RUNWAYS.destination && game.destBlocked === 'fog' && toRw < CFG.approachDistance) return t('hFogDest');
+  if (isGearForgotten()) return t('hGearDown');
   if (toRw <= 0 && p.x <= rw.end) return t(rw.carrier ? 'hCarrier' : p.alt < 40 ? 'hFlare' : 'hRunwayBelow');
   if (p.x > rw.end) return t('hPassed');
   const lat = lateralGuidance(rw);
@@ -3451,6 +3501,7 @@ function currentHint() {
     if (p.autopilot) return t('hApOff');
     if (p.v > AC.maxLandingSpeed) return t('hTooFast', kmh(AC.maxLandingSpeed));
     if (!p.flaps) return t('hFlaps');
+    if (!p.gearDown) return t('hGearDown');
     if (viewMode === 'cockpit' && !(p.alt - (rw.elev || 0) < 40 && toRw < 400)) {
       if (rw.carrier && toRw < 1500) return t('hCarrier');
       const whites = papiWhites(rw);
@@ -3462,6 +3513,7 @@ function currentHint() {
     if (p.alt < 40 && toRw < 400) return t('hAlmost');
     return t(game.hard ? 'hGoodHard' : 'hGood');
   }
+  if (p.gearDown && p.alt > 40) return t('hGearUp');
   if (p.alt >= CFG.maxAltitude - 1) return t('hMaxAlt');
   if (p.alt < 200 && p.x < 3000) return t('hClimb');
   if (game.veryHard && p.alt < CFG.fuelEfficientAlt && toRw > CFG.approachDistance + 2000) return t('hClimbForFuel', CFG.fuelEfficientAlt);
@@ -3484,6 +3536,7 @@ function drawWarning() {
   let label = null, color = null;
   if (game.warning === 'lowspeed') [label, color] = [t('wLowSpeed'), '#ff8c00'];
   else if (game.warning) [label, color] = [t('wStall'), '#e00000'];
+  else if (isGearForgotten() && !(game.stormAlert && game.stormAlert.type === 'inside')) [label, color] = [t('wGear'), '#e00000'];
   else if (game.stormAlert) [label, color] = [t(game.stormAlert.type === 'inside' ? 'wInStorm' : 'wStormAhead'), '#5a189a'];
   else if (game.minimums) [label, color] = [t('wNoRunway'), '#6c757d'];
   else if (plane.engineOut) [label, color] = [t('wNoFuel'), '#e00000'];
@@ -3540,6 +3593,7 @@ function render() {
   }
 
   btnFlaps.classList.toggle('active', plane.flaps);
+  btnGear.classList.toggle('active', plane.gearDown);
   btnAP.classList.toggle('active', !!plane.autopilot);
   btnGA.classList.toggle('active', !!game.goAround);
 }
@@ -3577,6 +3631,7 @@ function showTitle() {
       <tr><td><kbd>W</kbd> / <kbd>S</kbd></td><td>${t('kPower')}</td></tr>
       <tr><td><kbd>&uarr;</kbd> / <kbd>&darr;</kbd></td><td>${t('kNose')}</td></tr>
       <tr><td><kbd>F</kbd></td><td>${t('kFlaps')}</td></tr>
+      <tr><td><kbd>L</kbd></td><td>${t('kGear')}</td></tr>
       <tr><td><kbd>A</kbd></td><td>${t('kAutopilot')}</td></tr>
       <tr><td><kbd>G</kbd></td><td>${t('kGoAround')}</td></tr>
       <tr><td><kbd>V</kbd></td><td>${t('kView')}</td></tr>
@@ -3677,7 +3732,7 @@ function togglePause() {
 
 // ===== Input =====
 const KEYMAP = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', KeyW: 'thrUp', KeyS: 'thrDown' };
-const LETTER_CODES = { w: 'KeyW', s: 'KeyS', a: 'KeyA', f: 'KeyF', g: 'KeyG', p: 'KeyP', m: 'KeyM', r: 'KeyR', v: 'KeyV' };
+const LETTER_CODES = { w: 'KeyW', s: 'KeyS', a: 'KeyA', f: 'KeyF', g: 'KeyG', p: 'KeyP', m: 'KeyM', r: 'KeyR', v: 'KeyV', l: 'KeyL' };
 // Letters match by printed label (AZERTY) first, then by physical position (Cyrillic layouts)
 const keyCode = e => LETTER_CODES[(e.key || '').toLowerCase()] || e.code;
 
@@ -3691,6 +3746,7 @@ window.addEventListener('keydown', e => {
   if (e.repeat) return;
   switch (code) {
     case 'KeyF': toggleFlaps(); break;
+    case 'KeyL': toggleGear(); break;
     case 'KeyA': toggleAutopilot(); break;
     case 'KeyP':
     case 'Escape': togglePause(); break;
@@ -3731,6 +3787,7 @@ document.querySelectorAll('[data-hold]').forEach(btn => {
   }));
 });
 btnFlaps.addEventListener('pointerdown', e => { e.preventDefault(); toggleFlaps(); });
+btnGear.addEventListener('pointerdown', e => { e.preventDefault(); toggleGear(); });
 btnAP.addEventListener('pointerdown', e => { e.preventDefault(); toggleAutopilot(); });
 btnGA.addEventListener('pointerdown', e => { e.preventDefault(); startGoAround(); });
 btnView.addEventListener('pointerdown', e => { e.preventDefault(); toggleView(); });
@@ -3828,6 +3885,8 @@ function updateCockpitCallouts(rw) {
     game.said.add(`insight-${key}`);
     say(t('sayRunwayInSight'));
   }
+  // Nothing may talk over the landing gear warning
+  if (isGearForgotten()) return;
 
   // Speak the PAPI colours once they have been stable for a moment
   const whites = toRw < CFG.approachDistance ? papiWhites(rw) : null;
@@ -3855,7 +3914,7 @@ function updateCockpitCallouts(rw) {
 // ===== Projection =====
 function cockpitLayout() {
   const dashTop = Math.round(H * 0.66);
-  const r = Math.min(clamp((H - dashTop - 70) / 2.4, 20, 52), W / 15.5);
+  const r = Math.min(clamp((H - dashTop - 70) / 2.4, 20, 52), W / 16.5);
   return { dashTop, r, gy: dashTop + 14 + r };
 }
 
@@ -4402,7 +4461,7 @@ function drawInstruments(lay) {
   const p = plane;
   const { r, gy } = lay;
   const step = r * 2.5;
-  const xs = [0, 1, 3, 4].map(i => W / 2 + (i - 2.5) * step);
+  const xs = [0, 1, 3, 4].map(i => W / 2 + (i - 2.8) * step);
   const valueSize = Math.max(9, r * 0.24);
 
   // Airspeed with coloured stall zones
@@ -4449,7 +4508,9 @@ function drawInstruments(lay) {
 
   const leverH = r * 2;
   drawLever(xs[3] + r * 2.1, gy, leverH, p.throttle, t('hudPower'), '#111');
-  drawLever(xs[3] + r * 3.1, gy, leverH, p.flaps ? 0 : 1, t('hudFlaps'), '#ffb703');
+  drawLever(xs[3] + r * 3.2, gy, leverH, p.flaps ? 0 : 1, t('hudFlaps'), '#ffb703');
+  const gearColor = p.gear === 1 ? '#3ddc84' : p.gear === 0 && !isGearForgotten() ? '#e9ecef' : '#ff4d4d';
+  drawLever(xs[3] + r * 4.4, gy, leverH, 1 - p.gear, t('hudGear'), gearColor);
 }
 
 function drawAttitude(x, y, r) {
